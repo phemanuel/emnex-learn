@@ -1,0 +1,2 @@
+@props(['label','value','icon'=>'layers','tone'=>'indigo','description'=>''])
+<article class="ev-stat ev-tone-{{ in_array($tone,['indigo','success','warning'],true) ? $tone : 'indigo' }}"><div class="ev-stat-top"><span>{{ $label }}</span><span class="ev-stat-icon"><x-eduvelis.icon :name="$icon"/></span></div><strong class="ev-stat-value">{{ number_format($value) }}</strong><small>{{ $description }}</small></article>

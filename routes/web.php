@@ -1,0 +1,9 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\WorkspaceController;
+Route::redirect('/','/workspaces')->name('frontend.home');
+Route::get('/workspaces',[WorkspaceController::class,'index'])->middleware('auth')->name('workspace.index');
+foreach (['auth','super-admin','client-admin','cbt','elearning','candidate','student','instructor','commerce','certification','storefront','community'] as $file) {
+    require __DIR__."/{$file}.php";
+}
+// Webhooks will be registered separately with signature verification when implemented.

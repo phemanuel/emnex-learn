@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="{{ str_replace('_','-',app()->getLocale()) }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your workspaces · {{ config('app.name') }}</title>
+<link rel="stylesheet" href="{{ asset('css/emnex-core.css') }}"><link rel="stylesheet" href="{{ asset('css/eduvelis-workspaces.css') }}"></head>
+<body class="ws-body">
+<header class="ws-header"><div class="ws-header-inner"><div class="ws-brand"><span class="ws-brand-icon"><x-eduvelis.icon name="brand" /></span>{{ config('app.name') }}</div><div class="ws-account"><span class="ws-avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name,0,1)) }}</span><span class="ws-user">{{ auth()->user()->name }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="ws-signout" type="submit"><x-eduvelis.icon name="logout" /> Sign out</button></form></div></div></header>
+<main class="ws-main">
+<div class="ws-intro"><span class="ws-kicker">YOUR EDUCATION WORKSPACE</span><h1>Welcome back, {{ auth()->user()->name }}.</h1><p>{{ $workspaces->isEmpty() ? 'Your account is signed in, but no workspace is currently available.' : 'Choose a workspace to continue. Your access is based on your assigned roles.' }}</p></div>
+@if($workspaces->isEmpty())
+<section class="ws-empty"><span class="ws-icon"><x-eduvelis.icon name="layers" /></span><h2>No available workspaces</h2><p>Contact your organisation administrator to request access, or sign out to use another account.</p></section>
+@else
+<div class="ws-count">{{ $workspaces->count() }} available workspaces</div>
+<div class="ws-grid">@foreach($workspaces as $workspace)<x-eduvelis.workspace-card :title="$workspace['title']" :description="$workspace['description']" :role="$workspace['role']" :icon="$workspace['icon']" :tone="$workspace['tone']" :action="$workspace['action']" :url="$workspace['url']" />@endforeach</div>
+@endif
+</main><footer class="ws-footer">© {{ now()->year }} {{ config('app.name') }} · Learn. Assess. Advance.</footer>
+</body></html>

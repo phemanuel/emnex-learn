@@ -1,0 +1,12 @@
+<?php
+namespace App\Http\Controllers\SuperAdmin;
+use App\Http\Controllers\Controller;
+use App\Services\Audit\ActivityLogService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+class ActivityLogController extends Controller {
+ private function query(Request $r){$f=$r->validate(['scope'=>'nullable|in:platform,tenant','module'=>'nullable|string|max:80','action'=>'nullable|string|max:80','from'=>'nullable|date_format:Y-m-d','to'=>'nullable|date_format:Y-m-d','actor'=>'nullable|integer','tenant'=>'nullable|integer']);$tenant=($f['scope']??'platform')==='tenant';$q=DB::table($tenant?'activity_logs as l':'platform_activity_logs as l');if($tenant){$q->leftJoin('tenant_memberships as m','m.id','=','l.actor_membership_id')->leftJoin('users as u','u.id','=','m.user_id')->leftJoin('tenants as t','t.id','=','l.tenant_id')->select('l.*','u.name as actor','t.name as organisation');}else{$q->leftJoin('users as u','u.id','=','l.actor_user_id')->select('l.*','u.name as actor');}foreach(['module','action'] as $key)if(!empty($f[$key]))$q->where('l.'.$key,$f[$key]);if(!empty($f['actor']))$q->where('u.id',$f['actor']);if($tenant&&!empty($f['tenant']))$q->where('l.tenant_id',$f['tenant']);if(!empty($f['from']))$q->whereDate('l.created_at','>=',$f['from']);if(!empty($f['to']))$q->whereDate('l.created_at','<=',$f['to']);return [$q->orderByDesc('l.id'),$tenant?'tenant':'platform'];}
+ public function index(Request $r){[$q,$scope]=$this->query($r);$rows=$q->paginate(25)->withQueryString();return view('super-admin.security.logs',compact('rows','scope'));}
+ public function show(string $scope,int $id){abort_unless(in_array($scope,['platform','tenant'],true),404);$row=DB::table($scope==='tenant'?'activity_logs':'platform_activity_logs')->where('id',$id)->first();abort_unless($row,404);return view('super-admin.security.log-detail',compact('row','scope'));}
+ public function export(Request $r){[$q,$scope]=$this->query($r);app(ActivityLogService::class)->record('activity','exported','Audit log export requested',newValues:['scope'=>$scope]);return response()->streamDownload(function()use($q){$out=fopen('php://output','w');fputcsv($out,['ID','Module','Action','Actor','Description','Outcome','Time']);foreach($q->limit(10000)->cursor() as $row){$values=[$row->id,$row->module,$row->action,$row->actor,$row->description,$row->outcome,$row->created_at];fputcsv($out,array_map(fn($v)=>preg_match('/^[\s]*[=+@-]/',(string)$v)?"'".$v:$v,$values));}fclose($out);},'eduvelis-audit.csv',['Content-Type'=>'text/csv']);}
+}
