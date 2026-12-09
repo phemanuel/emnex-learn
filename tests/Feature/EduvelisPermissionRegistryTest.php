@@ -20,7 +20,7 @@ class EduvelisPermissionRegistryTest extends TestCase {
  public function test_planned_and_cross_scope_permissions_are_denied(): void {
   $this->seed(\Database\Seeders\EmnexAccessSeeder::class);app(PermissionRegistry::class)->sync();
   $u=User::factory()->create();DB::table('platform_role_assignments')->insert(['user_id'=>$u->id,'platform_role_id'=>DB::table('platform_roles')->where('code','super_admin')->value('id')]);
-  $access=app(AccessService::class);$this->assertTrue($access->platform($u,'modules.view'));$this->assertFalse($access->platform($u,'clients.create'));$this->assertFalse($access->platform($u,'cbt.question_bank.view'));
+  $access=app(AccessService::class);$this->assertTrue($access->platform($u,'modules.view'));$this->assertTrue($access->platform($u,'clients.create'));$this->assertFalse($access->platform($u,'payments.refund'));$this->assertFalse($access->platform($u,'cbt.question_bank.view'));
   $this->actingAs($u)->get('/super-admin/roles/create')->assertOk();$this->get('/super-admin/permissions?scope=tenant')->assertOk();
   $this->post('/super-admin/roles',['name'=>'Invalid','code'=>'invalid','is_active'=>1,'permissions'=>[DB::table('permissions')->where('code','cbt.question_bank.view')->value('id')]])->assertSessionHasErrors('permissions.0');
  }

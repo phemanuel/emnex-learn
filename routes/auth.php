@@ -11,3 +11,5 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password',[PasswordController::class,'update'])->middleware('throttle:5,1')->name('password.update');
 });
 Route::post('/logout',[SessionController::class,'destroy'])->middleware('auth')->name('logout');
+
+require __DIR__.'/eduvelis-passwords.php';

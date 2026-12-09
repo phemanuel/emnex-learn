@@ -27,9 +27,9 @@ final class ClientProvisioning
             $tenant = new Tenant;
             $tenant->forceFill(['name'=>$data['name'], 'slug'=>$data['slug'], 'status'=>'active', 'timezone'=>$data['timezone'],
                 'currency'=>'NGN', 'settings'=>['organisation_type'=>$data['organisation_type'], 'contact_email'=>$data['contact_email'], 'contact_phone'=>$data['contact_phone']??null, 'address'=>$data['address']??null]])->save();
-            // No temporary passwords in logs or responses; use the existing password recovery flow.
+            // Optional temporary password supplied only by the trusted provisioning controller.
             $user = new User;
-            $user->forceFill(['name'=>$data['admin_name'], 'email'=>$data['admin_email'], 'status'=>'active', 'password'=>Hash::make(Str::random(48))])->save();
+            $user->forceFill(['name'=>$data['admin_name'], 'email'=>$data['admin_email'], 'status'=>'active', 'password'=>Hash::make($data['_temporary_password']??Str::random(48)), 'must_change_password'=>isset($data['_temporary_password'])])->save();
             $membership = $this->insert('tenant_memberships', ['tenant_id'=>$tenant->id,'user_id'=>$user->id,'status'=>'active','joined_at'=>now()]);
             $role = $this->insert('roles', ['tenant_id'=>$tenant->id,'code'=>'organisation_owner','name'=>'Organisation Owner','description'=>'Initial organisation administrator']);
             $permission = DB::table('permissions')->where('scope','tenant')->where('code','admin.dashboard')->where('is_implemented',true)->value('id');

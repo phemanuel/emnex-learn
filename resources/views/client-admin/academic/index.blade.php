@@ -1,0 +1,53 @@
+@extends(app(\App\Services\Tenancy\TenantContext::class)->layout())
+@section('title','Academic structure')
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/eduvelis-catalog.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-questions.css') }}">
+@endpush
+@section('content')
+<?php
+$ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($n,$p=[])=>route($ctx->routeName('admin.academic.'.$n),['tenantSlug'=>$ctx->tenant()->slug]+$p);$access=app(\App\Services\Authorization\ModuleAccess::class);
+$labels=['faculties'=>'Faculties','departments'=>'Departments','programmes'=>$config->programme_label.'s','academic_levels'=>$config->level_label.'s','academic_sessions'=>'Sessions','academic_periods'=>$config->period_label.'s','subjects'=>$config->subject_label.' catalogue','programme_subjects'=>'Curriculum','candidate_academic_enrolments'=>'Candidate enrolments','candidate_subject_registrations'=>$config->subject_label.' registrations'];
+if(!in_array($config->structure,['tertiary','exam'],true)){unset($labels['faculties'],$labels['departments']);}if(!$access->allows('tenant.academic.enrol_view')){unset($labels['candidate_academic_enrolments'],$labels['candidate_subject_registrations']);}$labels[$kind]??=ucfirst(str_replace('_',' ',$kind));
+$enrol=in_array($kind,['candidate_academic_enrolments','candidate_subject_registrations'],true);$can=$access->allows($enrol?'tenant.academic.enrol':'tenant.academic.manage');
+$fields=match($kind){'subjects'=>['code'=>'Code','name'=>'Name'],'faculties','academic_levels'=>['code'=>'Code','name'=>'Name','status'=>'Status'],'departments'=>['code'=>'Code','name'=>'Name','faculty_id'=>'Faculty (optional)','status'=>'Status'],'programmes'=>['code'=>'Code','name'=>'Name','department_id'=>'Department (optional)','status'=>'Status'],'academic_sessions'=>['name'=>'Name','starts_on'=>'Starts','ends_on'=>'Ends','status'=>'Status'],'academic_periods'=>['academic_session_id'=>'Session','name'=>'Name','starts_on'=>'Starts','ends_on'=>'Ends'],'programme_subjects'=>['programme_id'=>$config->programme_label,'subject_id'=>$config->subject_label,'level_id'=>$config->level_label,'academic_period_id'=>$config->period_label,'status'=>'Status'],'candidate_academic_enrolments'=>['candidate_number'=>'Candidate number','programme_id'=>$config->programme_label,'level_id'=>$config->level_label,'academic_session_id'=>'Session'],default=>['enrolment_id'=>'Enrolment','programme_subject_id'=>'Curriculum entry']};
+$refs=['faculty_id'=>'faculties','department_id'=>'departments','programme_id'=>'programmes','level_id'=>'academic_levels','academic_session_id'=>'academic_sessions','academic_period_id'=>'academic_periods','subject_id'=>'subjects','programme_subject_id'=>'programme_subjects','enrolment_id'=>'candidate_academic_enrolments'];
+$name=function($table,$id)use($options){$v=$options[$table]->firstWhere('id',$id);return $v?->name??($id?'#'.$id:'—');};
+$optionLabel=function($table,$v)use($name){if(!$v)return '—';return match($table){'academic_periods'=>$name('academic_sessions',$v->academic_session_id).' / '.$v->name,'programme_subjects'=>$name('programmes',$v->programme_id).' / '.$name('academic_levels',$v->level_id).' / '.$name('subjects',$v->subject_id).' / '.$name('academic_periods',$v->academic_period_id),'candidate_academic_enrolments'=>'Candidate #'.$v->candidate_profile_id.' / '.$name('programmes',$v->programme_id).' / '.$name('academic_levels',$v->level_id).' / '.$name('academic_sessions',$v->academic_session_id),default=>($v->code??'').' '.$v->name};};
+?>
+@include('super-admin.catalog.feedback')
+<div class="ev-page-heading"><div><h1>Academic structure</h1><p>Configure institution terminology, curricula and candidate academic records.</p></div></div>
+<?php if($access->allows('tenant.academic.configure')) { ?>
+<details class="qb-panel"><summary>Institution configuration</summary><form method="POST" action="{{ $url('configure') }}" class="qb-grid">
+@csrf
+<label>Structure<select name="structure"><?php foreach(['exam'=>'Examination centre','basic'=>'Primary / secondary','tertiary'=>'Tertiary institution','professional'=>'Professional training'] as $v=>$label) { ?><option value="{{ $v }}" {{ $config->structure===$v?'selected':'' }}>{{ $label }}</option><?php } ?></select></label>
+<?php foreach(['subject_label','programme_label','level_label','period_label'] as $field) { ?><label>{{ ucfirst(str_replace('_',' ',$field)) }}<input required name="{{ $field }}" value="{{ $config->$field }}" maxlength="40"></label><?php } ?>
+<div><button class="cat-primary">Save configuration</button></div></form></details>
+<?php } ?>
+<div class="qb-actions"><?php foreach($labels as $key=>$label) { ?><a class="{{ $kind===$key?'cat-primary':'cat-secondary' }}" href="{{ $url('index',['kind'=>$key]) }}">{{ $label }}</a><?php } ?></div>
+<?php if($can) { ?>
+<form class="qb-panel qb-grid" method="POST" action="{{ $url('save',['kind'=>$kind]) }}">
+@csrf
+<?php foreach($fields as $field=>$label) { ?><label>{{ $label }}
+<?php if(isset($refs[$field])) { ?><select name="{{ $field }}" {{ in_array($field,['faculty_id','department_id'],true)?'':'required' }}><option value="">Select...</option><?php foreach($options[$refs[$field]] as $v) { ?><option value="{{ $v->id }}">{{ $optionLabel($refs[$field],$v) }}</option><?php } ?></select>
+<?php } elseif($field==='status') { ?><select name="status"><option value="active">Active</option><?php foreach($kind==='academic_sessions'?['draft','closed']:['inactive'] as $v) { ?><option value="{{ $v }}">{{ ucfirst($v) }}</option><?php } ?></select>
+<?php } else { ?><input name="{{ $field }}" type="{{ in_array($field,['starts_on','ends_on'],true)?'date':'text' }}" value="{{ old($field) }}" required><?php } ?></label><?php } ?>
+<div><button class="cat-primary">Save record</button><p>{{ $kind==='subjects'?'Create a new catalogue entry; existing codes are not overwritten.':'Existing codes or matching curriculum keys update the existing record. Use the same identifiers to preserve history.' }}</p></div>
+</form>
+<?php } ?>
+<?php if($enrol && $access->allows('tenant.academic.enrol')) { ?>
+<div class="qb-panel"><h2>Bulk academic enrolment / registration</h2><p>Register existing candidates by candidate number. Leave period and subject blank to enrol without registering a course.</p><a class="cat-secondary" href="{{ $url('template') }}">Download CSV template</a><form method="POST" enctype="multipart/form-data" action="{{ $url('preview') }}">
+@csrf
+<input type="file" name="file" accept=".csv,.xlsx" required><button class="cat-primary">Validate and preview</button></form></div>
+<?php } ?>
+<div class="qb-panel qb-table"><h2>{{ $labels[$kind] }}</h2>
+<?php if(!$enrol&&$kind!=='programme_subjects') { ?><form method="GET"><input type="hidden" name="kind" value="{{ $kind }}"><input name="q" value="{{ request('q') }}" placeholder="Search by name"><button class="cat-secondary">Search</button></form><?php } ?>
+<table class="client-table"><thead><tr><th>ID</th><?php foreach($fields as $field=>$label) { ?><th>{{ $label }}</th><?php } ?><?php if($enrol) { ?><th>Status / action</th><?php } ?></tr></thead><tbody>
+<?php foreach($rows as $row) { ?><tr><td>{{ $row->id }}</td><?php foreach($fields as $field=>$label) { ?><td><?php if($field==='candidate_number') { ?>{{ app(\App\Services\Academic\AcademicStructure::class)->row('candidate_profiles',$row->candidate_profile_id)->candidate_number }}<?php } elseif(isset($refs[$field])&&isset($row->$field)) { ?>{{ $optionLabel($refs[$field],$options[$refs[$field]]->firstWhere('id',$row->$field)) }}<?php } else { ?>{{ $row->$field??'—' }}<?php } ?></td><?php } ?>
+<?php if($enrol) { ?><td>{{ $row->status }}<?php if($can&&$row->status==='active') { ?><form method="POST" action="{{ $url('status',['kind'=>$kind,'item'=>$row->id]) }}">
+@csrf
+<input type="hidden" name="status" value="inactive"><button class="cat-secondary">Deactivate</button></form><?php } ?></td><?php } ?></tr><?php } ?>
+<?php if($rows->isEmpty()) { ?><tr><td colspan="10">No records yet.</td></tr><?php } ?>
+</tbody></table></div>
+@include('super-admin.catalog.pagination',['pages'=>$rows])
+@endsection

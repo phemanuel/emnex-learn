@@ -29,6 +29,7 @@ class EduvelisWorkspaceTest extends TestCase
     public function test_single_platform_workspace_redirects(): void
     {
         $this->seed(EmnexAccessSeeder::class);
+        $this->seed(\Database\Seeders\EduvelisPermissionSeeder::class);
         $user = User::factory()->create(); $this->platformAdmin($user);
         $this->post('/login',['email'=>$user->email,'password'=>'password'])->assertRedirect(route('workspace.index'));
         $this->get('/workspaces')->assertRedirect(route('super-admin.dashboard'));
@@ -37,7 +38,8 @@ class EduvelisWorkspaceTest extends TestCase
 
     public function test_single_authorised_tenant_redirects_and_unpermitted_membership_is_ignored(): void
     {
-        $this->seed(EmnexAccessSeeder::class); $user = User::factory()->create();
+        $this->seed(EmnexAccessSeeder::class);
+        $this->seed(\Database\Seeders\EduvelisPermissionSeeder::class); $user = User::factory()->create();
         $this->membership($user,'allowed'); $this->membership($user,'denied',false);
         $this->actingAs($user)->get('/workspaces')->assertRedirect(route('admin.dashboard',['tenantSlug'=>'allowed']));
         $this->get('/t/denied/admin/dashboard')->assertForbidden();
@@ -45,7 +47,8 @@ class EduvelisWorkspaceTest extends TestCase
 
     public function test_multiple_workspaces_display_only_authorised_cards(): void
     {
-        $this->seed(EmnexAccessSeeder::class); $user = User::factory()->create();
+        $this->seed(EmnexAccessSeeder::class);
+        $this->seed(\Database\Seeders\EduvelisPermissionSeeder::class); $user = User::factory()->create();
         $this->platformAdmin($user); $this->membership($user,'allowed'); $this->membership($user,'denied',false); $this->membership($user,'suspended',true,'suspended'); $this->membership($user,'closed',true,'active','suspended');
         $this->actingAs($user)->get('/workspaces')->assertOk()->assertSee('Platform administration')->assertSee('Allowed')->assertSee('2 available workspaces')->assertDontSee('Denied')->assertDontSee('Suspended')->assertDontSee('Closed');
         $this->get('/super-admin/dashboard')->assertOk()->assertSee('Switch workspace');

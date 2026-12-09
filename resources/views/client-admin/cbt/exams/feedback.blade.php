@@ -1,0 +1,2 @@
+<?php if(session('success')) { ?><div class="ex-feedback" role="status">{{ session('success') }}</div><?php } ?>
+<?php if($errors->any()) { ?><div class="ex-feedback ex-error" role="alert"><ul><?php foreach($errors->all() as $error) { ?><li>{{ $error }}</li><?php } ?></ul></div><?php } ?>

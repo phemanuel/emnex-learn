@@ -15,11 +15,12 @@ final class PasswordController extends Controller {
     }
     public function reset(Request $request, string $token) { return view('auth.reset-password',['token'=>$token,'email'=>$request->query('email')]); }
     public function update(Request $request) {
-        $request->validate(['token'=>'required','email'=>'required|email|max:255','password'=>'required|string|min:12|max:128|confirmed']);
-        $status=Password::reset($request->only('email','password','password_confirmation','token'),function ($user,$password) {
-            \Illuminate\Support\Facades\DB::transaction(function()use($user,$password){
-                $user->forceFill(['password'=>Hash::make($password),'remember_token'=>Str::random(60)])->save();
-                \Illuminate\Support\Facades\DB::table('sessions')->where('user_id',$user->id)->delete();
+        $request->validate(['token'=>'required','email'=>'required|email|max:255','password'=>'required|string|min:12|max:72|confirmed']);
+        $status=Password::reset($request->only('email','password','password_confirmation','token'),function ($user,$password) use ($request) {
+            \Illuminate\Support\Facades\DB::transaction(function()use($user,$password,$request){
+                $user=\App\Models\User::query()->lockForUpdate()->findOrFail($user->id);
+                if(!Password::tokenExists($user,$request->input('token'))) throw \Illuminate\Validation\ValidationException::withMessages(['email'=>'This reset link is no longer valid.']);
+                app(\App\Services\Authorization\PasswordManagementService::class)->rotate($user,$password,false);
                 app(\App\Services\Audit\ActivityLogService::class)->record('authentication','password_reset','Password reset completed',$user,actorId:$user->id);
             });
             event(new PasswordReset($user));

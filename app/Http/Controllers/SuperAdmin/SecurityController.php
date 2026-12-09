@@ -16,7 +16,7 @@ class SecurityController extends Controller {
  public function storeUser(Request $r){return $this->saveUser($r,new User);}
  public function updateUser(Request $r,User $user){return $this->saveUser($r,$user);}
  private function saveUser(Request $r,User $user){
-  $data=$r->validate(['name'=>'required|string|max:150','email'=>['required','email','max:255',Rule::unique('users')->ignore($user->id)],'password'=>[$user->exists?'nullable':'required','string','min:12','max:72','confirmed'],'status'=>'required|in:active,suspended,inactive','roles'=>'nullable|array','roles.*'=>['integer','distinct',Rule::exists('platform_roles','id')->where('is_active',true)]]);
+  $data=$r->validate(['name'=>'required|string|max:150','email'=>['required','email','max:255',Rule::unique('users')->ignore($user->id)],'password'=>[$user->exists?'prohibited':'required','string','min:12','max:72','confirmed'],'status'=>'required|in:active,suspended,inactive','roles'=>'nullable|array','roles.*'=>['integer','distinct',Rule::exists('platform_roles','id')->where('is_active',true)]]);
   DB::transaction(function()use($data,$user){
    DB::table('platform_roles')->orderBy('id')->lockForUpdate()->get();
    if($user->exists) $user=User::query()->lockForUpdate()->findOrFail($user->id);
@@ -25,7 +25,7 @@ class SecurityController extends Controller {
    $super=(int)DB::table('platform_roles')->where('code','super_admin')->value('id');
    if($user->exists && (int)$user->id===(int)auth()->id() && ($data['status']!=='active'||$ids!==$oldRoles)) throw ValidationException::withMessages(['roles'=>'You cannot change your own roles or deactivate yourself.']);
    if(in_array($super,$oldRoles,true)&&($data['status']!=='active'||!in_array($super,$ids,true))&&!DB::table('platform_role_assignments as a')->join('users as u','u.id','=','a.user_id')->where('a.platform_role_id',$super)->where('u.status','active')->where('u.id','!=',$user->id)->exists()) throw ValidationException::withMessages(['roles'=>'At least one active super administrator is required.']);
-   $new=!$user->exists;$user->forceFill(array_intersect_key($data,array_flip(['name','email','status'])));if($user->isDirty('email'))$user->email_verified_at=null;if(!empty($data['password']))$user->password=Hash::make($data['password']);$user->save();
+   $new=!$user->exists;$user->forceFill(array_intersect_key($data,array_flip(['name','email','status'])));if($user->isDirty('email'))$user->email_verified_at=null;if(!empty($data['password'])&&$new)$user->password=Hash::make($data['password']);$user->save();
    DB::table('platform_role_assignments')->where('user_id',$user->id)->delete();foreach($ids as $id) DB::table('platform_role_assignments')->insert(['user_id'=>$user->id,'platform_role_id'=>$id,'created_at'=>now(),'updated_at'=>now()]);
    if($data['status']!=='active'||!empty($data['password'])){DB::table('sessions')->where('user_id',$user->id)->delete();$user->forceFill(['remember_token'=>null])->save();}
    app(ActivityLogService::class)->record('users',$new?'created':'updated','User account and platform roles saved',$user,$old+['roles'=>$oldRoles],$user->only(['name','email','status'])+['roles'=>$ids,'credential_rotated'=>!empty($data['password'])]);

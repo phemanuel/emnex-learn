@@ -17,11 +17,12 @@
     <section class="ev-card client-panel">
         <h2>2. Organisation owner</h2>
         <div class="cat-fields"><label>Administrator name <input name="admin_name" required maxlength="150" value="{{ old('admin_name') }}"></label><label>Administrator email <input type="email" name="admin_email" required maxlength="255" value="{{ old('admin_email') }}"></label></div>
-        <p class="cat-note">Use a new email address. The administrator will set their password using the existing password recovery page. An existing account is never silently given ownership.</p>
+        <label class="cat-check"><input type="checkbox" name="generate_temporary" value="1" checked> Generate a temporary password and display it once after creation</label><p class="cat-note">If unchecked, the owner uses Forgot password. Use a new email address. An existing account is never silently given ownership.</p>
     </section>
+    <?php $billingDefault=app(\App\Services\Platform\PlatformSettings::class)->get()['default_billing_cycle']; ?>
     <section class="ev-card client-panel">
         <h2>3. Select subscription features</h2>
-        <label>Billing cycle <select name="cycle"><option value="monthly" {{ old('cycle','monthly')==='monthly'?'selected':'' }}>Monthly</option><option value="annual" {{ old('cycle')==='annual'?'selected':'' }}>Annual</option></select></label>
+        <label>Billing cycle <select name="cycle"><option value="monthly" {{ old('cycle',$billingDefault)==='monthly'?'selected':'' }}>Monthly</option><option value="annual" {{ old('cycle',$billingDefault)==='annual'?'selected':'' }}>Annual</option></select></label>
         <p class="cat-note">Dependencies and required features in selected modules are automatically included in the quote. A feature with no current price cannot be purchased.</p>
         <?php foreach ($groups as $module => $features) { ?>
             <details class="client-feature-group" open>

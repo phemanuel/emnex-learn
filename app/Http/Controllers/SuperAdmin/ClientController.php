@@ -53,8 +53,11 @@ final class ClientController extends Controller
         $data=$request->validate($this->organisationRules()+$this->selectionRules()+[
             'slug'=>['required','string','max:80','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/','unique:tenants,slug'],
             'admin_name'=>'required|string|max:150','admin_email'=>['required','email','max:255',Rule::unique('users','email')],
-            'quote_token'=>'required|string|size:64','confirm_activation'=>'accepted']);
+            'quote_token'=>'required|string|size:64','confirm_activation'=>'accepted','generate_temporary'=>'sometimes|boolean']);
+        $temporary=!empty($data['generate_temporary'])?app(\App\Services\Authorization\PasswordManagementService::class)->generate():null;
+        if($temporary!==null)$data['_temporary_password']=$temporary;
         $tenant=$this->clients->create($data);
+        if($temporary!==null){$target=\App\Models\User::where('email',$data['admin_email'])->firstOrFail();$back=route('super-admin.clients.show',$tenant);return response()->view('auth.temporary-password',compact('target','back','temporary'))->header('Cache-Control','no-store, private')->header('Referrer-Policy','no-referrer');}
         return redirect()->route('super-admin.clients.show',$tenant)->with('success','Client created. Ask the administrator to use Forgot password to set their password. No payment has been recorded.');
     }
 
@@ -63,7 +66,8 @@ final class ClientController extends Controller
         $members=DB::table('tenant_memberships as tm')->join('users as u','u.id','=','tm.user_id')->where('tm.tenant_id',$tenant->id)->select('u.name','u.email','tm.status')->orderBy('u.name')->paginate(20,['*'],'members');
         $access=app(\App\Services\Authorization\AccessService::class);
         $subscriptions=$access->platform(auth()->user(),'subscriptions.view')?Subscription::forTenant($tenant->id)->orderByDesc('id')->paginate(20,['*'],'subscriptions'):null;
-        return view('super-admin.clients.show',compact('tenant','members','subscriptions'));
+        $owners=DB::table('tenant_memberships as tm')->join('users as u','u.id','=','tm.user_id')->join('role_assignments as a',function($j){$j->on('a.membership_id','=','tm.id')->on('a.tenant_id','=','tm.tenant_id');})->join('roles as r',function($j){$j->on('r.id','=','a.role_id')->on('r.tenant_id','=','a.tenant_id');})->where('tm.tenant_id',$tenant->id)->where('r.code','organisation_owner')->select('tm.id as membership_id','u.id as user_id','u.name','u.email')->distinct()->get();
+        return view('super-admin.clients.show',compact('tenant','members','subscriptions','owners'));
     }
 
     public function edit(Tenant $tenant) { return view('super-admin.clients.edit',compact('tenant')); }
@@ -80,7 +84,7 @@ final class ClientController extends Controller
     }
     public function subscriptions(Request $request)
     {
-        $filters=$request->validate(['status'=>'nullable|in:active,cancelled,expired,draft']);
+        $filters=$request->validate(['status'=>'nullable|in:active,cancelled,expired,draft,superseded']);
         $rows=Subscription::query()->with('tenant')->when($filters['status']??null,function($q,$s){
             if($s==='expired') return $q->where(fn($q)=>$q->where('status','expired')->orWhere(fn($q)=>$q->where('status','active')->where('current_period_end','<=',now())));
             if($s==='active') return $q->where('status','active')->where('current_period_end','>',now());

@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('qb-math-preview');if(root&&typeof window.renderMathInElement==='function')window.renderMathInElement(root,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false,trust:false,maxExpand:200,maxSize:20});});

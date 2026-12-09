@@ -23,4 +23,9 @@ $access=app(\App\Services\Authorization\AccessService::class);
 @method('PATCH')
 <label class="cat-check"><input type="checkbox" required name="confirm" value="1"> Confirm cancellation</label><button class="cat-secondary">Cancel subscription</button></form></section>
 <?php } ?>
+<?php $latest=!\Illuminate\Support\Facades\DB::table('subscriptions')->where('tenant_id',$subscription->tenant_id)->where('id','>',$subscription->id)->exists(); ?>
+<?php if ($latest && $subscription->current_period_end && in_array($subscription->status,['active','expired'],true)) { $mode=$subscription->current_period_end->isFuture()?'modify':'renew'; ?>
+<?php if ($access->platform(auth()->user(),'subscriptions.'.$mode)) { ?>
+<section class="ev-card client-panel client-section"><h2>{{ ucfirst($mode) }} subscription</h2><p>Review a new agreement at current catalogue prices.</p><a class="cat-primary" href="{{ route('super-admin.subscriptions.'.$mode.'.form',$subscription) }}">{{ ucfirst($mode) }} agreement</a></section>
+<?php } } ?>
 @endsection

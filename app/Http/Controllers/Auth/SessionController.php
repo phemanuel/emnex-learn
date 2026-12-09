@@ -13,7 +13,8 @@ final class SessionController extends Controller {
         }
         app(\App\Services\Audit\ActivityLogService::class)->record('authentication','login','User signed in');
         $request->session()->regenerate();
-        return redirect()->route('workspace.index');
+        $request->session()->put('eduvelis_credential_version',(int)Auth::user()->credential_version);
+        return redirect()->route(Auth::user()->must_change_password?'password.change':'workspace.index');
     }
     public function destroy(Request $request) {
         app(\App\Services\Audit\ActivityLogService::class)->record('authentication','logout','User signed out'); Auth::logout(); $request->session()->invalidate(); $request->session()->regenerateToken();

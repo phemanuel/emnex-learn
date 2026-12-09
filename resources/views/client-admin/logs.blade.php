@@ -1,0 +1,8 @@
+@extends('layouts.eduvelis-client')
+@section('title', 'Activity logs')
+@section('content')
+@include('super-admin.catalog.feedback')
+<?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$slug=$ctx->tenant()->slug;$access=app(\App\Services\Authorization\AccessService::class);$owner=$access->owner($ctx->membership()); ?>
+<div class="ev-page-heading"><div><h1>Organisation activity logs</h1><p>Read-only audit trail for this organisation.</p></div></div><form class="cat-filter" method="GET"><label>Module<input name="module" value="{{ $filters['module']??'' }}"></label><label>Action<input name="action" value="{{ $filters['action']??'' }}"></label><label>Date<input type="date" name="date" value="{{ $filters['date']??'' }}"></label><button class="cat-secondary">Filter</button></form><div class="ev-card client-panel client-table-wrap"><table class="client-table"><thead><tr><th>Time</th><th>Module</th><th>Event</th><th>Outcome</th><th>Actor membership</th><th></th></tr></thead><tbody><?php foreach($rows as $row){ ?><tr><td>{{ $row->created_at }}</td><td>{{ $row->module }}</td><td>{{ $row->description??$row->action }}</td><td>{{ $row->outcome }}</td><td>{{ $row->actor_membership_id??(isset(json_decode($row->metadata??'{}',true)['platform_actor_user_id'])?'Platform support':'System') }}</td><td><?php if($access->allows($ctx->membership(),'tenant.activity.details')){ ?><a class="cat-secondary" href="{{ route('admin.activity.show',[$slug,$row->id]) }}">Details</a><?php } ?></td></tr><?php } ?></tbody></table><?php if($rows->isEmpty()){ ?><p>No matching audit events.</p><?php } ?></div>
+@include('super-admin.catalog.pagination',['pages'=>$rows])
+@endsection

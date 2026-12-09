@@ -12,6 +12,7 @@ class EduvelisCatalogTest extends TestCase
     private function admin(): void
     {
         $this->seed(EmnexAccessSeeder::class);
+        $this->seed(\Database\Seeders\EduvelisPermissionSeeder::class);
         $this->seed(EmnexCatalogSeeder::class);
         $user = User::factory()->create();
         DB::table('platform_role_assignments')->insert(['user_id'=>$user->id,'platform_role_id'=>DB::table('platform_roles')->where('code','super_admin')->value('id'),'created_at'=>now(),'updated_at'=>now()]);

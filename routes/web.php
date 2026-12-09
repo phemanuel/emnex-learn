@@ -6,4 +6,7 @@ Route::get('/workspaces',[WorkspaceController::class,'index'])->middleware('auth
 foreach (['auth','super-admin','client-admin','cbt','elearning','candidate','student','instructor','commerce','certification','storefront','community'] as $file) {
     require __DIR__."/{$file}.php";
 }
+require __DIR__.'/eduvelis-questions.php';
+require __DIR__.'/eduvelis-academic.php';
+require __DIR__.'/eduvelis-exams.php';
 // Webhooks will be registered separately with signature verification when implemented.

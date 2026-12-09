@@ -13,12 +13,14 @@ class EmnexCoreAccessTest extends TestCase {
     }
     public function test_platform_admin_can_access_dashboard(): void {
         $this->seed(EmnexAccessSeeder::class);
+        $this->seed(\Database\Seeders\EduvelisPermissionSeeder::class);
         $user=User::factory()->create();
         DB::table('platform_role_assignments')->insert(['user_id'=>$user->id,'platform_role_id'=>DB::table('platform_roles')->where('code','super_admin')->value('id'),'created_at'=>now(),'updated_at'=>now()]);
         $this->actingAs($user)->get('/super-admin/dashboard')->assertOk();
     }
     public function test_tenant_membership_and_permission_are_required(): void {
         $this->seed(EmnexAccessSeeder::class);
+        $this->seed(\Database\Seeders\EduvelisPermissionSeeder::class);
         $user=User::factory()->create();
         $tenant=DB::table('tenants')->insertGetId(['name'=>'Demo','slug'=>'demo','status'=>'active']);
         $this->actingAs($user)->get('/t/demo/admin/dashboard')->assertNotFound();
