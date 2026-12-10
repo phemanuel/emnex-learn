@@ -5,6 +5,8 @@
 <body class="ws-body">
 <header class="ws-header"><div class="ws-header-inner"><div class="ws-brand"><span class="ws-brand-icon"><x-eduvelis.icon name="brand" /></span>{{ config('app.name') }}</div><div class="ws-account"><span class="ws-avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name,0,1)) }}</span><span class="ws-user">{{ auth()->user()->name }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="ws-signout" type="submit"><x-eduvelis.icon name="logout" /> Sign out</button></form></div></div></header>
 <main class="ws-main">
+@include('components.eduvelis.module-guide')
+
 <div class="ws-intro"><span class="ws-kicker">YOUR EDUCATION WORKSPACE</span><h1>Welcome back, {{ auth()->user()->name }}.</h1><p>{{ $workspaces->isEmpty() ? 'Your account is signed in, but no workspace is currently available.' : 'Choose a workspace to continue. Your access is based on your assigned roles.' }}</p></div>
 @if($workspaces->isEmpty())
 <section class="ws-empty"><span class="ws-icon"><x-eduvelis.icon name="layers" /></span><h2>No available workspaces</h2><p>Contact your organisation administrator to request access, or sign out to use another account.</p></section>

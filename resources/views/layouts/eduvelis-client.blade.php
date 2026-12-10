@@ -293,7 +293,8 @@
         {{-- Main page content --}}
         <main class="ev-content" id="main-content">
 
-            @yield('content')
+            @include('components.eduvelis.module-guide')
+@yield('content')
 
         </main>
 

@@ -124,7 +124,8 @@
             <?php if ($evSelected) { ?>
             <div class="ev-card" style="padding:12px;margin-bottom:16px;border-left:4px solid #4F46E5"><strong>Platform support · {{ $evSelected->name }}</strong><p>All changes apply only to this organisation and are audited.</p></div>
             <?php } ?>
-            @yield('content')
+            @include('components.eduvelis.module-guide')
+@yield('content')
         </main>
         <footer class="ev-footer">© {{ now()->year }} {{ config('app.name') }} <span>Platform administration</span></footer>
     </div>

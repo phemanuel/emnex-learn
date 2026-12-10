@@ -5,6 +5,7 @@ use App\Http\Middleware\{ResolvePlatformTenant,EnsureModulePermission};
 $academicRoutes=function(){
  Route::get('/',[A::class,'index'])->name('index');
  Route::post('configure',[A::class,'configure'])->middleware(EnsureModulePermission::class.':tenant.academic.configure')->name('configure');
+ Route::put('records/{kind}/{item}',[\App\Http\Controllers\ClientAdmin\AcademicEditController::class,'update'])->whereNumber('item')->name('update');
  Route::post('records/{kind}',[A::class,'save'])->name('save');
  Route::post('records/{kind}/{item}/status',[A::class,'status'])->whereNumber('item')->name('status');
  Route::get('import/template',[A::class,'template'])->middleware(EnsureModulePermission::class.':tenant.academic.enrol')->name('template');

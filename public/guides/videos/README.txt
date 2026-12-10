@@ -1,0 +1,1 @@
+Place reviewed, captioned MP4 tutorials here. Set the matching video filename in config/eduvelis-guides.php. No actual screen recordings are included. Do not include personal information or credentials in tutorials. Public files must contain only demonstration data.
