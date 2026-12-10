@@ -29,6 +29,7 @@
             ...($evCanOperate ? [['Academic structure','layers','super-admin.academic.index',['oversight.operate']]] : []),
             ['Candidates','users','super-admin.candidates.index',['oversight.view','oversight.candidates_view']],
             ['Question bank','exam','super-admin.questions.index',['oversight.view','oversight.questions_view']],
+            ['Practice tests','exam','super-admin.practice.index',['oversight.view','oversight.practice_view']],
             ['Examinations','exam','super-admin.exams.index',['oversight.view','oversight.exams_view']],
         ],
         'BILLING'=>[
@@ -72,7 +73,7 @@
         <div class="ev-nav-group"><span class="ev-nav-label">ACADEMIC</span><a class="ev-nav-link" href="{{ route('super-admin.operational.academic.index',[$evSelected->slug]) }}"><x-eduvelis.icon name="layers"/><span class="ev-nav-text">Academic structure</span></a></div>
         <?php } ?>
         <div class="ev-nav-group"><span class="ev-nav-label">CBT · SELECTED ORGANISATION</span>
-          <?php foreach (['Examinations'=>['exams.index','cbt.scheduled_exams.view'],'Candidates'=>['candidates.index','cbt.candidates.view'],'Candidate groups'=>['groups.index','cbt.candidates.groups_manage'],'Import candidates'=>['candidates.import','cbt.candidates.import'],'Question bank'=>['questions.index','cbt.question_bank.view'],'Subjects & banks'=>['questions.taxonomy','cbt.question_bank.view'],'Import questions'=>['questions.import','cbt.question_import.import']] as $label=>[$name,$permission]) { if (!\Illuminate\Support\Facades\Route::has('super-admin.operational.cbt.'.$name)||!app(\App\Services\Authorization\ModuleAccess::class)->allows($permission)) continue; if($name==='questions.import'&&(!app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.question_bank.view')||!app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.question_bank.create')))continue; ?>
+          <?php foreach (['Practice tests'=>['practice.index','cbt.practice_tests.view'],'Examinations'=>['exams.index','cbt.scheduled_exams.view'],'Candidates'=>['candidates.index','cbt.candidates.view'],'Candidate groups'=>['groups.index','cbt.candidates.groups_manage'],'Import candidates'=>['candidates.import','cbt.candidates.import'],'Question bank'=>['questions.index','cbt.question_bank.view'],'Subjects & banks'=>['questions.taxonomy','cbt.question_bank.view'],'Import questions'=>['questions.import','cbt.question_import.import']] as $label=>[$name,$permission]) { if (!\Illuminate\Support\Facades\Route::has('super-admin.operational.cbt.'.$name)||!app(\App\Services\Authorization\ModuleAccess::class)->allows($permission)) continue; if($name==='questions.import'&&(!app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.question_bank.view')||!app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.question_bank.create')))continue; ?>
           <a class="ev-nav-link {{ request()->routeIs('super-admin.operational.cbt.'.$name)?'is-active':'' }}" href="{{ route('super-admin.operational.cbt.'.$name,[$evSelected->slug]) }}"><x-eduvelis.icon name="users"/><span class="ev-nav-text">{{ $label }}</span></a>
           <?php } ?>
         </div>
@@ -91,12 +92,12 @@
             </div>
             <?php if ($evCanOperate && \Illuminate\Support\Facades\Route::has('super-admin.operational.select')) { ?>
             <form method="GET" action="{{ route('super-admin.operational.select') }}" class="ev-org-selector">
-                <input type="hidden" name="module" value="{{ request()->routeIs('super-admin.operational.cbt.exams.*','super-admin.exams.index')?'exams':(request()->routeIs('super-admin.operational.academic.*','super-admin.academic.index')?'academic':(request()->routeIs('super-admin.operational.cbt.questions.import*')?'question_import':(request()->routeIs('super-admin.operational.cbt.questions.taxonomy*')?'taxonomy':(request()->routeIs('super-admin.operational.cbt.questions.*','super-admin.questions.index')?'questions':(request()->routeIs('super-admin.operational.cbt.groups.*')?'groups':(request()->routeIs('super-admin.operational.cbt.candidates.import*')?'import':'candidates')))))) }}">
+                <input type="hidden" name="module" value="{{ request()->routeIs('super-admin.operational.cbt.practice.*','super-admin.practice.index')?'practice':(request()->routeIs('super-admin.operational.cbt.exams.*','super-admin.exams.index')?'exams':(request()->routeIs('super-admin.operational.academic.*','super-admin.academic.index')?'academic':(request()->routeIs('super-admin.operational.cbt.questions.import*')?'question_import':(request()->routeIs('super-admin.operational.cbt.questions.taxonomy*')?'taxonomy':(request()->routeIs('super-admin.operational.cbt.questions.*','super-admin.questions.index')?'questions':(request()->routeIs('super-admin.operational.cbt.groups.*')?'groups':(request()->routeIs('super-admin.operational.cbt.candidates.import*')?'import':'candidates'))))))) }}">
                 <label for="ev-org">Organisation</label>
                 <select id="ev-org" name="tenant" aria-label="Organisation">
                     <option value="">All organisations</option>
                     <?php foreach (\App\Models\Tenant::query()->orderBy('name')->get(['id','slug','name']) as $org) { ?>
-                    <option value="{{ $org->slug }}" {{ ($evSelected?->slug===$org->slug || (request()->routeIs('super-admin.candidates.index','super-admin.questions.index','super-admin.exams.index') && (string)request()->query('tenant')===(string)$org->id))?'selected':'' }}>{{ $org->name }}</option>
+                    <option value="{{ $org->slug }}" {{ ($evSelected?->slug===$org->slug || (request()->routeIs('super-admin.candidates.index','super-admin.questions.index','super-admin.exams.index','super-admin.practice.index') && (string)request()->query('tenant')===(string)$org->id))?'selected':'' }}>{{ $org->name }}</option>
                     <?php } ?>
                 </select><button type="submit">Open</button>
             </form>

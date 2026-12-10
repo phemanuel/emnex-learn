@@ -10,5 +10,6 @@ return [
  ['group'=>'CBT','label'=>'Candidates','icon'=>'users','route'=>'admin.cbt.candidates.index','permission'=>'cbt.candidates.view','feature'=>'cbt.candidates'],
  ['group'=>'CBT','label'=>'Question bank','icon'=>'exam','route'=>'admin.cbt.questions.index','permission'=>'cbt.question_bank.view','feature'=>'cbt.question_bank'],
  ['group'=>'CBT','label'=>'Subjects & banks','icon'=>'layers','route'=>'admin.cbt.questions.taxonomy','permission'=>'cbt.question_bank.view','feature'=>'cbt.question_bank'],
+ ['group'=>'CBT','label'=>'Practice tests','icon'=>'exam','route'=>'admin.cbt.practice.index','permission'=>'cbt.practice_tests.view','feature'=>'cbt.practice_tests'],
  ['group'=>'CBT','label'=>'Examinations','icon'=>'exam','route'=>'admin.cbt.exams.index','permission'=>'cbt.scheduled_exams.view','feature'=>'cbt.scheduled_exams'],
 ];

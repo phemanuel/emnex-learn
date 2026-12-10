@@ -3,6 +3,18 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClientAdmin\AcademicController as A;
 use App\Http\Middleware\{ResolvePlatformTenant,EnsureModulePermission};
 $academicRoutes=function(){
+ Route::prefix('enrolments')->name('enrolment.')->middleware(EnsureModulePermission::class.':tenant.academic.enrol_view')->group(function(){
+  $c=\App\Http\Controllers\ClientAdmin\EnrolmentManagementController::class;
+  Route::get('/',[$c,'index'])->name('index');
+  Route::get('export',[$c,'export'])->name('export');
+  Route::middleware(EnsureModulePermission::class.':tenant.academic.enrol')->group(function()use($c){
+   Route::post('bulk',[$c,'bulk'])->name('bulk');
+   Route::get('template',[$c,'template'])->name('template');
+   Route::get('references',[$c,'references'])->name('references');
+   Route::post('preview',[$c,'preview'])->middleware('throttle:15,1')->name('preview');
+   Route::post('confirm',[$c,'confirm'])->middleware('throttle:15,1')->name('confirm');
+  });
+ });
  Route::get('/',[A::class,'index'])->name('index');
  Route::post('configure',[A::class,'configure'])->middleware(EnsureModulePermission::class.':tenant.academic.configure')->name('configure');
  Route::put('records/{kind}/{item}',[\App\Http\Controllers\ClientAdmin\AcademicEditController::class,'update'])->whereNumber('item')->name('update');

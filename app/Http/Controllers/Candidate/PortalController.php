@@ -1,0 +1,20 @@
+<?php
+namespace App\Http\Controllers\Candidate;
+use App\Http\Controllers\Controller;
+use App\Services\Cbt\CandidateAttemptService;
+use App\Services\Authorization\CandidateAccess;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+final class PortalController extends Controller {
+ public function __construct(private CandidateAttemptService $engine,private CandidateAccess $access){}
+ private function url(string $name,array $args=[]){return route('candidate.'.$name,['tenantSlug'=>request()->route('tenantSlug')]+$args);}
+ public function home(){return view('candidate.home',['profile'=>$this->access->profile(),'assessments'=>$this->engine->listing(),'attempts'=>$this->engine->attempts()->orderByDesc('id')->limit(50)->get(),'titles'=>$this->engine->table('examinations')->whereIn('id',$this->engine->assignments()->select('examination_id'))->pluck('title','id')]);}
+ public function profile(){return view('candidate.profile',['profile'=>$this->access->profile(),'academic'=>$this->engine->academicProfile()]);}
+ public function details(string $tenantSlug,int $exam){$e=$this->engine->assessment($exam);$a=$this->engine->assignments()->where('examination_id',$exam)->firstOrFail();$schedule=$a->exam_schedule_id?$this->engine->table('exam_schedules')->where('id',$a->exam_schedule_id)->where('examination_id',$exam)->first():null;return view('candidate.details',['exam'=>$e,'schedule'=>$schedule,'attempts'=>$this->engine->attempts()->where('examination_id',$exam)->orderByDesc('id')->get()]);}
+ public function start(string $tenantSlug,int $exam){return redirect($this->url('attempt',['attempt'=>$this->engine->start($exam)]));}
+ public function attempt(Request $r,string $tenantSlug,int $attempt){$d=$r->validate(['position'=>'nullable|integer|min:1|max:1000']);return view('candidate.attempt',$this->engine->page($attempt,isset($d['position'])?(int)$d['position']:null));}
+ public function save(Request $r,string $tenantSlug,int $attempt){$d=$r->validate(['question'=>'required|integer|min:1','revision'=>'required|integer|min:0','flag'=>'nullable|boolean','action'=>'required|in:save,next,previous']);$result=$this->engine->save($attempt,(int)$d['question'],(int)$d['revision'],$r->input('response'),!empty($d['flag']),$d['action']);if($r->expectsJson())return response()->json($result);return redirect($this->url('attempt',['attempt'=>$attempt,'position'=>$result['position']??1]));}
+ public function heartbeat(string $tenantSlug,int $attempt){return response()->json($this->engine->touch($attempt));}
+ public function submit(string $tenantSlug,int $attempt){$this->engine->submit($attempt);return redirect($this->url('attempt',['attempt'=>$attempt]));}
+ public function image(string $tenantSlug,int $attempt,int $question,int $media){$m=$this->engine->attachment($attempt,$question,$media);abort_unless(Storage::disk('local')->exists($m->path),404);return Storage::disk('local')->response($m->path,null,['Content-Type'=>$m->mime_type,'Cache-Control'=>'private, no-store'],'inline');}
+}

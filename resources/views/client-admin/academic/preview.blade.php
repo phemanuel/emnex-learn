@@ -8,9 +8,9 @@
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($n,$p=[])=>route($ctx->routeName('admin.academic.'.$n),['tenantSlug'=>$ctx->tenant()->slug]+$p); ?>
 @include('super-admin.catalog.feedback')
 <div class="ev-page-heading"><div><h1>Academic import preview</h1><p>{{ count($rows) }} rows. All must be valid before confirmation.</p></div><a class="cat-secondary" href="{{ $url('index',['kind'=>'candidate_academic_enrolments']) }}">Back</a></div>
-<?php foreach($errors as $error) { ?><p>{{ $error }}</p><?php } ?>
+<?php if (count($importErrors) > 0) { ?><div class="cat-error" role="alert"><strong>Import validation failed. Correct the following rows and upload again:</strong><ul><?php foreach ($importErrors as $error) { ?><li>{{ $error }}</li><?php } ?></ul></div><?php } ?>
 <div class="qb-panel qb-table"><table class="client-table"><thead><tr><th>Row</th><th>Candidate</th><th>Programme</th><th>Level</th><th>Session</th><th>Period</th><th>Subject</th></tr></thead><tbody><?php foreach($rows as $row) { ?><tr><td>{{ $row['line'] }}</td><?php foreach($row['values'] as $value) { ?><td>{{ $value }}</td><?php } ?></tr><?php } ?></tbody></table></div>
-<?php if(!$errors) { ?><form method="POST" action="{{ $url('confirm') }}">
+<?php if(!$importErrors) { ?><form method="POST" action="{{ $url('confirm') }}">
 @csrf
 <input type="hidden" name="token" value="{{ $token }}"><button class="cat-primary">Confirm import</button></form><?php } ?>
 @endsection

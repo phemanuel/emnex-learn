@@ -1,0 +1,15 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Candidate\PortalController as P;
+use App\Http\Middleware\{EnsureActiveAccount,EnsureCandidate};
+Route::prefix('t/{tenantSlug}/candidate')->name('candidate.')->middleware(['auth',EnsureActiveAccount::class,'tenant',EnsureCandidate::class])->group(function(){
+ Route::get('/',[P::class,'home'])->name('home');
+ Route::get('profile',[P::class,'profile'])->name('profile');
+ Route::get('assessments/{exam}',[P::class,'details'])->whereNumber('exam')->name('details');
+ Route::post('assessments/{exam}/start',[P::class,'start'])->whereNumber('exam')->middleware('throttle:10,1')->name('start');
+ Route::get('attempts/{attempt}',[P::class,'attempt'])->whereNumber('attempt')->name('attempt');
+ Route::post('attempts/{attempt}/save',[P::class,'save'])->whereNumber('attempt')->middleware('throttle:120,1')->name('save');
+ Route::post('attempts/{attempt}/heartbeat',[P::class,'heartbeat'])->whereNumber('attempt')->middleware('throttle:30,1')->name('heartbeat');
+ Route::post('attempts/{attempt}/submit',[P::class,'submit'])->whereNumber('attempt')->middleware('throttle:10,1')->name('submit');
+ Route::get('attempts/{attempt}/questions/{question}/image/{media}',[P::class,'image'])->whereNumber(['attempt','question','media'])->name('image');
+});

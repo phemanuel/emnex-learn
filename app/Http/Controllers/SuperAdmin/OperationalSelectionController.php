@@ -7,8 +7,9 @@ use Illuminate\Http\Request;
 final class OperationalSelectionController extends Controller {
  public function __invoke(Request $r,AccessService $access,FeatureEntitlementService $features){
   abort_unless($access->isSuperAdmin($r->user())&&$access->platform($r->user(),'oversight.operate'),403);
-  $d=$r->validate(['tenant'=>'nullable|string|max:150','module'=>'nullable|in:candidates,groups,import,questions,taxonomy,question_import,academic,exams']);
+  $d=$r->validate(['tenant'=>'nullable|string|max:150','module'=>'nullable|in:candidates,groups,import,questions,taxonomy,question_import,academic,exams,practice']);
   $module=$d['module']??'candidates';
+  if($module==='practice'){if(empty($d['tenant']))return redirect()->route('super-admin.practice.index');$tenant=Tenant::where('slug',$d['tenant'])->firstOrFail();if(!$features->allows((int)$tenant->id,'cbt.practice_tests'))return redirect()->route('super-admin.practice.index',['tenant'=>$tenant->id]);return redirect()->route('super-admin.operational.cbt.practice.index',[$tenant->slug]);}
   if($module==='exams'){if(empty($d['tenant']))return redirect()->route('super-admin.exams.index');$tenant=Tenant::where('slug',$d['tenant'])->firstOrFail();if(!$features->allows((int)$tenant->id,'cbt.scheduled_exams'))return redirect()->route('super-admin.exams.index',['tenant'=>$tenant->id]);return redirect()->route('super-admin.operational.cbt.exams.index',[$tenant->slug]);}
   if($module==='academic'){if(empty($d['tenant']))return redirect()->route('super-admin.academic.index');$tenant=Tenant::where('slug',$d['tenant'])->firstOrFail();return redirect()->route('super-admin.operational.academic.index',[$tenant->slug]);}
   if(in_array($module,['questions','taxonomy','question_import'],true)){

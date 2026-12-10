@@ -2,7 +2,7 @@
 // Codes are permanent. Mark an action implemented only when its routes/policies exist.
 return [
  'platform' => [
-  'dashboard'=>'view', 'settings'=>'view edit', 'oversight'=>'view candidates_view questions_view exams_view operate', 'users'=>'view reset_password', 'roles'=>'view', 'permissions'=>'view',
+  'dashboard'=>'view', 'settings'=>'view edit', 'oversight'=>'view candidates_view questions_view exams_view practice_view operate', 'users'=>'view reset_password', 'roles'=>'view', 'permissions'=>'view',
   'modules'=>'view create edit toggle_status', 'features'=>'view create edit dependencies toggle_status',
   'pricing'=>'view create', 'activity'=>'view details export',
   'clients'=>'view create edit suspend memberships reset_password', 'subscriptions'=>'view create cancel modify renew',
@@ -24,7 +24,7 @@ return [
   'cbt.question_bank'=>'access view create edit delete export lock availability purge',
   'cbt.question_import'=>'access import',
   'cbt.scheduled_exams'=>'access view create edit delete publish schedule cancel assign',
-  'cbt.practice_tests'=>'access view create edit publish attempt submit',
+  'cbt.practice_tests'=>'access view create edit publish delete attempt submit',
   'cbt.exam_monitoring'=>'access monitor flag terminate_attempt',
   'cbt.exam_centres'=>'access view create edit deactivate assign',
   'cbt.advanced_results'=>'access view generate export',
@@ -49,7 +49,7 @@ return [
   'analytics.advanced'=>'access view generate export',
  ],
  // Explicitly list implemented feature actions here as they are delivered.
- 'implemented_feature_permissions'=>['cbt.candidates.view','cbt.candidates.create','cbt.candidates.edit','cbt.candidates.deactivate','cbt.candidates.export','cbt.candidates.groups_manage','cbt.candidates.import','cbt.candidates.reset_password','cbt.question_bank.view','cbt.question_bank.create','cbt.question_bank.edit','cbt.question_bank.delete','cbt.question_bank.export','cbt.question_bank.lock','cbt.question_bank.availability','cbt.question_bank.purge','cbt.question_import.import','cbt.scheduled_exams.view','cbt.scheduled_exams.create','cbt.scheduled_exams.edit','cbt.scheduled_exams.delete','cbt.scheduled_exams.publish','cbt.scheduled_exams.schedule','cbt.scheduled_exams.cancel','cbt.scheduled_exams.assign'],
+ 'implemented_feature_permissions'=>['cbt.practice_tests.view','cbt.practice_tests.create','cbt.practice_tests.edit','cbt.practice_tests.publish','cbt.practice_tests.delete','cbt.candidates.view','cbt.candidates.create','cbt.candidates.edit','cbt.candidates.deactivate','cbt.candidates.export','cbt.candidates.groups_manage','cbt.candidates.import','cbt.candidates.reset_password','cbt.question_bank.view','cbt.question_bank.create','cbt.question_bank.edit','cbt.question_bank.delete','cbt.question_bank.export','cbt.question_bank.lock','cbt.question_bank.availability','cbt.question_bank.purge','cbt.question_import.import','cbt.scheduled_exams.view','cbt.scheduled_exams.create','cbt.scheduled_exams.edit','cbt.scheduled_exams.delete','cbt.scheduled_exams.publish','cbt.scheduled_exams.schedule','cbt.scheduled_exams.cancel','cbt.scheduled_exams.assign'],
  'role_templates'=>[
   'examination_officer'=>['admin.dashboard','cbt.candidates.*','cbt.question_bank.*','cbt.scheduled_exams.*'],
   'question_bank_manager'=>['admin.dashboard','cbt.question_bank.*','cbt.question_import.*'],

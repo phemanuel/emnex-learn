@@ -9,4 +9,6 @@ foreach (['auth','super-admin','client-admin','cbt','elearning','candidate','stu
 require __DIR__.'/eduvelis-questions.php';
 require __DIR__.'/eduvelis-academic.php';
 require __DIR__.'/eduvelis-exams.php';
+require __DIR__.'/eduvelis-practice.php';
+require __DIR__.'/eduvelis-candidate.php';
 // Webhooks will be registered separately with signature verification when implemented.

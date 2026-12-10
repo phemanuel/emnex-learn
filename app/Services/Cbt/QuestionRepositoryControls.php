@@ -17,7 +17,17 @@ final class QuestionRepositoryControls {
  }
  public function placement(int $bank,?int $topic):array{return array_merge($this->chain('banks',$bank),$topic?$this->chain('topics',$topic):[]);}
  public function assertEditable(array $rows):void{foreach($rows as $r)if($r->is_locked)$this->fail('This question or its classification is locked. Unlock it first.');}
- public function eligible(int $id,string $mode):bool{if(!in_array($mode,['exam','practice'],true))return false;$rows=$this->chain('questions',$id);if($rows[0]->status!=='active')return false;foreach($rows as $r)if(!$r->is_enabled||($r->status??'active')==='inactive'||!in_array($r->access_mode,[$mode,'both'],true))return false;return true;}
+ public function exclusionReason(int $id,string $mode):?string{
+  return $this->exclusionForRows($this->chain('questions',$id),$mode);
+ }
+ public function exclusionForRows(array $rows,string $mode):?string{
+  if($rows[0]->status!=='active')return 'inactive';
+  foreach($rows as $r)if(($r->status??'active')==='inactive')return 'inactive';
+  foreach($rows as $r)if(!$r->is_enabled)return 'disabled';
+  foreach($rows as $r)if(!in_array($r->access_mode,[$mode,'both'],true))return 'access';
+  return null;
+ }
+ public function eligible(int $id,string $mode):bool{return in_array($mode,['exam','practice'],true)&&$this->exclusionReason($id,$mode)===null;}
  public function query(string $kind,int $id){$this->row($kind,$id);$q=$this->table('questions');return match($kind){'subjects'=>$q->whereIn('question_bank_id',$this->table('question_banks')->where('subject_id',$id)->select('id')),'topics'=>$q->where('topic_id',$id),'banks'=>$q->where('question_bank_id',$id),'questions'=>$q->where('id',$id)};}
  public function references($q):bool{$versions=$this->table('question_versions')->where('question_id',$q->id)->select('id');return (\Illuminate\Support\Facades\Schema::hasTable('exam_pool_versions')&&$this->table('exam_pool_versions')->whereIn('question_version_id',clone $versions)->exists())||$this->table('attempt_questions')->whereIn('question_version_id',clone $versions)->exists()||$this->table('exam_questions')->whereIn('question_version_id',clone $versions)->exists()||$this->table('exam_question_pools')->where('question_bank_id',$q->question_bank_id)->where(fn($p)=>$p->whereNull('topic_id')->orWhere('topic_id',$q->topic_id))->exists();}
  public function deleteQuestion(int $id):bool{$q=$this->row('questions',$id);foreach($this->chain('questions',$id) as $r)if($r->is_locked)return false;if($this->references($q))return false;$versions=$this->table('question_versions')->where('question_id',$id)->select('id');$this->table('question_attachments')->whereIn('question_version_id',clone $versions)->delete();$this->table('question_options')->whereIn('question_version_id',clone $versions)->delete();$this->table('question_versions')->where('question_id',$id)->delete();$this->query('questions',$id)->delete();return true;}

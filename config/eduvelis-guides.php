@@ -338,17 +338,21 @@ return json_decode(<<<'JSON'
     "steps": [
       "Open Academic Structure and configure the institution terminology.",
       "Create faculties, departments, programmes and levels where required.",
-      "Create sessions and academic periods within session dates.",
-      "Create courses and map them to programmes, levels and periods under Curriculum.",
+      "Apply the institution preset or select individual academic components. Create sessions and periods only if enabled; periods require sessions.",
+      "Create courses and map them to enabled academic dimensions under Curriculum. A training academy can map courses to programmes alone. A CBT centre can use candidate groups without formal enrolments.",
       "Click Edit on an existing row to correct its details and save.",
       "Register candidates before adding academic enrolments and course registrations; use the enrolment import for bulk registration."
     ],
     "notes": "Referenced curriculum cannot be remapped. Preserve enrolment history by deactivating incorrect entries and creating appropriate replacements.",
     "example": "DEMO-BA / 100L / MATH / 2026/2027 / First Semester.",
-    "troubleshooting": "Check that the course, programme, level and academic period are active and belong to the current organisation.",
+    "troubleshooting": "Check that each enabled academic dimension is active and belongs to the current organisation. Leave disabled dimensions blank. Existing incompatible academic history blocks configuration changes.",
     "video": "academic.mp4",
     "video_label": "Illustrated walkthrough — Academic structure",
     "extra_videos": [
+      {
+        "file": "flexible-academic.mp4",
+        "label": "Flexible academic structure and period-free registration"
+      },
       {
         "file": "academic-edit.mp4",
         "label": "Editing a programme (original walkthrough)"
@@ -360,21 +364,29 @@ return json_decode(<<<'JSON'
     ]
   },
   "academic.enrolment": {
-    "title": "Academic enrolment and course registration",
+    "title": "Academic enrolment, updates and course registration",
     "scope": "Shared administration",
     "steps": [
-      "Create the programme, level, session, period and course curriculum mapping first.",
-      "Register the candidate in Candidates.",
-      "Open Academic Structure and locate enrolment or course registration controls.",
-      "Choose the candidate and matching academic records; save.",
-      "For bulk registration, download the template and fill Candidate Number, Programme Code, Level Code, Session, Period, Subject Code.",
-      "Upload and validate all rows before confirmation; verify enrolment and registration counts."
+      "Create programmes, levels, sessions and curriculum; register candidates first.",
+      "For new enrolments use Academic Structure > Candidate enrolments. Leave both Academic Period Name and Subject Code blank for enrolment only.",
+      "Open Manage academic enrolments when formal enrolment is enabled. Filter by enabled academic components, group or candidate. Click View / Edit or select records on the current page.",
+      "Choose Register selected courses or Register all curriculum courses and select a period only when periods are enabled. Confirm the operation.",
+      "Choose Correct only for records without course or relevant examination history. Choose Transfer for a different programme or Promote for a different level in a later session.",
+      "For Excel updates download the update template and reference codes. Keep the enrolment ID and candidate number; enter one action per row.",
+      "Use correct, transfer, promote, register, register_all, remove_course, deactivate or reactivate. For destination actions specify the changed programme/level/session; leave unused fields blank. For course actions specify Subject Code (except register_all) and Academic Period Name only when periods are enabled. Leave disabled fields blank.",
+      "Validate and preview the upload, resolve every issue and confirm. Verify the resulting registrations or successor enrolments."
     ],
-    "notes": "Import is separate from candidate identity import. All rows must pass validation before confirmation.",
-    "example": "EDTEST001 / DEMO-BA / 100L / 2026/2027 / First Semester / MATH.",
-    "troubleshooting": "Check exact codes and ensure the curriculum matches the candidate programme, level and session.",
-    "video": "academic-enrolment.mp4",
-    "video_label": "Illustrated walkthrough — Academic enrolment and course registration"
+    "notes": "Transfers deactivate the source enrolment; promotions retain the source session. Course removal deactivates the registration. No courses are copied automatically. Bulk operations are atomic. Maximum 200 records per update upload.",
+    "example": "Select all five demo enrolments, choose Register selected courses, select First Semester and MATH, confirm.",
+    "troubleshooting": "Use exact codes and period names. Direct corrections are blocked when registrations or relevant exam history exist. Use an active curriculum and ensure the destination does not conflict with another enrolment.",
+    "video": "academic-enrolment-updates.mp4",
+    "video_label": "Illustrated walkthrough — Managing academic enrolments",
+    "extra_videos": [
+      {
+        "file": "academic-enrolment.mp4",
+        "label": "Original enrolment and registration walkthrough"
+      }
+    ]
   },
   "cbt.candidates": {
     "title": "Candidate management",
@@ -448,7 +460,7 @@ return json_decode(<<<'JSON'
       "Add a question or import a spreadsheet; configure type, answers, marks and explanation.",
       "Preview questions and use Edit to correct content; a new version is created.",
       "Use Lock or Unlock to protect content, and Enable or Disable to control selection.",
-      "Configure examination or practice access. Use bulk operations or delete eligible unused questions only."
+      "Select questions on the current page, choose Change access mode, select the desired mode and Apply selected. Check each question’s effective practice and exam eligibility. Delete only eligible unused questions."
     ],
     "notes": "Locked questions can still be available for exams. Parent restrictions are inherited; referenced question versions cannot be permanently deleted.",
     "example": "",
@@ -481,7 +493,7 @@ return json_decode(<<<'JSON'
       "Choose a curriculum mapping for an institutional exam if required.",
       "Open the draft and add one or more sections.",
       "Select manual questions or configure random pools by bank, topic and difficulty; set quantity and marks.",
-      "Check that pools contain sufficient eligible questions and do not overlap.",
+      "Use the live availability report to check each pool. Counts exclude inactive, disabled or restricted questions; avoid overlapping pools.",
       "Configure schedules and assignments in the same examination management page.",
       "Review and publish only when all required checks pass."
     ],
@@ -672,6 +684,37 @@ return json_decode(<<<'JSON'
     "troubleshooting": "",
     "video": "global-exams.mp4",
     "video_label": "Illustrated walkthrough — Global examination directory"
+  },
+  "cbt.practice": {
+    "title": "Practice tests",
+    "scope": "Shared administration",
+    "steps": [
+      "Enable Practice Tests in the organisation subscription and grant management permissions.",
+      "Set a question bank and its questions to practice or both access modes; check inherited subject and topic restrictions.",
+      "Create a draft. Choose learning mode for immediate feedback or mock mode for feedback after submission. Set duration and attempts; zero means untimed or unlimited respectively.",
+      "Select a bank, optional topic and difficulty. Read the live eligible count and exclusion summary before choosing the quantity and marks. Select an optional curriculum mapping if appropriate.",
+      "Select an audience and optional availability dates. Save and review the candidate count.",
+      "Publish to freeze eligible question versions. Disable to suspend access, or duplicate to revise published content."
+    ],
+    "notes": "Candidate attempts and scoring are future work. Short answer and essay questions are excluded. Audiences are snapshots, not live groups.",
+    "example": "Five Mathematics questions, learning mode, untimed, unlimited attempts.",
+    "troubleshooting": "Use the live pool availability report before publishing. It lists filter exclusions, inactive or disabled records, access restrictions, missing versions and unsupported question types. In the Question Bank select questions on the current page, choose Change access mode, select Practice only or Examination and practice, then Apply selected. Check parent access separately.",
+    "video": "practice-pool-availability.mp4",
+    "video_label": "Illustrated walkthrough — Practice pool availability"
+  },
+  "practice": {
+    "title": "Global practice directory",
+    "scope": "Super Admin",
+    "steps": [
+      "Open Practice tests in oversight.",
+      "Filter by organisation or search title.",
+      "Select an entitled organisation to manage its tests."
+    ],
+    "notes": "Global directory is read-only.",
+    "example": "Select a demo academy.",
+    "troubleshooting": "Check oversight permissions and subscription entitlement.",
+    "video": "practice-tests.mp4",
+    "video_label": "Illustrated walkthrough — Practice tests"
   }
 }
 JSON, true, 512, JSON_THROW_ON_ERROR);

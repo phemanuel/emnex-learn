@@ -2,7 +2,7 @@
 namespace App\Services\Support;
 final class ModuleGuide {
  public function current(?string $route, ?string $kind=null): array {
-  $route=$route??''; $guides=config('eduvelis-guides',[]);
+  $route=$route??''; $guides=config('eduvelis-guides',[])+config('eduvelis-candidate-guide',[]);
   if($route==='super-admin.operational.select') return $guides['operational.select'];
   if(in_array($route,['admin.academic.index','super-admin.operational.academic.index'],true)&&in_array($kind,['candidate_academic_enrolments','candidate_subject_registrations'],true)) return $guides['academic.enrolment'];
   $key=preg_replace('/^(super-admin\.operational\.|super-admin\.|admin\.)/','',$route);

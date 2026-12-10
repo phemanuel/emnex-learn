@@ -5,6 +5,7 @@ use App\Http\Middleware\{ResolvePlatformTenant,EnsureModulePermission};
 $examRoutes=function(){
  $p=fn($a)=>EnsureModulePermission::class.':cbt.scheduled_exams.'.$a;
  Route::get('/',[E::class,'index'])->name('index');
+ Route::get('availability',[E::class,'availability'])->middleware('throttle:60,1')->name('availability');
  Route::get('create',[E::class,'create'])->middleware($p('create'))->name('create');
  Route::post('/',[E::class,'store'])->middleware($p('create'))->name('store');
  Route::get('{exam}',[E::class,'show'])->whereNumber('exam')->name('show');
