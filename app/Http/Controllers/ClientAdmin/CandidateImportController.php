@@ -20,12 +20,12 @@ final class CandidateImportController extends Controller {
  private function remaining():?int{return $this->service->remaining();}
  private function checkRows(array $rows):array {
   $emails=[];$numbers=[];$out=[];$groups=$this->table('candidate_groups')->get(['id','code'])->keyBy(fn($g)=>strtolower($g->code));
-  foreach($rows as $row){$errors=Validator::make($row,['name'=>'required|string|max:150','email'=>'required|email|max:255','candidate_number'=>'nullable|string|max:80','group'=>'nullable|string|max:1000'])->errors()->all();$email=strtolower($row['email']);$number=strtolower($row['candidate_number']);$ids=[];
-   if(isset($emails[$email])||User::where('email',$email)->exists())$errors[]='Email already registered or duplicated in file.';
+  foreach($rows as $row){$errors=Validator::make($row,['name'=>'required|string|max:150','email'=>'nullable|email|max:255','candidate_number'=>'nullable|string|max:80','group'=>'nullable|string|max:1000'])->errors()->all();$email=strtolower($row['email']);$number=strtolower($row['candidate_number']);$ids=[];
+   if($email!==''&&(isset($emails[$email])||User::where('email',$email)->exists()))$errors[]='Email already registered or duplicated in file.';
    if($number!==''&&(isset($numbers[$number])||$this->table('candidate_profiles')->where('candidate_number',$row['candidate_number'])->exists()))$errors[]='Candidate number already exists or is duplicated in file.';
    foreach(array_unique(array_filter(array_map('trim',explode(';',$row['group'])),fn($x)=>$x!=='')) as $code){$g=$groups->get(strtolower($code));if(!$g)$errors[]='Unknown group code: '.$code.'. Use the code shown in Candidate Groups, not the group name.';else $ids[]=(int)$g->id;}
    if($ids&&!$this->access->allows('cbt.candidates.groups_manage'))$errors[]='Group assignment permission required.';
-   $emails[$email]=true;if($number!=='')$numbers[$number]=true;$out[]=$row+['errors'=>$errors,'group_ids'=>array_values(array_unique($ids))];
+   if($email!=='')$emails[$email]=true;if($number!=='')$numbers[$number]=true;$out[]=$row+['errors'=>$errors,'group_ids'=>array_values(array_unique($ids))];
   }return $out;
  }
  private function redirectImport(){return redirect()->route($this->context->routeName('admin.cbt.candidates.import'),[$this->context->tenant()->slug]);}

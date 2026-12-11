@@ -87,3 +87,24 @@
     .login-help { margin-top: 12px; padding-top: 8px; }
     .login-field { margin-bottom: 10px; }
 }
+
+.ev-login-method{width:100%;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;padding:10px 12px;font:inherit;margin:0 0 12px}.ev-login-hint{font-size:12px;color:#64748b;margin:4px 0 12px}#institution-field[hidden]{display:none!important}#institution-field .login-field input{padding-left:12px}
+
+/* Role entry cards, using the established Eduvelis palette. */
+.ev-login-options{display:grid;gap:14px;margin:22px 0}
+.ev-login-option{display:flex;gap:16px;align-items:center;padding:20px 18px;border:1px solid transparent;border-radius:16px;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease;min-width:0}
+.ev-login-option:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.09);text-decoration:none}
+.ev-login-option:focus-visible,.ev-login-back:focus-visible{outline:3px solid #818cf8;outline-offset:3px}
+.ev-login-student{background:linear-gradient(125deg,#eef2ff,#e0e7ff);border-color:#c7d2fe;color:#312e81}
+.ev-login-admin{background:linear-gradient(125deg,#ecfdf5,#d1fae5);border-color:#a7f3d0;color:#065f46}
+.ev-login-option-icon{display:grid;place-items:center;flex:0 0 50px;height:50px;border-radius:13px;color:white;background:#3730a3}
+.ev-login-admin .ev-login-option-icon{background:#047857}
+.ev-login-option-icon svg{width:27px;height:27px}
+.ev-login-option-copy{display:grid;gap:5px;min-width:0}
+.ev-login-option-copy strong{font-size:20px;line-height:1.25;color:inherit}
+.ev-login-option-copy span{font-size:13px;line-height:1.5;color:inherit}
+.ev-login-option-copy b{font-size:13px;margin-top:4px;color:inherit}
+.ev-login-back{display:inline-block;font-size:13px;font-weight:650;margin-bottom:20px;color:#3730a3;text-decoration:none}
+.ev-login-optional{font-size:11px;color:#64748b;font-weight:400}
+@media(max-width:380px){.ev-login-option{padding:15px 12px;gap:10px}.ev-login-option-icon{flex-basis:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.ev-login-option{transition:none}.ev-login-option:hover{transform:none}}

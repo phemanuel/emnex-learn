@@ -11,7 +11,7 @@ final class PasswordManagementService {
  public function rotate(User $user,string $password,bool $temporary): void {
   if (DB::transactionLevel()===0) throw new \LogicException('Password rotation requires a transaction.');
   $user->forceFill(['password'=>Hash::make($password),'must_change_password'=>$temporary,'credential_version'=>(int)$user->credential_version+1,'remember_token'=>Str::random(60)])->save();
-  DB::table('password_reset_tokens')->where('email',$user->email)->delete();
+  if($user->email!==null) DB::table('password_reset_tokens')->where('email',$user->email)->delete();
   if(config('session.driver')==='database') DB::connection(config('session.connection'))->table(config('session.table','sessions'))->where('user_id',$user->id)->delete();
  }
  public function confirm(User $actor,string $password): void {

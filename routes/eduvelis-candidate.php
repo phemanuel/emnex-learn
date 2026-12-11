@@ -4,6 +4,8 @@ use App\Http\Controllers\Candidate\PortalController as P;
 use App\Http\Middleware\{EnsureActiveAccount,EnsureCandidate};
 Route::prefix('t/{tenantSlug}/candidate')->name('candidate.')->middleware(['auth',EnsureActiveAccount::class,'tenant',EnsureCandidate::class])->group(function(){
  Route::get('/',[P::class,'home'])->name('home');
+ Route::get('cbt',[P::class,'cbt'])->name('cbt');
+ Route::get('learning',[P::class,'learning'])->name('learning');
  Route::get('profile',[P::class,'profile'])->name('profile');
  Route::get('assessments/{exam}',[P::class,'details'])->whereNumber('exam')->name('details');
  Route::post('assessments/{exam}/start',[P::class,'start'])->whereNumber('exam')->middleware('throttle:10,1')->name('start');

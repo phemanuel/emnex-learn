@@ -9,10 +9,10 @@ final class QuestionRepositoryControls {
  public function row(string $kind,int $id){abort_unless(isset(self::TABLES[$kind]),404);return $this->table(self::TABLES[$kind])->where('id',$id)->firstOrFail();}
  private function fail(string $message):never{throw ValidationException::withMessages(['repository'=>$message]);}
  public function chain(string $kind,int $id):array{
-  $r=$this->row($kind,$id);$rows=[$r];
+  $r=$this->row($kind,$id);$r->_repository_kind=$kind;$rows=[$r];
   if($kind==='questions')return array_merge($rows,$this->placement($r->question_bank_id,$r->topic_id));
-  if($kind==='topics'){ $seen=[$id=>true];while($r->parent_id){if(isset($seen[$r->parent_id]))$this->fail('Invalid topic hierarchy.');$seen[$r->parent_id]=true;$r=$this->row('topics',$r->parent_id);$rows[]=$r;} }
-  if(in_array($kind,['topics','banks'],true)&&$r->subject_id)$rows[]=$this->row('subjects',$r->subject_id);
+  if($kind==='topics'){ $seen=[$id=>true];while($r->parent_id){if(isset($seen[$r->parent_id]))$this->fail('Invalid topic hierarchy.');$seen[$r->parent_id]=true;$r=$this->row('topics',$r->parent_id);$r->_repository_kind='topics';$rows[]=$r;} }
+  if(in_array($kind,['topics','banks'],true)&&$r->subject_id){$subject=$this->row('subjects',$r->subject_id);$subject->_repository_kind='subjects';$rows[]=$subject;}
   return $rows;
  }
  public function placement(int $bank,?int $topic):array{return array_merge($this->chain('banks',$bank),$topic?$this->chain('topics',$topic):[]);}
@@ -27,6 +27,19 @@ final class QuestionRepositoryControls {
   foreach($rows as $r)if(!in_array($r->access_mode,[$mode,'both'],true))return 'access';
   return null;
  }
+ public function diagnostic(array $rows,string $mode):?array{
+  $reason=$this->exclusionForRows($rows,$mode);if($reason===null)return null;
+  foreach($rows as $i=>$r){
+   $blocked=match($reason){'inactive'=>($i===0&&$r->status!=='active')||($r->status??'active')==='inactive','disabled'=>!$r->is_enabled,'access'=>!in_array($r->access_mode,[$mode,'both'],true),default=>false};if(!$blocked)continue;
+   $kind=$r->_repository_kind??'questions';$type=['subjects'=>'Subject','topics'=>'Topic','banks'=>'Question bank','questions'=>'Question'][$kind];
+   $name=$kind==='questions'?'Question #'.$r->id:($r->name??$type.' #'.$r->id);
+   $setting=match($reason){'access'=>['exam'=>'Examination only','practice'=>'Practice only','both'=>'Examination and practice'][$r->access_mode]??'Unknown access mode','disabled'=>'Disabled',default=>ucfirst($r->status??'inactive')};
+   $target=$mode==='exam'?'Examination only':'Practice only';
+   $instruction=match($reason){'access'=>"Open More actions → Access mode → select $target or Examination and practice, only if authorised → Save access.",'disabled'=>'Open More actions → Enable, if appropriate.',default=>$kind==='questions'?'Review the question and set its status to Active if approved.':'Open More actions → Enable, if appropriate.'};
+   return ['reason'=>$reason,'kind'=>$kind,'id'=>(int)$r->id,'name'=>$name,'type'=>$type,'setting'=>$setting,'instruction'=>$instruction,'message'=>"Restricted by $name ($type) — $setting. $instruction"];
+  }return null;
+ }
+ public function questionDiagnostic(int $id,string $mode):?array{return $this->diagnostic($this->chain('questions',$id),$mode);}
  public function eligible(int $id,string $mode):bool{return in_array($mode,['exam','practice'],true)&&$this->exclusionReason($id,$mode)===null;}
  public function query(string $kind,int $id){$this->row($kind,$id);$q=$this->table('questions');return match($kind){'subjects'=>$q->whereIn('question_bank_id',$this->table('question_banks')->where('subject_id',$id)->select('id')),'topics'=>$q->where('topic_id',$id),'banks'=>$q->where('question_bank_id',$id),'questions'=>$q->where('id',$id)};}
  public function references($q):bool{$versions=$this->table('question_versions')->where('question_id',$q->id)->select('id');return (\Illuminate\Support\Facades\Schema::hasTable('exam_pool_versions')&&$this->table('exam_pool_versions')->whereIn('question_version_id',clone $versions)->exists())||$this->table('attempt_questions')->whereIn('question_version_id',clone $versions)->exists()||$this->table('exam_questions')->whereIn('question_version_id',clone $versions)->exists()||$this->table('exam_question_pools')->where('question_bank_id',$q->question_bank_id)->where(fn($p)=>$p->whereNull('topic_id')->orWhere('topic_id',$q->topic_id))->exists();}

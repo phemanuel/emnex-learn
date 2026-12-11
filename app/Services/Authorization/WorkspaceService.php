@@ -30,7 +30,7 @@ final class WorkspaceService
             ->orderBy('t.name')->select('tenant_memberships.*', 't.name as workspace_name', 't.slug as workspace_slug')->get();
         foreach ($memberships as $member) {
             if (Route::has('candidate.home') && app(CandidateAccess::class)->enabled((int)$member->tenant_id) && DB::table('candidate_profiles')->where('tenant_id',$member->tenant_id)->where('membership_id',$member->id)->where('status','active')->exists()) {
-                $items->push(['title'=>$member->workspace_name,'role'=>'Candidate','description'=>'View assigned examinations and practice tests.','icon'=>'building','tone'=>'indigo','action'=>'Open candidate portal','url'=>route('candidate.home',['tenantSlug'=>$member->workspace_slug])]);
+                $items->push(['title'=>$member->workspace_name,'role'=>'Student','description'=>'Access your assessments and learning workspace.','icon'=>'building','tone'=>'indigo','action'=>'Open student portal','url'=>route('candidate.home',['tenantSlug'=>$member->workspace_slug])]);
             }
             if (!$this->access->allows($member, 'admin.dashboard')) continue;
             $roles = DB::table('role_assignments as a')->join('roles as r', function ($join) {

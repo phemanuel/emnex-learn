@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{if(typeof window.renderMathInElement==='function')document.querySelectorAll('.ex-math').forEach(root=>window.renderMathInElement(root,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false,trust:false,maxExpand:200,maxSize:20}));});

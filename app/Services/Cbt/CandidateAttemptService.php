@@ -18,7 +18,7 @@ final class CandidateAttemptService {
  public function assignments(){return $this->table('exam_assignments')->where('candidate_profile_id',$this->access->profile()->id);}
  public function assessment(int $id){$e=$this->table('examinations')->where('id',$id)->whereIn('mode',['scheduled','practice'])->whereIn('status',['published','suspended','archived'])->firstOrFail();abort_unless($this->access->modeEnabled($this->id(),$e->mode)&&$this->assignments()->where('examination_id',$id)->exists(),404);return $e;}
  public function listing():array{
-  $out=[];foreach($this->table('examinations')->whereIn('id',$this->assignments()->select('examination_id'))->whereIn('status',['published','suspended'])->whereIn('mode',['scheduled','practice'])->orderBy('title')->get() as $e){if(!$this->access->modeEnabled($this->id(),$e->mode))continue;$a=$this->assignments()->where('examination_id',$e->id)->first();$s=$a->exam_schedule_id?$this->table('exam_schedules')->where('id',$a->exam_schedule_id)->where('examination_id',$e->id)->first():null;$out[]=['exam'=>$e,'schedule'=>$s];}return $out;
+  $out=[];foreach($this->table('examinations')->whereIn('id',$this->assignments()->select('examination_id'))->whereIn('status',['published','suspended'])->whereIn('mode',['scheduled','practice'])->orderBy('title')->get() as $e){if(!$this->access->modeEnabled($this->id(),$e->mode))continue;$a=$this->assignments()->where('examination_id',$e->id)->first();$s=$a->exam_schedule_id?$this->table('exam_schedules')->where('id',$a->exam_schedule_id)->where('examination_id',$e->id)->first():null;$out[]=['exam'=>$e,'schedule'=>$s,'availability'=>$this->availability($e,$a,$s)];}return $out;
  }
  public function academicProfile():array{
   $enrolments=$this->table('candidate_academic_enrolments')->where('candidate_profile_id',$this->access->profile()->id)->orderByDesc('id')->limit(100)->get();
@@ -29,22 +29,35 @@ final class CandidateAttemptService {
  public function owned(int $id){$a=$this->attempts()->where('id',$id)->firstOrFail();$e=$this->assessment($a->examination_id);abort_unless($e->mode==='scheduled',404);return $a;}
  private function expiry($a):bool{return $a->expires_at<=AttemptFinalizer::utc();}
  private function event(int $id,string $event,array $meta=[]):void{$this->insert('attempt_events',['exam_attempt_id'=>$id,'event_type'=>$event,'occurred_at'=>AttemptFinalizer::utc(),'metadata'=>json_encode($meta,JSON_THROW_ON_ERROR)]);}
+ public function availability($e,$a,$s):array {
+  $now=AttemptFinalizer::utc();$attempts=$this->attempts()->where('examination_id',$e->id);$used=$attempts->count();$remaining=max(0,(int)$e->max_attempts-$used);
+  $out=fn($state,$message,$resume=null)=>['state'=>$state,'message'=>$message,'remaining'=>$remaining,'resume'=>$resume];
+  if($e->mode==='practice')return $out('Practice coming soon','Practice attempts will become available in the next assessment update.');
+  $active=$this->attempts()->where('status','in_progress')->where('expires_at','>',$now)->first();
+  if($active&&(int)$active->examination_id===(int)$e->id)return $out('In progress','Resume your existing attempt. Its original deadline still applies.',$active->id);
+  if($e->status!=='published')return $out(ucfirst($e->status),'Your institution has made this examination unavailable. Contact your examination administrator.');
+  if($active)return $out('Another attempt active','Finish your existing assessment before starting another.');
+  if(!$a)return $out('Not assigned','Contact your institution to confirm your examination assignment.');
+  if($e->programme_subject_id&&!$this->academic->eligibleCandidates($e->programme_subject_id)->where('id',$this->access->profile()->id)->exists())return $out('Course registration required','Contact your institution to verify your course registration.');
+  if($a->exam_batch_id||$this->table('exam_access_codes')->where('exam_assignment_id',$a->id)->exists())return $out('Special access required','This assignment requires a centre or access-code workflow. Contact your administrator.');
+  if(!$s||$s->status!=='scheduled')return $out('Schedule unavailable','Contact your institution to confirm your assigned examination schedule.');
+  if($s->opens_at>$now)return $out('Upcoming','The examination has not opened yet. Return at the opening time shown below.');
+  if($s->closes_at<=$now)return $out('Examination window closed','The scheduled closing time has passed. Contact your institution for rescheduling.');
+  if(!$remaining)return $out('Attempts exhausted','You have used all permitted attempts. Contact your institution if you need assistance.');
+  return $out('Available now','Start only when ready. Your timer starts immediately and cannot be paused.');
+ }
+ public function summary(int $exam):array{$ids=$this->table('exam_sections')->where('examination_id',$exam)->pluck('id');$manual=$this->table('exam_questions')->whereIn('exam_section_id',$ids)->get();$pools=$this->table('exam_question_pools')->whereIn('exam_section_id',$ids)->get();return ['questions'=>$manual->count()+$pools->sum('question_count'),'marks'=>ExaminationMarks::label(ExaminationMarks::total($manual,$pools)/10000)];}
  public function start(int $exam):int{return $this->locked(function()use($exam){
   $e=$this->assessment($exam);abort_unless($e->mode==='scheduled',404);$a=$this->assignments()->where('examination_id',$exam)->firstOrFail();
   // Expired attempts are finalized before allocating a new attempt. A tenant lock serializes starts, saves and admin changes.
   $active=$this->attempts()->where('status','in_progress')->get();foreach($active as $old){if($this->expiry($old))$this->finalizer->finish($this->id(),$old->id,'expired');else{if((int)$old->examination_id===$exam)return (int)$old->id;$this->fail('Finish your existing assessment before starting another.');}}
-  if($e->status!=='published')$this->fail('This examination is not currently available.');
-  if($e->programme_subject_id&&!$this->academic->eligibleCandidates($e->programme_subject_id)->where('id',$this->access->profile()->id)->exists())$this->fail('Your course registration is no longer eligible.');
-  if($a->exam_batch_id||$this->table('exam_access_codes')->where('exam_assignment_id',$a->id)->exists())$this->fail('This assignment requires a future centre or access-code workflow. Contact your administrator.');
-  $s=$this->table('exam_schedules')->where('id',$a->exam_schedule_id)->where('examination_id',$exam)->where('status','scheduled')->first();$now=CarbonImmutable::now('UTC');
-  if(!$s||$now->lt(CarbonImmutable::parse($s->opens_at,'UTC'))||$now->gte(CarbonImmutable::parse($s->closes_at,'UTC')))$this->fail('The examination window is not open.');
-  $previous=$this->attempts()->where('examination_id',$exam);if($previous->count()>=$e->max_attempts)$this->fail('Your examination attempt limit has been reached.');
+  $s=$this->table('exam_schedules')->where('id',$a->exam_schedule_id)->where('examination_id',$exam)->first();$now=CarbonImmutable::now('UTC');$availability=$this->availability($e,$a,$s);if($availability['state']!=='Available now')$this->fail($availability['message']);$previous=$this->attempts()->where('examination_id',$exam);
   $expires=min($now->timestamp+(int)$e->duration_seconds+(int)$a->extra_seconds,CarbonImmutable::parse($s->closes_at,'UTC')->timestamp);if($expires<=$now->timestamp)$this->fail('No examination time remains.');
   $settings=AttemptFinalizer::json($e->settings);$settings['pass_mark']=(float)$e->pass_mark;$settings['cursor']=1;$settings['flags']=[];$settings['title']=$e->title;$settings['instructions']=$e->instructions;$settings['mode']='scheduled';
   $rows=[];$seen=[];$total=0;
   foreach($this->table('exam_sections')->where('examination_id',$exam)->orderBy('position')->get() as $sec){$group=[];
-   foreach($this->table('exam_questions')->where('exam_section_id',$sec->id)->orderBy('position')->get() as $m)$group[]=['id'=>$m->question_version_id,'marks'=>$m->marks];
-   foreach($this->table('exam_question_pools')->where('exam_section_id',$sec->id)->orderBy('id')->get() as $p){$ids=$this->table('exam_pool_versions')->where('pool_id',$p->id)->pluck('question_version_id')->all();if(count($ids)<$p->question_count)$this->fail('A published question pool is incomplete. Contact your administrator.');shuffle($ids);foreach(array_slice($ids,0,$p->question_count) as $v)$group[]=['id'=>$v,'marks'=>$p->marks];}
+   foreach($this->table('exam_questions')->where('exam_section_id',$sec->id)->orderBy('position')->get() as $m)$group[]=['id'=>$m->question_version_id,'marks'=>$m->marks,'negative_marks'=>$m->negative_marks??null];
+   foreach($this->table('exam_question_pools')->where('exam_section_id',$sec->id)->orderBy('id')->get() as $p){$ids=$this->table('exam_pool_versions')->where('pool_id',$p->id)->pluck('question_version_id')->all();if(count($ids)<$p->question_count)$this->fail('A published question pool is incomplete. Contact your administrator.');shuffle($ids);foreach(array_slice($ids,0,$p->question_count) as $v)$group[]=['id'=>$v,'marks'=>$p->marks,'negative_marks'=>$p->negative_marks??null];}
    if(!empty($settings['shuffle_questions']))shuffle($group);
    foreach($group as $g){$v=$this->table('question_versions')->where('id',$g['id'])->firstOrFail();if(isset($seen[$v->question_id]))$this->fail('The examination contains duplicate questions.');$seen[$v->question_id]=true;
     // Scheduled examinations use the frozen publication selection. Never substitute a newly edited version.
@@ -53,7 +66,7 @@ final class CandidateAttemptService {
     if(!in_array($type,['single_choice','multiple_choice','true_false','fill_blank','short_answer','essay'],true))$this->fail('Unsupported question type in published examination.');
     $correct=$opts->where('is_correct',true)->pluck('id')->map(fn($x)=>(int)$x)->values()->all();if(in_array($type,['single_choice','multiple_choice','true_false'],true)&&(count($options)<2||($type==='multiple_choice'?count($correct)<2:count($correct)!==1)))$this->fail('A published question has no valid answer configuration.');if($type==='fill_blank'&&empty($key['accepted']))$this->fail('A published question has no accepted answer.');
     $marks=AttemptFinalizer::units($g['marks']);if($marks<=0)$this->fail('Invalid question marks.');$total+=$marks;
-    $rows[]=['question_version_id'=>$v->id,'exam_section_id'=>$sec->id,'position'=>count($rows)+1,'marks'=>AttemptFinalizer::decimal($marks),'question_snapshot'=>json_encode(['type'=>$type,'body'=>$v->body,'options'=>$options,'section'=>$sec->title,'section_instructions'=>AttemptFinalizer::json($sec->settings)['instructions']??'','attachments'=>$this->table('question_attachments')->where('question_version_id',$v->id)->orderBy('position')->pluck('media_file_id')->all()],JSON_THROW_ON_ERROR),'grading_snapshot'=>json_encode(['correct'=>$correct,'accepted'=>$key['accepted']??[],'negative_marks'=>$grading['negative_marks']??0,'explanation'=>$v->explanation],JSON_THROW_ON_ERROR)];
+    $rows[]=['question_version_id'=>$v->id,'exam_section_id'=>$sec->id,'position'=>count($rows)+1,'marks'=>AttemptFinalizer::decimal($marks),'question_snapshot'=>json_encode(['type'=>$type,'body'=>$v->body,'options'=>$options,'section'=>$sec->title,'section_instructions'=>AttemptFinalizer::json($sec->settings)['instructions']??'','attachments'=>$this->table('question_attachments')->where('question_version_id',$v->id)->orderBy('position')->pluck('media_file_id')->all()],JSON_THROW_ON_ERROR),'grading_snapshot'=>json_encode(['correct'=>$correct,'accepted'=>$key['accepted']??[],'negative_marks'=>ExaminationMarks::effectivePenalty($g['marks'],$g['negative_marks'],$grading['negative_marks']??0),'explanation'=>$v->explanation],JSON_THROW_ON_ERROR)];
    }
   }
   if(!$rows||count($rows)>1000||$total>999999999999)$this->fail('Invalid examination question quantity or marks.');

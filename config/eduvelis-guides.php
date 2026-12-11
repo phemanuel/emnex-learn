@@ -393,16 +393,23 @@ return json_decode(<<<'JSON'
     "scope": "Shared administration",
     "steps": [
       "Open Candidates and choose Create candidate.",
-      "Enter full name, unique email and candidate number; select existing groups as needed.",
+      "Enter full name and student / candidate number. Email is optional; if supplied, it must be unique.",
       "Save and verify the candidate appears in the directory.",
       "Use Edit or status controls to manage candidate details and activation.",
-      "Use Export or bulk actions when authorised; reset passwords securely where needed."
+      "Use Export or bulk actions when authorised; reset passwords securely where needed.",
+      "Share the student sign-in link displayed on the Candidates page, the assigned student login ID and temporary password. Students enter their email or login ID and password; no institution code is required. The login ID may differ from the institutional student number. Students without email must contact an authorised administrator for password resets."
     ],
     "notes": "Candidate group membership is not academic enrolment. Candidate status is separate from the global user account.",
     "example": "",
-    "troubleshooting": "If creation fails, check duplicate email, candidate number and remaining subscription capacity.",
+    "troubleshooting": "If creation fails, check duplicate non-empty email, candidate number and remaining subscription capacity. For login issues, verify the assigned login ID in Candidates.",
     "video": "cbt-candidates.mp4",
-    "video_label": "Illustrated walkthrough — Candidate management"
+    "video_label": "Illustrated walkthrough — Candidate management",
+    "extra_videos": [
+      {
+        "file": "student-portal-sign-in.mp4",
+        "label": "Student login ID sign-in and student portal"
+      }
+    ]
   },
   "cbt.groups": {
     "title": "Candidate groups",
@@ -425,15 +432,21 @@ return json_decode(<<<'JSON'
     "steps": [
       "Create any required candidate groups first.",
       "Open Import candidates and download the CSV or XLSX template.",
-      "Fill Full Name, Email, Candidate Number and Group Code. Use existing group codes, not group names; separate multiple codes with semicolons. Group Code is optional.",
+      "Fill Full Name, Email, Candidate Number and Group Code. Email is optional, and blank candidate numbers are generated. Use existing group codes separated by semicolons; Group Code is optional.",
       "Upload the file and validate the preview; correct rejected records.",
       "Confirm valid rows within remaining capacity and inspect imported candidates."
     ],
-    "notes": "Existing email addresses and duplicate candidate numbers are rejected. Use the password reset workflow to issue credentials.",
+    "notes": "Duplicate non-empty email addresses and duplicate candidate numbers are rejected. Empty email cells are supported. Use Reset password to issue credentials and share the assigned student login ID. Use Export CSV to retrieve login IDs after import.",
     "example": "Daniel Adewale / daniel@example.test / EDTEST001 / TEST-A.",
     "troubleshooting": "Check exact headers, group codes and capacity; previews expire.",
     "video": "cbt-candidates-import.mp4",
-    "video_label": "Illustrated walkthrough — Candidate import"
+    "video_label": "Illustrated walkthrough — Candidate import",
+    "extra_videos": [
+      {
+        "file": "student-portal-sign-in.mp4",
+        "label": "Student login ID sign-in and student portal"
+      }
+    ]
   },
   "cbt.questions.taxonomy": {
     "title": "Subjects, topics and banks",
@@ -492,12 +505,12 @@ return json_decode(<<<'JSON'
       "Open Examinations and create a draft with code, title, type, duration, attempts and pass percentage.",
       "Choose a curriculum mapping for an institutional exam if required.",
       "Open the draft and add one or more sections.",
-      "Select manual questions or configure random pools by bank, topic and difficulty; set quantity and marks.",
+      "Open Browse & add more questions. Select manual questions individually or tick multiple eligible questions on the current page and use Add selected questions. Choose a section and optional common marks before submitting; blank uses each bank mark. Add selections before switching pages. After a successful save the question browser closes and returns you to the selected section. Already-added questions are hidden when you reopen it. Alternatively create random pools. Enter marks per question; manual defaults come from the Question Bank. Use Edit marks or apply marks to all manual questions in a section.",
       "Use the live availability report to check each pool. Counts exclude inactive, disabled or restricted questions; avoid overlapping pools.",
-      "Configure schedules and assignments in the same examination management page.",
+      "Configure schedules and assignments in the same examination management page. Published content stays locked. Open Schedules and assignments to reschedule unused windows, extend a used window or create another schedule. Enter a reason for published schedule changes. Existing attempts retain their original deadlines.",
       "Review and publish only when all required checks pass."
     ],
-    "notes": "Publication freezes question versions. Candidate delivery, live timers and grading are not implemented yet.",
+    "notes": "Publication freezes question versions and marks. Scheduled candidate delivery is provided by Stage 5.1/5.2; verify installation before use.",
     "example": "MATH-TEST-01: 15 minutes, five random Mathematics questions, two marks each.",
     "troubleshooting": "Check active examination-enabled questions, overlapping pools and assigned candidates if publication fails.",
     "video": "cbt-exams.mp4",
@@ -508,24 +521,25 @@ return json_decode(<<<'JSON'
     "scope": "Shared administration",
     "steps": [
       "Open a draft examination from the examination directory.",
-      "Add sections, manual questions or non-overlapping pools and review marks.",
+      "Add sections, then open Browse & add more questions for manual selection or add non-overlapping pools. After manual addition or marks editing, review the selected section directly. Reopen the browser to add more; it hides already-added questions. Review maximum marks before publication.",
       "Enter opening and closing times using the organisation timezone; ensure the window covers the duration.",
       "Assign candidates to a schedule by all eligible candidates, candidate numbers, group, academic criteria or course registration.",
       "Check every schedule has eligible assigned candidates and that no candidate is assigned to two windows.",
       "Publish the examination after validation; use permitted suspension, resumption or archive controls when required."
     ],
-    "notes": "Published content is frozen. Post-publication rescheduling and candidate delivery are not yet implemented.",
+    "notes": "Published content and marks are frozen. Blank negative marks inherit the question version deduction capped at allocated marks; zero explicitly disables it. Deductions apply only when negative marking is enabled. Published schedules can be managed by authorised administrators. Reschedule unused windows or extend closing times of used windows; candidate assignments, attempt counts and original attempt deadlines are retained.",
     "example": "Batch A: 09:00–10:00; Batch B: 11:00–12:00; 15-minute individual duration.",
-    "troubleshooting": "Check schedule dates, eligibility and registration mapping; stored times may display in UTC.",
-    "video": "cbt-exams-show.mp4",
-    "video_label": "Illustrated walkthrough — Examination management, scheduling and assignment"
+    "troubleshooting": "Check schedule dates, eligibility and registration mapping. Dates display in the institution timezone. If a window has closed, open Reschedule window or Extend closing time in Schedules and assignments. If a deduction exceeds awarded marks, edit the affected allocation before saving or publishing.",
+    "video": "cbt-exam-marks.mp4",
+    "video_label": "Illustrated walkthrough — Examination management, scheduling and assignment",
+    "extra_videos": [{"file":"cbt-rescheduling.mp4","label":"Reschedule published examinations"}]
   },
   "password": {
     "title": "Account security",
     "scope": "Shared administration",
     "steps": [
       "For a personal change, open Change password and enter the current password and a new password of at least 12 characters.",
-      "For an administrative reset, open the target account Reset password action and confirm with your own password.",
+      "For an administrative reset, open the target account Reset password action and confirm with your own administrator login password (not the account holder’s password). Your own password remains unchanged.",
       "Copy the generated credential securely before leaving the page.",
       "Ask the account holder to change the temporary password at next login."
     ],

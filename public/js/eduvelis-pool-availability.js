@@ -16,6 +16,15 @@
         const valid = Number.isInteger(requested) && requested > 0 && requested <= a.eligible && a.eligible <= a.pool_limit;
         lines.push(a.eligible > a.pool_limit ? 'Narrow the pool to 10,000 eligible questions.' : requested > a.eligible ? `Requested ${requested}; ${requested-a.eligible} more eligible questions required.` : valid ? 'Enough eligible questions for this pool. Publication also checks assignments and overlapping pools.' : 'Enter a valid question quantity.');
         report.replaceChildren(...lines.map((line,i)=>{const el=document.createElement(i===0?'strong':'p');el.textContent=line;return el;}));
+        for(const b of a.blockers || []) {
+          const item=document.createElement('p');
+          item.textContent=`${b.count} question(s): ${b.name} (${b.type}) — ${b.setting}. ${b.instruction} `;
+          if(b.url){const link=document.createElement('a');const dest=new URL(b.url,location.href);if(dest.origin===location.origin){link.href=dest.href;link.target='_blank';link.rel='noopener';link.textContent='Open Question Bank settings';item.append(link);}}
+          report.append(item);
+        }
+        if(a.other_blocked_questions){const p=document.createElement('p');p.textContent=`${a.other_blocked_questions} more blocked question(s). Open the bank to review individual restrictions.`;report.append(p);}
+        if(a.blockers?.length){const p=document.createElement('p');p.textContent='After correcting approved settings, return here and select Recheck availability. Never enable confidential exam questions for practice unless authorised.';report.append(p);}
+        const recheck=document.createElement('button');recheck.type='button';recheck.className='cat-secondary';recheck.textContent='Recheck availability';recheck.addEventListener('click',refresh);report.append(recheck);
         report.style.color=valid?'#047857':'#92400e';
         if(button)button.disabled=!valid;
       };

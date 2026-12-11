@@ -10,3 +10,4 @@ if (passwordToggle && passwordInput) {
         passwordToggle.setAttribute('aria-pressed', String(visible));
     });
 }
+
