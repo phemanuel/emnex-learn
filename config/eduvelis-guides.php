@@ -508,7 +508,8 @@ return json_decode(<<<'JSON'
       "Open Browse & add more questions. Select manual questions individually or tick multiple eligible questions on the current page and use Add selected questions. Choose a section and optional common marks before submitting; blank uses each bank mark. Add selections before switching pages. After a successful save the question browser closes and returns you to the selected section. Already-added questions are hidden when you reopen it. Alternatively create random pools. Enter marks per question; manual defaults come from the Question Bank. Use Edit marks or apply marks to all manual questions in a section.",
       "Use the live availability report to check each pool. Counts exclude inactive, disabled or restricted questions; avoid overlapping pools.",
       "Configure schedules and assignments in the same examination management page. Published content stays locked. Open Schedules and assignments to reschedule unused windows, extend a used window or create another schedule. Enter a reason for published schedule changes. Existing attempts retain their original deadlines.",
-      "Review and publish only when all required checks pass."
+      "Review and publish only when all required checks pass.",
+      "Open Results & Reports to view recorded attempts and configure result visibility. Published assessments can retain or change result release settings without changing questions or marks."
     ],
     "notes": "Publication freezes question versions and marks. Scheduled candidate delivery is provided by Stage 5.1/5.2; verify installation before use.",
     "example": "MATH-TEST-01: 15 minutes, five random Mathematics questions, two marks each.",
@@ -525,14 +526,20 @@ return json_decode(<<<'JSON'
       "Enter opening and closing times using the organisation timezone; ensure the window covers the duration.",
       "Assign candidates to a schedule by all eligible candidates, candidate numbers, group, academic criteria or course registration.",
       "Check every schedule has eligible assigned candidates and that no candidate is assigned to two windows.",
-      "Publish the examination after validation; use permitted suspension, resumption or archive controls when required."
+      "Publish the examination after validation; use permitted suspension, resumption or archive controls when required.",
+      "Open Results & Reports to view recorded attempts and configure result visibility. Published assessments can retain or change result release settings without changing questions or marks."
     ],
     "notes": "Published content and marks are frozen. Blank negative marks inherit the question version deduction capped at allocated marks; zero explicitly disables it. Deductions apply only when negative marking is enabled. Published schedules can be managed by authorised administrators. Reschedule unused windows or extend closing times of used windows; candidate assignments, attempt counts and original attempt deadlines are retained.",
     "example": "Batch A: 09:00–10:00; Batch B: 11:00–12:00; 15-minute individual duration.",
     "troubleshooting": "Check schedule dates, eligibility and registration mapping. Dates display in the institution timezone. If a window has closed, open Reschedule window or Extend closing time in Schedules and assignments. If a deduction exceeds awarded marks, edit the affected allocation before saving or publishing.",
     "video": "cbt-exam-marks.mp4",
     "video_label": "Illustrated walkthrough — Examination management, scheduling and assignment",
-    "extra_videos": [{"file":"cbt-rescheduling.mp4","label":"Reschedule published examinations"}]
+    "extra_videos": [
+      {
+        "file": "cbt-rescheduling.mp4",
+        "label": "Reschedule published examinations"
+      }
+    ]
   },
   "password": {
     "title": "Account security",
@@ -708,7 +715,8 @@ return json_decode(<<<'JSON'
       "Create a draft. Choose learning mode for immediate feedback or mock mode for feedback after submission. Set duration and attempts; zero means untimed or unlimited respectively.",
       "Select a bank, optional topic and difficulty. Read the live eligible count and exclusion summary before choosing the quantity and marks. Select an optional curriculum mapping if appropriate.",
       "Select an audience and optional availability dates. Save and review the candidate count.",
-      "Publish to freeze eligible question versions. Disable to suspend access, or duplicate to revise published content."
+      "Publish to freeze eligible question versions. Disable to suspend access, or duplicate to revise published content.",
+      "Open Results & Reports to view recorded attempts and configure result visibility. Published assessments can retain or change result release settings without changing questions or marks."
     ],
     "notes": "Candidate attempts and scoring are future work. Short answer and essay questions are excluded. Audiences are snapshots, not live groups.",
     "example": "Five Mathematics questions, learning mode, untimed, unlimited attempts.",
@@ -729,6 +737,59 @@ return json_decode(<<<'JSON'
     "troubleshooting": "Check oversight permissions and subscription entitlement.",
     "video": "practice-tests.mp4",
     "video_label": "Illustrated walkthrough — Practice tests"
+  },
+  "cbt.results": {
+    "title": "Assessment results and release controls",
+    "scope": "Client Admin and organisation-specific Super Admin",
+    "steps": [
+      "Open CBT → Results & Reports and select Examination results or Practice test results.",
+      "Filter by assessment, candidate name or number, and status. Review scores, percentage and correct-answer counts separately.",
+      "Choose one assessment to change automatic release, breakdown or question review settings. Save a reason for any change.",
+      "Select eligible graded attempts and release or withdraw them, or open an individual attempt.",
+      "Use Export filtered CSV when the Advanced Results feature and export permission are available.",
+      "Open a submitted attempt and choose View marked script, Candidate response sheet or Printable result summary. Use Print / Save as PDF. Upload the institution logo under Organisation → Document branding. Enable answer review in the assessment result policy when disclosure is appropriate."
+    ],
+    "notes": "Enabling immediate release releases existing graded results; disabling it withdraws them. Neither operation changes scores. Previously viewed results cannot be recalled. Practice attempts are supported.",
+    "example": "Five questions worth two marks each: four correct gives 8/10, 80% and 4/5 correct.",
+    "troubleshooting": "If results are missing, clear filters and check that candidates have submitted. If grading is pending, wait for authorised manual grading. If the release controls are missing, ask your role administrator to grant cbt.core.results_release.",
+    "video": "assessment-results.mp4",
+    "video_label": "Illustrated results and release walkthrough",
+    "extra_videos": [
+      {
+        "file": "answer-review-and-branding.mp4",
+        "label": "Illustrated answer review and branded scripts"
+      }
+    ]
+  },
+  "branding": {
+    "title": "Institution document branding",
+    "scope": "Client Admin and organisation-specific Super Admin",
+    "steps": [
+      "Open Organisation → Document branding, or the branding link in Results & Reports.",
+      "Choose a PNG, JPEG or WebP logo up to 2 MB and 2000 × 2000 pixels.",
+      "Upload and save, then inspect the document header preview.",
+      "Open a submitted result and print a script or summary. Replace or remove the logo whenever required."
+    ],
+    "notes": "Documents use current branding. Previously printed or downloaded copies do not change.",
+    "troubleshooting": "If the logo is missing, check the file format, size and organisation settings permission.",
+    "video": "answer-review-and-branding.mp4",
+    "video_label": "Illustrated answer review and document branding"
+  },
+  "cbt.monitoring": {
+    "title": "Live examination monitoring",
+    "scope": "Client Admin and organisation-specific Super Admin",
+    "steps": [
+      "Open CBT → Live Monitoring. Select a scheduled examination and Apply filters.",
+      "Review attendance and per-attempt progress. Auto-refresh pauses while intervention details are open.",
+      "Configure fullscreen and browser activity recording if required; notify candidates first.",
+      "Open Intervene to record an incident, send a warning, grant extra time or force submission, depending on your role. Enter a reason and confirm.",
+      "Extra time is limited to 1–30 minutes per intervention and cannot exceed the schedule closing time.",
+      "Filter by candidate to review the activity timeline; export attendance or activity CSV using the export permission."
+    ],
+    "notes": "Browser signals are not proof of malpractice. Fullscreen may need to be restored after navigation; it is not a secure browser. Force submission uses server-saved responses only.",
+    "troubleshooting": "Missing menu: activate Exam Monitoring and Scheduled Exams, then check your role. No recent contact: check connectivity. If extra time exceeds the window, ask an authorised scheduler to reschedule before the attempt expires.",
+    "video": "live-monitoring.mp4",
+    "video_label": "Illustrated live monitoring walkthrough"
   }
 }
 JSON, true, 512, JSON_THROW_ON_ERROR);

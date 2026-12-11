@@ -30,7 +30,9 @@ final class AttemptFinalizer {
    if($a)$q('attempt_answers')->where('id',$a->id)->update($data);else DB::table('attempt_answers')->insert(['tenant_id'=>$tenant,'attempt_question_id'=>$question->id,'revision'=>0,'created_at'=>$stamp]+$data);
   }
   $max=self::units($attempt->total_marks);$total=max(0,min($max,$total));$pct=$max>0?round(100*$total/$max,4):0;
-  DB::table('exam_results')->insert(['tenant_id'=>$tenant,'exam_attempt_id'=>$id,'score'=>self::decimal($total),'max_score'=>self::decimal($max),'percentage'=>$pct,'passed'=>!$manual&&$pct>=(float)$settings['pass_mark'],'status'=>$manual?'pending':'graded','published_at'=>null,'created_at'=>$stamp,'updated_at'=>$stamp]);
+  $exam=$q('examinations')->where('id',$attempt->examination_id)->firstOrFail();
+  $publish=!$manual&&ResultVisibility::policy($exam->settings)['immediate'];
+  DB::table('exam_results')->insert(['tenant_id'=>$tenant,'exam_attempt_id'=>$id,'score'=>self::decimal($total),'max_score'=>self::decimal($max),'percentage'=>$pct,'passed'=>!$manual&&$pct>=(float)$settings['pass_mark'],'status'=>$manual?'pending':'graded','published_at'=>$publish?$stamp:null,'created_at'=>$stamp,'updated_at'=>$stamp]);
   $q('exam_attempts')->where('id',$id)->update(['status'=>'submitted','submitted_at'=>$stamp,'updated_at'=>$stamp]);
   DB::table('attempt_events')->insert(['tenant_id'=>$tenant,'exam_attempt_id'=>$id,'event_type'=>'submitted','occurred_at'=>$stamp,'metadata'=>json_encode(['reason'=>$reason,'manual_grading'=>$manual]),'created_at'=>$stamp,'updated_at'=>$stamp]);
  }

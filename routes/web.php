@@ -12,3 +12,7 @@ require __DIR__.'/eduvelis-exams.php';
 require __DIR__.'/eduvelis-practice.php';
 require __DIR__.'/eduvelis-candidate.php';
 // Webhooks will be registered separately with signature verification when implemented.
+
+require __DIR__.'/eduvelis-results.php';
+require __DIR__.'/eduvelis-branding.php';
+require __DIR__.'/eduvelis-monitoring.php';

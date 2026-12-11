@@ -39,3 +39,8 @@ Instead of “Question or parent access restriction”, display “Mathematics (
 - Use branded favicons, accessible responsive cards and meaningful navigation captions.
 
 - Present distinct student and administrator entry points without making users choose an identifier format. Infer email versus student number on the server; reveal the institution field only when needed. Maintain direct institution links and existing authentication and permission enforcement.
+
+### Asynchronous interactions
+- Show a loading state on sign-in and other pending submissions; prevent duplicate submits and restore controls after errors.
+- Autosaving assessment interfaces must serialize saves and navigation, retain server-confirmed responses and never imply an unsaved answer is saved.
+- Student examination screens do not display marks, maximum marks or pass-mark values. Scoring and authorised administrative views retain them.

@@ -1,0 +1,2 @@
+# Institution document branding
+Every future institutional HTML/print document must resolve its tenant using authorised context, load `InstitutionBranding::dataUri($tenant->id)`, and use `components.eduvelis.document-header` with `$tenant`, `$logo`, `$documentTitle`. For PDF engines reuse the same private logo bytes or data URI; CSV has no embedded logo. Do not use another tenant's logo or expose storage paths. Use a plain name fallback. Existing external PDFs do not change after branding updates.

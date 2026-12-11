@@ -1,0 +1,17 @@
+@extends('layouts.eduvelis-candidate')
+@section('content')
+<?php $slug=request()->route('tenantSlug'); ?>
+<link rel="stylesheet" href="{{ asset('css/eduvelis-results.css') }}">
+<a class="cp-back" href="{{ route('candidate.results.index',['tenantSlug'=>$slug,'mode'=>$mode]) }}">← My results</a>
+<div class="cp-assessment-hero"><p>{{ $item['code'] }} · ATTEMPT {{ $item['attempt'] }}</p><h1>{{ $item['title'] }}</h1><p>{{ $item['status']==='submitted'?'Assessment submitted successfully':'Assessment attempt status' }}</p></div>
+@include('components.eduvelis.module-guide')
+<div class="cp-card er-result-panel">@include('candidate.result-summary',['item'=>$item])<div class="er-actions"><a class="cp-button" href="{{ route('candidate.results.index',['tenantSlug'=>$slug,'mode'=>$mode]) }}">View all my attempts</a><a class="cp-button cp-secondary" href="{{ route('candidate.cbt',['tenantSlug'=>$slug]) }}">Return to CBT workspace</a></div></div>
+<?php if($reviewAllowed) { ?>
+<link rel="stylesheet" href="{{ asset('css/eduvelis-review.css') }}">
+<div class="cp-card" id="cp-math"><h2>Review your answers</h2><p>See the original questions, your responses and accepted answers. Use the filter to focus on questions you missed.</p>
+<label>Show questions <select data-review-filter><option value="all">All questions</option><option value="correct">Correct</option><option value="incorrect">Incorrect</option><option value="unanswered">Unanswered</option><option value="partial">Partial</option></select></label>
+<?php $student=true;$imageUrl=fn($q,$m)=>route('candidate.results.image',['tenantSlug'=>$slug,'mode'=>$mode,'attempt'=>$item['id'],'question'=>$q,'media'=>$m]); ?>
+@include('components.eduvelis.attempt-review')
+<p data-review-empty hidden>No questions match this filter.</p></div><script defer src="{{ asset('js/eduvelis-review.js') }}"></script>
+<?php } elseif($item['visible']) { ?><div class="cp-card"><h2>Answer review unavailable</h2><p>Your score is released, but your institution has not enabled answer review or examination windows are still open. Contact your institution if you need to review your answers.</p></div><?php } ?>
+@endsection

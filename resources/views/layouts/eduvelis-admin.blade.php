@@ -78,7 +78,15 @@
           <?php } ?>
         </div>
         <?php } ?>
-        <div class="ev-sidebar-bottom">
+        <?php if($evCanOperate && $evSelected && \Illuminate\Support\Facades\Route::has('super-admin.operational.cbt.results.home') && app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.core.results_view')) { ?>
+        <div class="ev-nav-group"><span class="ev-nav-label">CBT · REPORTING</span>
+          <a class="ev-nav-link {{ request()->routeIs('super-admin.operational.cbt.results.*')?'is-active':'' }}" href="{{ route('super-admin.operational.cbt.results.home',['tenantSlug'=>$evSelected->slug]) }}"><x-eduvelis.icon name="exam"/><span class="ev-nav-text">Results &amp; reports</span></a>
+        </div>
+        <?php } ?>
+        <?php if($evCanOperate && $evSelected && \Illuminate\Support\Facades\Route::has('super-admin.operational.cbt.monitoring.index') && app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.exam_monitoring.monitor')) { ?>
+<div class="ev-nav-group"><span class="ev-nav-label">CBT · INVIGILATION</span><a class="ev-nav-link {{ request()->routeIs('super-admin.operational.cbt.monitoring.*')?'is-active':'' }}" href="{{ route('super-admin.operational.cbt.monitoring.index',['tenantSlug'=>$evSelected->slug]) }}"><x-eduvelis.icon name="exam"/><span class="ev-nav-text">Live Monitoring</span></a></div>
+<?php } ?>
+<div class="ev-sidebar-bottom">
             <?php if ($evSwitch) { ?><a class="ev-nav-link" href="{{ route('workspace.index') }}" title="Switch workspace"><x-eduvelis.icon name="switch"/><span class="ev-nav-text">Switch workspace</span></a><?php } ?>
             <span class="ev-nav-label">{{ config('app.name') }} · Administration</span>
         </div>

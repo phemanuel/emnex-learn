@@ -74,7 +74,7 @@
                     <input id="password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password" @error('password') aria-invalid="true" @enderror>
                     <button type="button" class="password-toggle" aria-controls="password" aria-pressed="false" hidden>Show</button>
                 </div>
-                <button type="submit" class="login-submit">{{ $isStudent?'Sign in to student portal':'Sign in to administration' }} <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button type="submit" class="login-submit"><span class="ev-login-spinner" aria-hidden="true" hidden></span><span class="ev-login-submit-text">{{ $isStudent?'Sign in to student portal':'Sign in to administration' }}</span> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </form>
             <div class="login-help">{{ $isStudent?'No email or forgotten password?':'Need help accessing your account?' }} <span>{{ $isStudent?'Contact your institution administrator for a temporary password.':'Use password recovery or contact your platform administrator.' }}</span></div>
             <?php } ?>

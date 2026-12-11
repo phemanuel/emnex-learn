@@ -1,0 +1,24 @@
+<?php
+require __DIR__.'/../app/Services/Cbt/AttemptFinalizer.php';
+require __DIR__.'/../app/Services/Cbt/ResultVisibility.php';
+use App\Services\Cbt\ResultVisibility as R;
+$n=0;$check=function($condition,$name)use(&$n){if(!$condition)throw new RuntimeException('FAIL: '.$name);$n++;echo "PASS: $name\n";};
+$check(R::policy(null)===['immediate'=>false,'breakdown'=>true,'review'=>false],'Safe defaults');
+$check(R::policy('{"result_visibility":{"immediate":true,"breakdown":false,"review":true}}')===['immediate'=>true,'breakdown'=>false,'review'=>true],'Explicit policy');
+$check(!R::visible(null),'Missing result withheld');
+$check(!R::visible((object)['status'=>'pending','published_at'=>'2026-12-11 10:00:00']),'Pending cannot be visible');
+$check(!R::visible((object)['status'=>'graded','published_at'=>null]),'Graded but withheld');
+$check(R::visible((object)['status'=>'graded','published_at'=>'2026-12-11 10:00:00']),'Released graded result');
+$check(R::visible((object)['status'=>'published','published_at'=>'2026-12-11 10:00:00']),'Legacy published result');
+$q=fn($v,$score,$marks=2)=>(object)['response'=>json_encode(['value'=>$v]),'score'=>$score,'marks'=>$marks];
+$check(R::classify($q([1],2))==='correct','Full marks is correct');
+$check(R::classify($q([2],-0.5))==='incorrect','Negative answer is incorrect');
+$check(R::classify($q([],0))==='unanswered','Empty choice is unanswered');
+$check(R::classify($q('   ',0))==='unanswered','Blank text is unanswered');
+$check(R::classify($q('response',null))==='pending','Ungraded answer is pending');
+$check(R::classify($q('response',1))==='partial','Partial marks not counted as fully correct');
+$check(R::breakdown([$q([1],2),$q([1],3,3),$q([1],1,1),$q([1],2),$q([2],0)])===['total'=>5,'correct'=>4,'incorrect'=>1,'unanswered'=>0,'partial'=>0,'pending'=>0],'Four correct out of five with variable weights');
+$check(R::label('8.0000')==='8'&&R::label('0.0000')==='0'&&R::label('12.3456')==='12.3456','Readable scores');
+$check(str_contains(R::studentMessage((object)['status'=>'graded','published_at'=>null],'submitted'),'not made the results available'),'Withheld message');
+$check(str_contains(R::studentMessage((object)['status'=>'pending','published_at'=>null],'submitted'),'not yet complete'),'Grading message');
+echo "$n assessment result policy and counting checks passed.\n";

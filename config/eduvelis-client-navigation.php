@@ -12,4 +12,7 @@ return [
  ['group'=>'CBT','label'=>'Subjects & banks','icon'=>'layers','route'=>'admin.cbt.questions.taxonomy','permission'=>'cbt.question_bank.view','feature'=>'cbt.question_bank'],
  ['group'=>'CBT','label'=>'Practice tests','icon'=>'exam','route'=>'admin.cbt.practice.index','permission'=>'cbt.practice_tests.view','feature'=>'cbt.practice_tests'],
  ['group'=>'CBT','label'=>'Examinations','icon'=>'exam','route'=>'admin.cbt.exams.index','permission'=>'cbt.scheduled_exams.view','feature'=>'cbt.scheduled_exams'],
+ ['group'=>'CBT','label'=>'Results & reports','icon'=>'exam','route'=>'admin.cbt.results.home','permission'=>'cbt.core.results_view','feature'=>'cbt.core'],
+ ['group'=>'Organisation','label'=>'Document branding','icon'=>'settings','route'=>'admin.branding.edit','permission'=>'tenant.settings.edit','feature'=>null],
+ ['group'=>'CBT','label'=>'Live Monitoring','icon'=>'exam','route'=>'admin.cbt.monitoring.index','permission'=>'cbt.exam_monitoring.monitor','feature'=>'cbt.exam_monitoring'],
 ];
