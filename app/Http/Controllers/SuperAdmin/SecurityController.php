@@ -4,13 +4,14 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\PlatformRole;
 use App\Services\Audit\ActivityLogService;
+use App\Services\Authorization\AdministrativeDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB,Hash};
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 class SecurityController extends Controller {
- public function users(Request $request){$q=$request->validate(['q'=>'nullable|string|max:150'])['q']??'';$rows=User::query()->when($q,fn($b)=>$b->where(fn($b)=>$b->where('name','like','%'.$q.'%')->orWhere('email','like','%'.$q.'%')))->orderBy('name')->paginate(20)->withQueryString();return view('super-admin.security.users',compact('rows','q'));}
- public function userForm(?User $user=null){$user=$user??new User;$roles=DB::table('platform_roles')->where('is_active',true)->orderBy('name')->get();$selected=$user->exists?DB::table('platform_role_assignments')->where('user_id',$user->id)->pluck('platform_role_id')->all():[];return view('super-admin.security.user-form',compact('user','roles','selected'));}
+ public function users(Request $request){$q=$request->validate(['q'=>'nullable|string|max:150'])['q']??'';$rows=AdministrativeDirectory::accounts(User::query())->when($q,fn($b)=>$b->where(fn($b)=>$b->where('name','like','%'.$q.'%')->orWhere('email','like','%'.$q.'%')))->orderBy('name')->paginate(20)->withQueryString();return view('super-admin.security.users',compact('rows','q'));}
+ public function userForm(?User $user=null){$user=$user??new User;if($user->exists)AdministrativeDirectory::requireAccount($user);$roles=DB::table('platform_roles')->where('is_active',true)->orderBy('name')->get();$selected=$user->exists?DB::table('platform_role_assignments')->where('user_id',$user->id)->pluck('platform_role_id')->all():[];return view('super-admin.security.user-form',compact('user','roles','selected'));}
  public function createUser(){return $this->userForm();}
  public function editUser(User $user){return $this->userForm($user);}
  public function storeUser(Request $r){return $this->saveUser($r,new User);}
@@ -19,7 +20,7 @@ class SecurityController extends Controller {
   $data=$r->validate(['name'=>'required|string|max:150','email'=>['required','email','max:255',Rule::unique('users')->ignore($user->id)],'password'=>[$user->exists?'prohibited':'required','string','min:12','max:72','confirmed'],'status'=>'required|in:active,suspended,inactive','roles'=>'nullable|array','roles.*'=>['integer','distinct',Rule::exists('platform_roles','id')->where('is_active',true)]]);
   DB::transaction(function()use($data,$user){
    DB::table('platform_roles')->orderBy('id')->lockForUpdate()->get();
-   if($user->exists) $user=User::query()->lockForUpdate()->findOrFail($user->id);
+   if($user->exists){$user=User::query()->lockForUpdate()->findOrFail($user->id);AdministrativeDirectory::requireAccount($user);}
    $old=$user->exists? $user->only(['name','email','status']):[];$oldRoles=$user->exists?DB::table('platform_role_assignments')->where('user_id',$user->id)->pluck('platform_role_id')->map(fn($v)=>(int)$v)->all():[];
    $ids=array_map('intval',$data['roles']??[]); sort($ids);sort($oldRoles);
    $super=(int)DB::table('platform_roles')->where('code','super_admin')->value('id');

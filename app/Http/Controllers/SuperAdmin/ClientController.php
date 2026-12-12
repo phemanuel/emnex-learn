@@ -63,7 +63,7 @@ final class ClientController extends Controller
 
     public function show(Tenant $tenant)
     {
-        $members=DB::table('tenant_memberships as tm')->join('users as u','u.id','=','tm.user_id')->where('tm.tenant_id',$tenant->id)->select('u.name','u.email','tm.status')->orderBy('u.name')->paginate(20,['*'],'members');
+        $members=\App\Services\Authorization\AdministrativeDirectory::memberships(DB::table('tenant_memberships as tm'))->join('users as u','u.id','=','tm.user_id')->where('tm.tenant_id',$tenant->id)->select('u.name','u.email','tm.status')->orderBy('u.name')->paginate(20,['*'],'members');
         $access=app(\App\Services\Authorization\AccessService::class);
         $subscriptions=$access->platform(auth()->user(),'subscriptions.view')?Subscription::forTenant($tenant->id)->orderByDesc('id')->paginate(20,['*'],'subscriptions'):null;
         $owners=DB::table('tenant_memberships as tm')->join('users as u','u.id','=','tm.user_id')->join('role_assignments as a',function($j){$j->on('a.membership_id','=','tm.id')->on('a.tenant_id','=','tm.tenant_id');})->join('roles as r',function($j){$j->on('r.id','=','a.role_id')->on('r.tenant_id','=','a.tenant_id');})->where('tm.tenant_id',$tenant->id)->where('r.code','organisation_owner')->select('tm.id as membership_id','u.id as user_id','u.name','u.email')->distinct()->get();

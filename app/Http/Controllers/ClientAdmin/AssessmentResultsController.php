@@ -37,8 +37,8 @@ final class AssessmentResultsController extends Controller
         $row=$this->results->rows($mode)->where('a.id',$attempt)->firstOrFail();abort_unless($row->attempt_status==='submitted',403);return app(AttemptReview::class)->image($this->results->id(),$attempt,$question,$media);
     }
     public function policy(Request $r,string $tenantSlug,string $mode,int $exam){
-        $d=$r->validate(['immediate'=>'required|boolean','breakdown'=>'required|boolean','review'=>'required|boolean','reason'=>'required|string|max:1000']);
-        $this->results->changePolicy($mode,$exam,['immediate'=>(bool)$d['immediate'],'breakdown'=>(bool)$d['breakdown'],'review'=>(bool)$d['review']],$d['reason']);
+        $d=$r->validate(['immediate'=>'required|boolean','breakdown'=>'required|boolean','review'=>'required|boolean','responses'=>'nullable|boolean','reason'=>'required|string|max:1000']);
+        $this->results->changePolicy($mode,$exam,['immediate'=>(bool)$d['immediate'],'breakdown'=>(bool)$d['breakdown'],'review'=>(bool)$d['review'],'responses'=>(bool)($d['responses']??false)],$d['reason']);
         return redirect($this->url('index',['mode'=>$mode,'exam'=>$exam]).'#result-policy')->with('success','Result visibility saved. Existing graded attempts follow the selected release action; submitted answers and scores are unchanged.');
     }
     public function release(Request $r,string $tenantSlug,string $mode){

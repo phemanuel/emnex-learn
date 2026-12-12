@@ -21,13 +21,13 @@
         <p class="cat-note">Suspension blocks workspace access. Reactivation does not extend an expired subscription.</p>
     <?php } ?>
     </section>
-    <section class="ev-card client-panel"><h2>Organisation members</h2>
+    <section class="ev-card client-panel"><h2>Administrative members</h2>
         <?php if($access->isSuperAdmin($user)&&$access->platform($user,'clients.reset_password')){ ?>
         <h3>Organisation owner accounts</h3>
         <?php foreach($owners as $owner){ ?><div class="client-member"><strong>{{ $owner->name }}</strong><small>{{ $owner->email }}</small><?php if((int)$owner->user_id!==(int)auth()->id()){ ?><a class="cat-secondary" href="{{ route('super-admin.clients.reset-password',[$tenant->id,$owner->membership_id]) }}">Reset password</a><?php } ?></div><?php } ?>
         <?php } ?>
         <?php foreach ($members as $member) { ?><div class="client-member"><strong>{{ $member->name }}</strong><small>{{ $member->email }} · {{ ucfirst($member->status) }}</small></div><?php } ?>
-        <?php if ($members->isEmpty()) { ?><p>No members.</p><?php } ?>
+        <?php if ($members->isEmpty()) { ?><p>No administrative members.</p><?php } ?>
         @include('super-admin.catalog.pagination',['pages'=>$members])
     </section>
 </div>

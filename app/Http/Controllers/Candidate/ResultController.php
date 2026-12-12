@@ -27,11 +27,13 @@ final class ResultController extends Controller
     }
     public function show(string $tenantSlug,string $mode,int $attempt){
         return DB::transaction(function()use($mode,$attempt){DB::table('tenants')->where('id',$this->results->id())->lockForUpdate()->firstOrFail();$r=$this->query($mode)->where('a.id',$attempt)->firstOrFail();$exam=$this->results->exam($mode,$r->examination_id);$visible=$r->attempt_status==='submitted'&&ResultVisibility::visible($r);$counts=$visible&&ResultVisibility::policy($r->settings)['breakdown']?($this->results->counts([$attempt])[$attempt]??null):null;$item=$this->present($r,$counts);$review=[];
-            $reviewAllowed=$visible&&$this->results->reviewAllowed($exam);
-            if($reviewAllowed)$review=app(AttemptReview::class)->rows($this->results->id(),$attempt,true,$mode==='scheduled'||!empty(AttemptFinalizer::json($exam->settings)['show_explanations']));
-            return response()->view('candidate.result-detail',compact('item','mode','review','reviewAllowed'))->header('Cache-Control','private, no-store');},3);
+            $keysAllowed=$visible&&$this->results->reviewAllowed($exam);
+            $reviewAllowed=$visible&&($keysAllowed||ResultVisibility::policy($exam->settings)['responses']);
+            $keysDeferred=$reviewAllowed&&!$keysAllowed&&ResultVisibility::policy($exam->settings)['review'];
+            if($reviewAllowed)$review=app(AttemptReview::class)->rows($this->results->id(),$attempt,$keysAllowed,$mode==='scheduled'||!empty(AttemptFinalizer::json($exam->settings)['show_explanations']));
+            return response()->view('candidate.result-detail',compact('item','mode','review','reviewAllowed','keysAllowed','keysDeferred'))->header('Cache-Control','private, no-store');},3);
     }
     public function reviewImage(string $tenantSlug,string $mode,int $attempt,int $question,int $media){
-        return DB::transaction(function()use($mode,$attempt,$question,$media){DB::table('tenants')->where('id',$this->results->id())->lockForUpdate()->firstOrFail();$r=$this->query($mode)->where('a.id',$attempt)->firstOrFail();$exam=$this->results->exam($mode,$r->examination_id);abort_unless($r->attempt_status==='submitted'&&ResultVisibility::visible($r)&&$this->results->reviewAllowed($exam),403);return app(AttemptReview::class)->image($this->results->id(),$attempt,$question,$media);},3);
+        return DB::transaction(function()use($mode,$attempt,$question,$media){DB::table('tenants')->where('id',$this->results->id())->lockForUpdate()->firstOrFail();$r=$this->query($mode)->where('a.id',$attempt)->firstOrFail();$exam=$this->results->exam($mode,$r->examination_id);abort_unless($r->attempt_status==='submitted'&&ResultVisibility::visible($r)&&$this->results->responseReviewAllowed($exam),403);return app(AttemptReview::class)->image($this->results->id(),$attempt,$question,$media);},3);
     }
 }

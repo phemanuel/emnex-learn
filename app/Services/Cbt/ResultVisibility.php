@@ -9,7 +9,8 @@ final class ResultVisibility
         $s=AttemptFinalizer::json($settings);
         return ['immediate'=>($s['result_visibility']['immediate']??false)===true,
                 'breakdown'=>($s['result_visibility']['breakdown']??true)===true,
-                'review'=>($s['result_visibility']['review']??false)===true];
+                'review'=>($s['result_visibility']['review']??false)===true,
+                'responses'=>($s['result_visibility']['responses']??false)===true];
     }
     public static function visible(?object $r): bool
     {

@@ -55,7 +55,7 @@ return json_decode(<<<'JSON'
       "Choose Examinations or Practice tests. Each attempt is listed separately.",
       "View the released score, percentage and correct-answer count if enabled by your institution.",
       "If the result is not yet available, read the message and check again after grading or authorised release.",
-      "Open View result to see original question options, selected or typed answers and accepted answers when review is permitted. Filter by correct, incorrect or unanswered. If review is unavailable, ask your institution to enable it."
+      "Open View result to see the original questions and your selected or typed responses when your institution permits submitted-response review. Correct answers and grader feedback require separate authorisation; scheduled examinations also require all windows to close and active attempts to finish. Back to attempt history returns to the list of attempts."
     ],
     "notes": "Question and answer review is separate from score release. Only your own results are accessible.",
     "example": "A score of 8/10 with 4/5 correct answers is 80%. Weighted marks can differ from the correct-answer ratio.",

@@ -57,6 +57,9 @@ final class AssessmentResults
             $this->audit->record('assessment_results',$release?'released':'withdrawn','Assessment results '.($release?'released':'withdrawn'),oldValues:['release_states'=>$rows->mapWithKeys(fn($r)=>[$r->id=>$r->published_at])->all()],newValues:['attempt_ids'=>$ids,'affected_results'=>$count,'reason'=>$reason]);return $count;
         });
     }
+    public function responseReviewAllowed(object $exam): bool {
+        return ResultVisibility::policy($exam->settings)['responses'] || $this->reviewAllowed($exam);
+    }
     public function reviewAllowed(object $exam): bool {
         // Never expose scheduled answer keys while a scheduled window is still open or future, or an attempt is active.
         if($exam->mode==='practice')return ResultVisibility::policy($exam->settings)['review'];

@@ -2,7 +2,7 @@
 namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\{User,Tenant,TenantMembership,CandidateProfile};
-use App\Services\Authorization\{AccessService,PasswordManagementService};
+use App\Services\Authorization\{AccessService,PasswordManagementService,AdministrativeDirectory};
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +13,7 @@ final class AdministrativePasswordController extends Controller {
   $query=User::query();if($lock)$query->lockForUpdate();
   if($scope==='platform'){
    abort_unless($this->access->isSuperAdmin($actor)&&$this->access->platform($actor,'users.reset_password'),403);
-   $user=$query->findOrFail((int)$r->route('user'));$back=route('super-admin.users.index');
+   $user=$query->findOrFail((int)$r->route('user'));AdministrativeDirectory::requireAccount($user);$back=route('super-admin.users.index');
   }elseif($scope==='client'){
    abort_unless($this->access->isSuperAdmin($actor)&&$this->access->platform($actor,'clients.reset_password'),403);
    $tenant=Tenant::findOrFail((int)$r->route('tenant'));
@@ -39,6 +39,7 @@ final class AdministrativePasswordController extends Controller {
     $back=route('admin.cbt.candidates.index',[$tenant->slug]);
    }else{
     $member=TenantMembership::forTenant($tenant->id)->findOrFail((int)$r->route('membership'));
+    AdministrativeDirectory::requireMembership($member);
     $back=route('admin.users.index',[$tenant->slug]);
    }
    $user=$query->findOrFail($member->user_id);

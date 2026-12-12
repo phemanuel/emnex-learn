@@ -43,6 +43,10 @@ final class EduvelisAssessmentResultsTest extends TestCase {
   $this->actingAs($admin)->post($report.'/exams/'.$e.'/policy',['immediate'=>1,'breakdown'=>1,'review'=>1,'reason'=>'Enable immediate results'])->assertRedirect()->assertSessionHasNoErrors();
   $this->actingAs($candidate)->get($studentResult)->assertOk()->assertSee('3/3')->assertDontSee('PRIVATE_EXPLANATION_SENTINEL');
 
+  $this->actingAs($admin)->post($report.'/exams/'.$e.'/policy',['immediate'=>1,'breakdown'=>1,'review'=>1,'responses'=>1,'reason'=>'Permit own response review'])->assertRedirect()->assertSessionHasNoErrors();
+  $this->actingAs($candidate)->get($studentResult)->assertOk()->assertSee('Submitted responses only')->assertSee('2+2?')->assertSee('Your answer')->assertDontSee('PRIVATE_EXPLANATION_SENTINEL')->assertDontSee('Correct / accepted answer(s)');
+  $this->actingAs($other)->get($studentResult)->assertNotFound();
+  $this->actingAs($candidate);
   $this->post($url.'/assessments/'.$e.'/start')->assertRedirect();$second=DB::table('exam_attempts')->where('membership_id',$m)->max('id');DB::table('exam_attempts')->where('id',$second)->update(['expires_at'=>now('UTC')->subSecond()]);$this->artisan('eduvelis:attempts:expire')->assertSuccessful();$this->assertDatabaseHas('exam_attempts',['id'=>$second,'status'=>'submitted']);$this->assertDatabaseHas('exam_results',['exam_attempt_id'=>$second,'score'=>0]);
   $this->assertNotNull(DB::table('exam_results')->where('exam_attempt_id',$second)->value('published_at'));
   $this->get($url.'/results/scheduled/'.$second)->assertOk()->assertSee('0/3')->assertSee('0/1');

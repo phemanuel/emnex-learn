@@ -1,12 +1,11 @@
 @extends(app(\App\Services\Tenancy\TenantContext::class)->layout())
 @section('title','Advanced result analytics')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}"><link rel="stylesheet" href="{{ asset('css/eduvelis-results.css') }}"><link rel="stylesheet" href="{{ asset('css/eduvelis-grading.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}"><link rel="stylesheet" href="{{ asset('css/eduvelis-results.css').'?v=484' }}"><link rel="stylesheet" href="{{ asset('css/eduvelis-grading.css') }}">
 @endpush
 @section('content')
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($n,$p=[])=>route($ctx->routeName('admin.cbt.results.'.$n),['tenantSlug'=>$ctx->tenant()->slug]+$p);$fmt=fn($v)=>$v===null?'—':number_format((float)$v,2).'%'; ?>
 <div class="ex-heading"><div><a href="{{ $url('index',['mode'=>$mode,'exam'=>$exam?->id]) }}">← Assessment reports</a><h1>Advanced result analytics</h1><p>{{ $mode==='scheduled'?'Scheduled examinations':'Practice tests' }} · Fully graded submitted attempts only.</p></div></div>
-@include('components.eduvelis.module-guide')
 <div class="ex-card"><form class="ex-grid" method="GET" action="{{ $url('analytics',['mode'=>$mode]) }}"><label>Assessment<select name="exam" required><option value="">Choose assessment</option><?php foreach($exams as $e) { ?><option value="{{ $e->id }}" {{ $exam?->id===$e->id?'selected':'' }}>{{ $e->code }} — {{ $e->title }}</option><?php } ?></select></label><button class="ex-btn">Generate analytics</button></form></div>
 <?php if($data&&app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.advanced_results.export')) { ?><p><a class="ex-btn" href="{{ $url('analytics.export',['mode'=>$mode,'exam'=>$exam->id]) }}">Export analytics CSV</a></p><?php } ?>
 <?php if($data) { $s=$data['stats'];$graded=(int)$s->graded; ?><div class="er-stats"><article><small>Graded attempts</small><strong>{{ $graded }}</strong></article><article><small>Unique candidates</small><strong>{{ $s->candidates }}</strong></article><article><small>Average</small><strong>{{ $fmt($s->average) }}</strong></article><article><small>Pass rate (attempts)</small><strong>{{ $graded?$fmt(100*$s->passed/$graded):'—' }}</strong></article><article><small>Lowest / highest</small><strong>{{ $fmt($s->minimum) }} / {{ $fmt($s->maximum) }}</strong></article></div>
