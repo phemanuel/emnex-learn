@@ -1,7 +1,7 @@
 @extends('layouts.eduvelis-candidate')
 @section('content')
 <?php $slug=request()->route('tenantSlug');$ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($n,$p=[])=>route('candidate.results.'.$n,['tenantSlug'=>$slug]+$p);$local=fn($v)=>$v?\Carbon\CarbonImmutable::parse($v,'UTC')->setTimezone($ctx->tenant()->timezone??'UTC')->format('d M Y, H:i T'):'Not submitted'; ?>
-<link rel="stylesheet" href="{{ asset('css/eduvelis-results.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-results.css') }}?v=4811">
 <a class="cp-back" href="{{ route('candidate.cbt',['tenantSlug'=>$slug]) }}">← CBT workspace</a><div class="cp-assessment-hero"><p>YOUR ASSESSMENT HISTORY</p><h1>My results</h1><p>Review each attempt independently. Your institution controls when results become visible.</p></div>
 @include('components.eduvelis.module-guide')
 <nav class="er-tabs" aria-label="Result category"><?php foreach($modes as $m) { ?><a class="{{ $m===$mode?'er-active':'' }}" href="{{ $url('index',['mode'=>$m]) }}">{{ $m==='scheduled'?'Examinations':'Practice tests' }}</a><?php } ?></nav>

@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('fs'), vm=require('vm'), assert=require('assert');
+let handler, focused=false, inputEvents=0;
+const input={value:'',disabled:false,readOnly:false,dispatchEvent(e){assert.equal(e.type,'input');inputEvents++;},focus(){focused=true;}};
+const button={dataset:{evAcceptMark:'4'},closest(selector){assert.equal(selector,'.ev-grade-question');return {querySelector(){return input;}};}};
+vm.runInNewContext(fs.readFileSync(__dirname+'/../public/js/eduvelis-report-refinements.js','utf8'),{document:{addEventListener(type,fn){assert.equal(type,'click');handler=fn;}},Event:class{constructor(type){this.type=type;}}});
+handler({target:{closest:()=>button}});assert.equal(input.value,'4');assert(focused);assert.equal(inputEvents,1);
+input.disabled=true;button.dataset.evAcceptMark='5';handler({target:{closest:()=>button}});assert.equal(input.value,'4');
+handler({target:{closest:()=>null}});assert.equal(inputEvents,1);
+console.log('3 suggested-mark UI checks passed (mocked DOM).');

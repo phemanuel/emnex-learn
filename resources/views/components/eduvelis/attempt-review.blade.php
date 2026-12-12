@@ -9,6 +9,7 @@
 <?php if($q['expected']) { ?><div class="ev-review-response"><strong>Correct / accepted answer(s)</strong><p class="ev-review-text">{{ implode("\n",$q['expected']) }}</p></div><?php } elseif($q['state']!==null&&in_array($q['type'],['short_answer','essay'],true)) { ?><p>Subjective question — assessed by an authorised grader. No fixed answer key is available.</p><?php } ?>
 <?php if($q['explanation']) { ?><div class="ev-review-response"><strong>Explanation</strong><p class="ev-review-text">{{ $q['explanation'] }}</p></div><?php } ?>
 <?php if(!empty($q['feedback'])) { ?><div class="ev-review-response"><strong>Grader feedback</strong><p class="ev-review-text">{{ $q['feedback'] }}</p></div><?php } ?>
+<?php if(!$student&&!empty($q['grading_method'])) { ?><p><strong>Grading method:</strong> {{ $q['grading_method'] }}</p><?php if(!empty($q['criteria'])) { ?><div class="ev-review-response"><strong>Frozen marking criteria (rule-based matches)</strong><ul><?php foreach($q['criteria'] as $c) { ?><li><span class="ev-review-text">{{ implode(' / ',$c['aliases']) }}</span> · Weight {{ $c['weight'] }} · {{ $c['matched']?'Matched':'Not matched' }}</li><?php } ?></ul></div><?php } ?><?php } ?>
 <?php if(array_key_exists('marks',$q)) { ?><p><strong>Marks awarded:</strong> {{ $q['score']===null?'Awaiting grading':\App\Services\Cbt\ResultVisibility::label($q['score']).' / '.\App\Services\Cbt\ResultVisibility::label($q['marks']) }}</p><?php } ?>
 <?php if($student) { ?></div></details><?php } else { ?></section><?php } ?><?php } ?>
 </div>

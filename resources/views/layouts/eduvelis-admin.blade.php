@@ -4,16 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/eduvelis-admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/eduvelis-admin.css') }}?v=4811">
     <script src="{{ asset('js/eduvelis-admin.js') }}" defer></script>
-    <link rel="stylesheet" href="{{ asset('css/eduvelis-operational.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/eduvelis-operational.css') }}?v=4811">
     @stack('styles')
 
 <!-- eduvelis-compact-interface:start -->
-<link rel="stylesheet" href="{{ asset('css/eduvelis-compact.css') }}?v=481">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-compact.css') }}?v=4811">
 <meta name="ev-compact-errors" content="{{ isset($errors)&&$errors->any()?'1':'0' }}">
 <script defer src="{{ asset('js/eduvelis-compact.js') }}?v=481"></script>
 <!-- eduvelis-compact-interface:end -->
+
+<!-- eduvelis-interface-accessibility:start -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-contrast.css') }}?v=4811">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-dialog.css') }}?v=4811">
+<script src="{{ asset('js/eduvelis-dialog.js') }}?v=4811"></script>
+<!-- eduvelis-interface-accessibility:end -->
 </head>
 <body>
 <?php

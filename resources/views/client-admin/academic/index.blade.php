@@ -2,8 +2,8 @@
 @section('title','Academic structure')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/eduvelis-catalog.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-questions.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-academic-config.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-questions.css') }}?v=4811">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-academic-config.css') }}?v=4811">
 @endpush
 @section('content')
 <?php

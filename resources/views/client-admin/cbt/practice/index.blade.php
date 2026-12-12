@@ -1,7 +1,7 @@
 @extends(app(\App\Services\Tenancy\TenantContext::class)->layout())
 @section('title', 'Practice tests')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}?v=4811">
 @endpush
 @section('content')
 <?php

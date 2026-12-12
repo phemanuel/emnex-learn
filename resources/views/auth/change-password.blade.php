@@ -1,4 +1,10 @@
-<!doctype html><html lang="en"><head><link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"><link rel="alternate icon" href="{{ asset('favicon.ico') }}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Account security · Eduvelis</title><link rel="stylesheet" href="{{ asset('css/eduvelis-passwords.css') }}"></head><body><main class="pw-card"><div class="pw-brand">Eduvelis <small>ACCOUNT SECURITY</small></div><h1>Change password</h1>
+<!doctype html><html lang="en"><head><link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"><link rel="alternate icon" href="{{ asset('favicon.ico') }}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Account security · Eduvelis</title><link rel="stylesheet" href="{{ asset('css/eduvelis-passwords.css') }}?v=4811">
+<!-- eduvelis-interface-accessibility:start -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-contrast.css') }}?v=4811">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-dialog.css') }}?v=4811">
+<script src="{{ asset('js/eduvelis-dialog.js') }}?v=4811"></script>
+<!-- eduvelis-interface-accessibility:end -->
+</head><body><main class="pw-card"><div class="pw-brand">Eduvelis <small>ACCOUNT SECURITY</small></div><h1>Change password</h1>
 @include('components.eduvelis.module-guide')
 <p>Choose a new password of at least 12 characters.</p><?php if($errors->any()){ ?><div class="pw-error" role="alert"><?php foreach($errors->all() as $error){ ?><p>{{ $error }}</p><?php } ?></div><?php } ?><form method="POST" action="{{ route('password.change.update') }}">
 @csrf

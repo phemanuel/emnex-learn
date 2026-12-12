@@ -1,8 +1,8 @@
 @extends(app(\App\Services\Tenancy\TenantContext::class)->layout())
 @section('title','Live examination monitoring')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-results.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}?v=4811">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-results.css') }}?v=4811">
 @endpush
 @section('content')
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$access=app(\App\Services\Authorization\ModuleAccess::class);$url=fn($n,$p=[])=>route($ctx->routeName('admin.cbt.monitoring.'.$n),['tenantSlug'=>$ctx->tenant()->slug]+$p);$local=fn($v)=>$v?\Carbon\CarbonImmutable::parse($v,'UTC')->setTimezone($ctx->tenant()->timezone??'UTC')->format('d M H:i:s T'):'—'; ?>

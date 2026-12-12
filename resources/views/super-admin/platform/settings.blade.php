@@ -2,7 +2,7 @@
 @section('title','Platform settings')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/eduvelis-catalog.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-platform.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-platform.css') }}?v=4811">
 @endpush
 @section('content')
 @include('super-admin.catalog.feedback')

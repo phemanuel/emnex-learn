@@ -2,7 +2,7 @@
 $guide=app(\App\Services\Support\ModuleGuide::class)->current(request()->route()?->getName(), is_string(request()->query('kind')) ? request()->query('kind') : null);
 $videos=array_merge([['file'=>$guide['video']??null,'label'=>$guide['video_label']??'Video walkthrough']],$guide['extra_videos']??[]);
 ?>
-<link rel="stylesheet" href="{{ asset('css/eduvelis-guides.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-guides.css') }}?v=4811">
 <details class="ev-module-guide" id="ev-module-guide">
 <summary><span class="ev-guide-icon" aria-hidden="true">?</span> Help &amp; User Guide <span class="ev-guide-context">{{ $guide['title'] }}</span></summary>
 <div class="ev-guide-body">

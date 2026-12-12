@@ -11,7 +11,7 @@ class FeatureController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate(['q'=>'nullable|string|max:150','module_id'=>'nullable|integer|exists:modules,id','status'=>'nullable|in:active,inactive']);
-        $features = Feature::with(['module','featurePrices'=>fn($q)=>$q->where('effective_at','<=',now())->whereNull('retired_at')])->when($filters['q']??null,fn($q,$s)=>$q->where(fn($b)=>$b->where('name','like','%'.$s.'%')->orWhere('code','like','%'.$s.'%')))->when($filters['module_id']??null,fn($q,$id)=>$q->where('module_id',$id))->when($filters['status']??null,fn($q,$s)=>$q->where('is_active',$s==='active'))->orderBy('module_id')->orderBy('sort_order')->orderBy('name')->paginate(20)->withQueryString();
+        $features = Feature::with(['module','featurePrices'=>fn($q)=>$q->where('effective_at','<=',now())->where(fn($b)=>$b->whereNull('retired_at')->orWhere('retired_at','>',now()))])->when($filters['q']??null,fn($q,$s)=>$q->where(fn($b)=>$b->where('name','like','%'.$s.'%')->orWhere('code','like','%'.$s.'%')))->when($filters['module_id']??null,fn($q,$id)=>$q->where('module_id',$id))->when($filters['status']??null,fn($q,$s)=>$q->where('is_active',$s==='active'))->orderBy('module_id')->orderBy('sort_order')->orderBy('name')->paginate(20)->withQueryString();
         $modules = Module::orderBy('name')->get();
         return view('super-admin.catalog.features',compact('features','modules','filters'));
     }

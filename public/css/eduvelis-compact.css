@@ -1,7 +1,7 @@
 /* Eduvelis shared readability and compact spacing. Do not override semantic status
    colours, modal visibility, assessment layout, print layout or hidden attributes. */
 @media screen {
-:root{--ev-muted:#475569;--ev-secondary:#475569}
+:root{--ev-muted:#000;--ev-secondary:#000}
 body:has(.ev-shell),body:has(.cp-main),body.em-login,body.recovery-body{font-size:15px;line-height:1.5}
 .ev-content{font-size:15px;line-height:1.5;padding:clamp(14px,2vw,24px)}
 .ev-content h1{font-size:clamp(23px,2vw,28px);line-height:1.25}
@@ -19,13 +19,13 @@ body:has(.ev-shell),body:has(.cp-main),body.em-login,body.recovery-body{font-siz
 .ev-content table,.ev-content .client-table,.ev-content .ex-table table{font-size:14px;line-height:1.45}
 .ev-content :is(th,td){padding:9px 10px;vertical-align:top}
 .ev-content small,.ev-content :is(.qb-muted,.er-muted,.cat-note,.ex-mark-note,.ev-note,.ev-empty p,.ev-page-heading p,.ev-card-heading p,.ev-stat small){font-size:13px;line-height:1.5}
-.ev-content :is(.qb-muted,.er-muted,.cat-note,.ex-mark-note,.ev-note,.ev-page-heading p,.ev-card-heading p,.ex-table small,.qb-table small,.ev-stat small){color:#475569}
-.ev-content .ex-card > p,.ev-content .ex-heading p{color:#475569}
+.ev-content :is(.qb-muted,.er-muted,.cat-note,.ex-mark-note,.ev-note,.ev-page-heading p,.ev-card-heading p,.ex-table small,.qb-table small,.ev-stat small){color:#000}
+.ev-content .ex-card > p,.ev-content .ex-heading p{color:#000}
 .ev-content .ev-status,.ev-content .ev-stat-top,.ev-content .ev-chart-col{font-size:13px}
 .ev-content .ev-eyebrow,.ev-content .er-kicker{font-size:12px}
 .ev-content .ex-stats>div,.ev-content .qb-stats article{padding:13px;font-size:14px}
 .ev-sidebar .ev-nav-link{font-size:14px;padding:9px 10px}
-.ev-sidebar .ev-nav-label,.ev-sidebar .ev-brand small{font-size:12px;color:#CBD5E1}
+.ev-sidebar .ev-nav-label,.ev-sidebar .ev-brand small{font-size:12px;color:#fff}
 .ev-breadcrumb,.ev-profile-name small,.ev-footer{font-size:13px}
 .ev-content .ev-guide-context{font-size:13px}
 .ev-content .ev-module-guide{margin-bottom:12px}
@@ -33,7 +33,7 @@ body:has(.ev-shell),body:has(.cp-main),body.em-login,body.recovery-body{font-siz
 .ev-content :is(.ex-line,.qb-tax-row){padding:8px 0;gap:10px}
 .ev-content .ex-line{flex-wrap:wrap;overflow-wrap:anywhere}
 .ev-content :is(.ex-card,.qb-panel) textarea{min-height:64px}
-.ev-content :is(.ev-panel-disclosure,.ev-exam-section,.ev-compact-native)>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:38px;color:#0F172A;font-weight:650;overflow-wrap:anywhere}
+.ev-content :is(.ev-panel-disclosure,.ev-exam-section,.ev-compact-native)>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:38px;color:#000;font-weight:650;overflow-wrap:anywhere}
 .ev-content :is(.ev-panel-disclosure,.ev-exam-section,.ev-compact-native)>summary::-webkit-details-marker{display:none}
 :is(.ev-content,.cp-main) .ev-panel-disclosure>summary::after,.ev-content :is(.ev-exam-section,.ev-compact-native)>summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid #3730A3;border-bottom:2px solid #3730A3;transform:rotate(45deg);flex:none}
 :is(.ev-content,.cp-main) .ev-panel-disclosure[open]>summary::after,.ev-content :is(.ev-exam-section,.ev-compact-native)[open]>summary::after{transform:rotate(225deg)}
@@ -52,7 +52,7 @@ body:has(.ev-shell),body:has(.cp-main),body.em-login,body.recovery-body{font-siz
 .cp-main:not(:has(#cp-timer,#cp-answer)){padding-top:18px;padding-bottom:18px}
 .cp-main:not(:has(#cp-timer,#cp-answer)) .cp-card{padding:15px}
 .cp-main:not(:has(#cp-timer,#cp-answer)) .cp-grid{gap:10px;margin:12px 0}
-.cp-main .cp-muted,.cp-main #cp-save-status:not([data-error=true]){font-size:14px;color:#475569}
+.cp-main .cp-muted,.cp-main #cp-save-status:not(.cp-save-indicator):not([data-error=true]){font-size:14px;color:#000}
 .cp-main .cp-kicker,.cp-main .sp-kicker,.cp-main .cp-card small{font-size:13px}
 .cp-main .ev-panel-disclosure>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:38px}
 .cp-main .ev-panel-disclosure>summary::-webkit-details-marker{display:none}
@@ -71,6 +71,6 @@ body:has(.ev-shell),body:has(.cp-main),body.em-login,body.recovery-body{font-siz
 .cp-main .ev-review-disclosure[open]>summary::after{transform:rotate(225deg)}
 .cp-main .ev-review-disclosure[open]>.ev-review-disclosure-body{border-top:1px solid #E2E8F0;padding-top:9px;margin-top:8px}
 .cp-main .ev-review-disclosure[hidden]{display:none!important}
-.cp-main .ev-review-title small,.cp-main .ev-review-option small{font-size:14px;color:#475569}
+.cp-main .ev-review-title small,.cp-main .ev-review-option small{font-size:14px;color:#000}
 .ws-body{font-size:15px;line-height:1.5}.ws-body .ws-kicker,.ws-body .ws-count,.ws-body .ws-footer{font-size:14px}
 }

@@ -1,7 +1,7 @@
 @extends('layouts.eduvelis-admin')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/eduvelis-catalog.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-permissions.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-permissions.css') }}?v=4811">
 @endpush
 @section('title', 'Role details')
 @section('content')

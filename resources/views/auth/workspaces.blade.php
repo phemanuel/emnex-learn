@@ -1,12 +1,18 @@
 <!doctype html>
 <html lang="{{ str_replace('_','-',app()->getLocale()) }}">
 <head><link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}"><link rel="alternate icon" href="{{ asset('favicon.ico') }}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your workspaces · {{ config('app.name') }}</title>
-<link rel="stylesheet" href="{{ asset('css/emnex-core.css') }}"><link rel="stylesheet" href="{{ asset('css/eduvelis-workspaces.css') }}">
+<link rel="stylesheet" href="{{ asset('css/emnex-core.css') }}?v=4811"><link rel="stylesheet" href="{{ asset('css/eduvelis-workspaces.css') }}">
 <!-- eduvelis-compact-interface:start -->
-<link rel="stylesheet" href="{{ asset('css/eduvelis-compact.css') }}?v=481">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-compact.css') }}?v=4811">
 <meta name="ev-compact-errors" content="{{ isset($errors)&&$errors->any()?'1':'0' }}">
 <script defer src="{{ asset('js/eduvelis-compact.js') }}?v=481"></script>
 <!-- eduvelis-compact-interface:end -->
+
+<!-- eduvelis-interface-accessibility:start -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-contrast.css') }}?v=4811">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-dialog.css') }}?v=4811">
+<script src="{{ asset('js/eduvelis-dialog.js') }}?v=4811"></script>
+<!-- eduvelis-interface-accessibility:end -->
 </head>
 <body class="ws-body">
 <header class="ws-header"><div class="ws-header-inner"><div class="ws-brand"><span class="ws-brand-icon"><x-eduvelis.icon name="brand" /></span>{{ config('app.name') }}</div><div class="ws-account"><span class="ws-avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name,0,1)) }}</span><span class="ws-user">{{ auth()->user()->name }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="ws-signout" type="submit"><x-eduvelis.icon name="logout" /> Sign out</button></form></div></div></header>

@@ -1,8 +1,8 @@
 @extends(app(\App\Services\Tenancy\TenantContext::class)->layout())
 @section('title','Results & Reports')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-results.css').'?v=484' }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}?v=4811">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-results.css') }}?v=4811">
 @endpush
 @section('content')
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($m)=>route($ctx->routeName('admin.cbt.results.index'),['tenantSlug'=>$ctx->tenant()->slug,'mode'=>$m]); ?>

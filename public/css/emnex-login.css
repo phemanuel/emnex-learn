@@ -13,9 +13,9 @@
 .showcase-eyebrow span { width: 7px; height: 7px; border-radius: 50%; background: var(--em-primary-light); }
 .login-showcase h1 { font-size: clamp(30px,3.4vw,48px); line-height: 1.12; letter-spacing: -.045em; margin: 12px 0 10px; font-weight: 750; }
 .login-showcase h1 em { color: var(--em-primary-light); font-style: normal; }
-.login-showcase p { color: var(--em-input-border); font-size: 14px; line-height: 1.55; max-width: 420px; margin: 0 0 18px; }
+.login-showcase p { color: #fff; font-size: 14px; line-height: 1.55; max-width: 420px; margin: 0 0 18px; }
 .product-art { max-width: 440px; border: 1px solid rgba(129,140,248,.28); background: rgba(255,255,255,.045); border-radius: 17px; overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,.15); }
-.art-top { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(129,140,248,.18); padding: 8px 14px; font-size: 12px; color: var(--em-input-border); }
+.art-top { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(129,140,248,.18); padding: 8px 14px; font-size: 12px; color: #fff; }
 .art-logo { background: var(--em-primary); color: white; padding: 5px 9px; border-radius: 6px; font-weight: 800; }
 .art-dots { margin-left: auto; letter-spacing: 3px; }
 .art-body { padding: 14px; }
@@ -23,12 +23,12 @@
 .art-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .art-tile { display: grid; gap: 5px; padding: 10px; background: rgba(129,140,248,.09); border: 1px solid rgba(129,140,248,.18); border-radius: 10px; }
 .art-tile svg { width: 24px; height: 24px; color: var(--em-primary-light); margin-bottom: 5px; }
-.art-tile span { color: var(--em-input-border); font-size: 11px; }
+.art-tile span { color: #fff; font-size: 11px; }
 .art-bottom { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .art-line { width: 44px; height: 5px; border-radius: 6px; background: rgba(129,140,248,.3); }
 .art-line.short { width: 25px; opacity: .6; }
 .art-pill { margin-left: auto; font-size: 10px; color: var(--em-primary-light); }
-.showcase-footer { color: var(--em-input-border); font-size: 12px; display: flex; gap: 10px; }
+.showcase-footer { color: #fff; font-size: 12px; display: flex; gap: 10px; }
 .login-main { min-width: 0; padding: 20px clamp(24px,5vw,80px); display: flex; flex-direction: column; justify-content: center; }
 .login-form-wrap { width: 100%; max-width: 420px; margin: auto; padding-block: 12px; }
 .form-kicker { color: var(--em-primary-dark); }
@@ -40,7 +40,7 @@
 .login-field input { height: 46px; padding: 12px 14px 12px 46px; background: var(--em-body-bg); color: var(--em-text-primary); }
 .login-field input:focus { outline: 2px solid var(--em-primary-light); outline-offset: 1px; background: var(--em-card-bg); }
 .login-field input[aria-invalid=true] { border-color: var(--em-danger); }
-.login-field input::placeholder { color: var(--em-text-secondary); opacity: .85; }
+.login-field input::placeholder { color: var(--em-text-secondary); opacity: 1; }
 .password-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .password-label a { font-size: 12px; font-weight: 650; text-decoration: none; }
 .password-label a:hover { text-decoration: underline; }
@@ -88,7 +88,7 @@
     .login-field { margin-bottom: 10px; }
 }
 
-.ev-login-method{width:100%;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;padding:10px 12px;font:inherit;margin:0 0 12px}.ev-login-hint{font-size:12px;color:#64748b;margin:4px 0 12px}#institution-field[hidden]{display:none!important}#institution-field .login-field input{padding-left:12px}
+.ev-login-method{width:100%;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#000;padding:10px 12px;font:inherit;margin:0 0 12px}.ev-login-hint{font-size:12px;color:#000;margin:4px 0 12px}#institution-field[hidden]{display:none!important}#institution-field .login-field input{padding-left:12px}
 
 /* Role entry cards, using the established Eduvelis palette. */
 .ev-login-options{display:grid;gap:14px;margin:22px 0}
@@ -105,7 +105,7 @@
 .ev-login-option-copy span{font-size:13px;line-height:1.5;color:inherit}
 .ev-login-option-copy b{font-size:13px;margin-top:4px;color:inherit}
 .ev-login-back{display:inline-block;font-size:13px;font-weight:650;margin-bottom:20px;color:#3730a3;text-decoration:none}
-.ev-login-optional{font-size:11px;color:#64748b;font-weight:400}
+.ev-login-optional{font-size:11px;color:#000;font-weight:400}
 @media(max-width:380px){.ev-login-option{padding:15px 12px;gap:10px}.ev-login-option-icon{flex-basis:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){.ev-login-option{transition:none}.ev-login-option:hover{transform:none}}
 

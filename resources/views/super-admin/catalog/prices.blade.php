@@ -1,27 +1,44 @@
-
 @extends('layouts.eduvelis-admin')
-
-
 @push('styles')
-
 <link rel="stylesheet" href="{{ asset('css/eduvelis-catalog.css') }}">
-
+<link rel="stylesheet" href="{{ asset('css/eduvelis-pricing.css') }}?v=4811">
 @endpush
-
-
 @section('title', 'Feature pricing')
-
-
 @section('content')
-
-
 @include('super-admin.catalog.feedback')
-
-<div class="ev-page-heading"><div><span class="ev-eyebrow">FEATURE PRICING</span><h1>{{ $feature->name }}</h1><p>{{ $feature->code }} · Prices are versioned, not overwritten.</p></div><?php if (auth()->check() && app(\App\Services\Authorization\AccessService::class)->platform(auth()->user(), 'features.view')) { ?><a class="cat-secondary" href="{{ route('super-admin.features.index') }}">Back to features</a><?php } ?></div>
-<?php if (auth()->check() && app(\App\Services\Authorization\AccessService::class)->platform(auth()->user(), 'pricing.create')) { ?><div class="ev-card cat-form"><h2>Publish a new price</h2><p class="cat-note">Set monthly and annual fees independently. A zero fee is valid; an unset fee is not a free feature. The setup fee applies once for the selected cycle.</p><form method="POST" action="{{ route('super-admin.features.prices.store',$feature) }}" class="cat-form"><?php echo csrf_field(); ?><div class="cat-fields"><label>Currency<select name="currency"><option>NGN</option></select></label><label>Billing cycle<select name="billing_cycle"><option value="monthly" <?php echo (old('billing_cycle')==='monthly') ? 'selected' : ''; ?>>Monthly</option><option value="annual" <?php echo (old('billing_cycle')==='annual') ? 'selected' : ''; ?>>Annual</option></select></label><label>Recurring fee (₦)<input name="recurring" inputmode="decimal" required value="{{ old('recurring') }}" placeholder="2500.00"></label><label>One-time setup fee (₦)<input name="setup" inputmode="decimal" required value="{{ old('setup','0') }}"></label></div><div class="cat-actions"><button class="cat-primary">Publish price</button></div></form></div><?php } ?>
-<div class="ev-card ev-table-wrap cat-history"><h2>Price history</h2><table><thead><tr><th>Cycle</th><th>Currency</th><th>Recurring</th><th>Setup</th><th>Effective from</th><th>Retired at</th><th>Status</th></tr></thead><tbody><?php $__eduvelisEmpty1 = true; foreach ($prices as $price) { $__eduvelisEmpty1 = false; ?><tr><td>{{ ucfirst($price->billing_cycle) }}</td><td>{{ $price->currency }}</td><td>{{ number_format($price->recurring_minor/100,2) }}</td><td>{{ number_format($price->setup_minor/100,2) }}</td><td>{{ $price->effective_at }}</td><td>{{ $price->retired_at ?? '—' }}</td><td><x-eduvelis.status :status="$price->retired_at ? 'inactive' : ($price->effective_at->isFuture() ? 'pending' : 'active')"/></td></tr><?php } if ($__eduvelisEmpty1) { ?><tr><td colspan="7" class="ev-empty">No prices published yet.</td></tr><?php } ?></tbody></table></div>
-@include('super-admin.catalog.pagination',['pages'=>$prices])
-
-
+<div class="ev-page-heading"><div><span class="ev-eyebrow">FEATURE PRICING</span><h1>{{ $feature->name }}</h1><p>{{ $feature->code }} · Revise prices without changing existing subscriptions.</p></div><a class="cat-secondary" href="{{ route('super-admin.features.index') }}">Back to features</a></div>
+<p class="price-note">Monthly and annual prices are independent. New quotations use the effective price. Retiring a price without a replacement prevents new quotations for that billing cycle. Existing agreed subscription amounts remain unchanged.</p>
+<div class="price-grid">
+@foreach($cycles as $cycle=>$state)
+@php
+$current=$state['current']; $scheduled=$state['scheduled'];
+$forms=[];
+if ($canChange) {
+    if (!$current && !$scheduled) $forms[]=['action'=>'publish','title'=>'Publish price','price'=>null];
+    if ($current && !$scheduled) { $forms[]=['action'=>'revise','title'=>'Revise price','price'=>$current]; $forms[]=['action'=>'retire','title'=>'Retire current price','price'=>$current]; }
+    if ($scheduled) { $forms[]=['action'=>'edit_scheduled','title'=>'Edit scheduled price','price'=>$scheduled]; $forms[]=['action'=>'cancel','title'=>'Cancel scheduled price','price'=>$scheduled]; }
+}
+@endphp
+<section class="ev-card price-cycle" id="price-{{ $cycle }}">
+<h2>{{ ucfirst($cycle) }} billing</h2>
+<div class="price-current"><span>Current recurring fee</span><strong>{{ $current ? '₦'.number_format($current->recurring_minor/100,2) : 'Not set' }}</strong><span>Setup: {{ $current ? '₦'.number_format($current->setup_minor/100,2) : '—' }}</span></div>
+@if($scheduled)
+<div class="price-scheduled"><strong>Scheduled replacement</strong><span>₦{{ number_format($scheduled->recurring_minor/100,2) }} recurring · ₦{{ number_format($scheduled->setup_minor/100,2) }} setup</span><span>Starts {{ $scheduled->effective_at->format('d M Y, H:i') }} ({{ config('app.timezone') }})</span></div>
+@endif
+@foreach($forms as $form)
+@include('super-admin.catalog.price-action',['form'=>$form,'cycle'=>$cycle])
+@endforeach
+</section>
+@endforeach
+</div>
+<details class="ev-card price-history" open><summary>Price history <span>{{ $prices->total() }} versions</span></summary><div class="ev-table-wrap"><table><thead><tr><th>Cycle</th><th>Currency</th><th>Recurring</th><th>Setup</th><th>Effective from</th><th>Ends / retired at</th><th>Status</th></tr></thead><tbody>
+@forelse($prices as $price)
+@php
+$status=\App\Services\Feature\PriceTimeline::status($price->effective_at->format('Y-m-d H:i:s'),$price->retired_at?->format('Y-m-d H:i:s'),$now);
+@endphp
+<tr><td>{{ ucfirst($price->billing_cycle) }}</td><td>{{ $price->currency }}</td><td>{{ number_format($price->recurring_minor/100,2) }}</td><td>{{ number_format($price->setup_minor/100,2) }}</td><td>{{ $price->effective_at->format('d M Y, H:i') }}</td><td>{{ $price->retired_at?->format('d M Y, H:i') ?? '—' }}</td><td><strong>{{ $status }}</strong></td></tr>
+@empty
+<tr><td colspan="7">No prices published yet.</td></tr>
+@endforelse
+</tbody></table></div>@include('super-admin.catalog.pagination',['pages'=>$prices])<p class="price-note">All effective times use {{ config('app.timezone') }}. Reasons and administrator identities are recorded in platform Activity Logs.</p></details>
 @endsection
-

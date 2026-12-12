@@ -1,0 +1,33 @@
+<?php
+require __DIR__.'/../app/Services/Feature/PriceTimeline.php';
+require __DIR__.'/../app/Services/Feature/CatalogService.php';
+use App\Services\Feature\{PriceTimeline as P,CatalogService as C};
+$n=0;
+function check(bool $value,string $label):void {global $n;if(!$value){fwrite(STDERR,"FAIL: $label\n");exit(1);}++$n;echo "PASS: $label\n";}
+$a='2027-01-01 00:00:00';$b='2027-02-01 00:00:00';$c='2027-03-01 00:00:00';
+check(P::status($a,null,$a)==='Current','inclusive opening');
+check(P::status($a,$b,$a)==='Current','future retirement stays current');
+check(P::status($a,$b,$b)==='Retired','exclusive retirement boundary');
+check(P::status($b,null,$a)==='Scheduled','future price not current');
+check(P::status($b,$b,$a)==='Cancelled','future cancellation');
+check(P::status($b,$b,$c)==='Cancelled','cancellation remains historical');
+check(!P::overlaps($a,$b,$b,null),'adjacent prices do not overlap');
+check(P::overlaps($a,null,$b,null),'overlap of active prices');
+check(P::overlaps($a,$c,$b,null),'overlap of dated intervals');
+check(!P::overlaps($a,null,$b,$b),'cancelled interval does not overlap');
+check(!P::overlaps($b,$c,$a,$b),'reverse adjacency');
+check(C::minor('7500.25')===750025,'exact money conversion');
+check(C::minor('0')===0,'zero price supported');
+check(C::minor('0.1')===10,'one decimal money conversion');
+$root=dirname(__DIR__);$service=file_get_contents($root.'/app/Services/Feature/CatalogService.php');$controller=file_get_contents($root.'/app/Http/Controllers/SuperAdmin/FeaturePriceController.php');$view=file_get_contents($root.'/resources/views/super-admin/catalog/price-action.blade.php');
+check(str_contains($service,'lockForUpdate()'),'catalogue locking present');
+check(str_contains($service,'subscriptionItems()->exists()'),'scheduled price references protected');
+check(str_contains($service,"['retired_at'=>null]"),'cancellation restores previous price');
+check(str_contains($service,'PriceTimeline::overlaps'),'transaction overlap validation');
+check(str_contains($service,'priceVersion($target)'),'stale target guard');
+check(!str_contains($service,'subscription_items'),'no subscription snapshot writes');
+check(str_contains($controller,'required_unless:action,publish'),'revision target validation');
+check(str_contains($view,'@csrf'),'CSRF protection retained');
+check(str_contains($view,'Reason (required)'),'audit reason visible');
+check(str_contains(file_get_contents($root.'/app/Http/Controllers/SuperAdmin/FeatureController.php'),"orWhere('retired_at','>'"),'feature list includes current price with scheduled retirement');
+echo "$n pricing checks passed (pure logic and structural checks).\n";

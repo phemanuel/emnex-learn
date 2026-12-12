@@ -2,7 +2,7 @@
 @section('title','Academic import preview')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/eduvelis-catalog.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-questions.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-questions.css') }}?v=4811">
 @endpush
 @section('content')
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($n,$p=[])=>route($ctx->routeName('admin.academic.'.$n),['tenantSlug'=>$ctx->tenant()->slug]+$p); ?>

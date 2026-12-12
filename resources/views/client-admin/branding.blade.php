@@ -1,7 +1,7 @@
 @extends(app(\App\Services\Tenancy\TenantContext::class)->layout())
 @section('title','Institution document branding')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/eduvelis-review.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-review.css') }}?v=4811">
 @endpush
 @section('content')
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$url=route($ctx->routeName('admin.branding.update'),['tenantSlug'=>$tenant->slug]); ?>

@@ -1,8 +1,8 @@
 @extends(app(\App\Services\Tenancy\TenantContext::class)->layout())
 @section('title', 'Examinations')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-question-selection.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-exams.css') }}?v=4811">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-question-selection.css') }}?v=4811">
 <?php if(is_file(public_path('vendor/katex/katex.min.js'))) { ?><link rel="stylesheet" href="{{ asset('vendor/katex/katex.min.css') }}"><script defer src="{{ asset('vendor/katex/katex.min.js') }}"></script><script defer src="{{ asset('vendor/katex/contrib/auto-render.min.js') }}"></script><script defer src="{{ asset('js/eduvelis-exam-math.js') }}"></script><?php } ?>
 @endpush
 @section('content')

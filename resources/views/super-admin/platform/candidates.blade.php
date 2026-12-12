@@ -2,7 +2,7 @@
 @section('title','Candidate oversight')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/eduvelis-catalog.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eduvelis-platform.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eduvelis-platform.css') }}?v=4811">
 @endpush
 @section('content')
 <div class="ev-page-heading"><div><span class="ev-eyebrow">PLATFORM OVERSIGHT</span><h1>Candidates</h1><p>View all or filter by organisation. Select an organisation for operational management.</p></div><a class="cat-secondary" href="{{ route('super-admin.oversight.index') }}">Client oversight</a></div>

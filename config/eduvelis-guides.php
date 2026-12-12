@@ -78,20 +78,21 @@ return json_decode(<<<'JSON'
     "video_label": "Illustrated walkthrough — Feature catalogue"
   },
   "features.prices": {
-    "title": "Feature pricing",
-    "scope": "Super Admin",
-    "steps": [
-      "Open Features and choose the relevant feature pricing action.",
-      "Select monthly or annual billing and enter recurring fee and setup fee.",
-      "Publish the new price and verify the price history.",
-      "Repeat for the other billing interval if offered."
-    ],
-    "notes": "Prices are versioned; existing subscription snapshots retain their agreed pricing. A zero fee is different from a missing price.",
-    "example": "",
-    "troubleshooting": "If a client quote fails, verify an effective price exists for its chosen cycle.",
-    "video": "features-prices.mp4",
-    "video_label": "Illustrated walkthrough — Feature pricing"
-  },
+  "title": "Feature pricing and revisions",
+  "scope": "Super Admin",
+  "steps": [
+    "Open Features & pricing and choose Pricing for the feature.",
+    "Review the separate monthly and annual cards. Publish a first price or expand Revise price.",
+    "Choose immediate publication or a future effective date in the displayed platform timezone. Enter recurring fee, setup fee and reason.",
+    "Edit or cancel a scheduled replacement before scheduling another. Retire only when you intend to stop new quotations for that cycle.",
+    "Review Price history and platform Activity Logs. Generate a fresh quote after any effective change."
+  ],
+  "notes": "Existing subscriptions retain their original price snapshots. Subscription modification or renewal generates a new quote under the existing lifecycle rules. Zero fee is not the same as a missing price.",
+  "example": "Revise a monthly price from NGN 5,000 to NGN 7,500. The earlier price remains effective until the scheduled replacement begins.",
+  "troubleshooting": "Missing price: publish a valid price for the billing cycle. Scheduled replacement: edit or cancel it before another revision. Stale form: refresh and review the latest values.",
+  "video": "price-revisions.mp4",
+  "video_label": "Illustrated walkthrough — Price revisions"
+},
   "subscriptions": {
     "title": "Subscription management",
     "scope": "Super Admin",
@@ -747,7 +748,8 @@ return json_decode(<<<'JSON'
       "Choose one assessment to change automatic release, breakdown or question review settings. Save a reason for any change.",
       "Select eligible graded attempts and release or withdraw them, or open an individual attempt.",
       "Use Export filtered CSV when the Advanced Results feature and export permission are available.",
-      "Open a submitted attempt and choose View marked script, Candidate response sheet or Printable result summary. Use Print / Save as PDF. Upload the institution logo under Organisation → Document branding. Enable answer review in the assessment result policy when disclosure is appropriate."
+      "Open a submitted attempt and choose View marked script, Candidate response sheet or Printable result summary. Use Print / Save as PDF. Upload the institution logo under Organisation → Document branding. Enable answer review in the assessment result policy when disclosure is appropriate.",
+      "Switch marked script, candidate response sheet and result summary directly in the document viewer. Only the marked script includes grading criteria and marks."
     ],
     "notes": "Enabling immediate release releases existing graded results; disabling it withdraws them. Neither operation changes scores. Previously viewed results cannot be recalled. Practice attempts are supported.",
     "example": "Five questions worth two marks each: four correct gives 8/10, 80% and 4/5 correct.",
@@ -758,6 +760,10 @@ return json_decode(<<<'JSON'
       {
         "file": "answer-review-and-branding.mp4",
         "label": "Illustrated answer review and branded scripts"
+      },
+      {
+        "file": "report-refinements.mp4",
+        "label": "Illustrated grading, Excel export and script formats"
       }
     ]
   },
@@ -797,6 +803,7 @@ return json_decode(<<<'JSON'
     "steps": [
       "Open Results & Reports → Examination results → Manual grading queue.",
       "Open Grade script for a submitted attempt. Compare each frozen response to the available marking guidance. Hybrid questions show a rule-based suggestion. If AI-assisted grading is entitled and configured, an authorised examiner can request an external suggestion after confirming permission to share the response.",
+      "Inspect matched and unmatched weighted answer points. Accept suggested marks fills the mark field only; review it, provide a reason and save to award marks.",
       "Review any suggested score and enter the final marks yourself from zero to the question maximum. Leave ungraded answers blank to skip. Save the current page before navigating.",
       "Enter a reason and save. Once all subjective responses have marks, the final result is recalculated.",
       "To correct existing marks, use a role with regrading permission. Corrected final results must be released again."
@@ -804,7 +811,13 @@ return json_decode(<<<'JSON'
     "notes": "Objective marks and candidate responses are not changed. Blank subjective responses already score zero. Grader feedback follows answer-review visibility.",
     "troubleshooting": "Missing Grade script: check scheduled examination entitlement and manual-grade permission. Stale mark: reopen the script to retrieve current grades before retrying.",
     "video": "flexible-grading.mp4",
-    "video_label": "Illustrated flexible grading walkthrough"
+    "video_label": "Illustrated flexible grading walkthrough",
+    "extra_videos": [
+      {
+        "file": "report-refinements.mp4",
+        "label": "Illustrated grading, Excel export and script formats"
+      }
+    ]
   },
   "cbt.results.analytics": {
     "title": "Advanced result analytics",
@@ -813,12 +826,20 @@ return json_decode(<<<'JSON'
       "Open examination or practice results and select Advanced analytics.",
       "Choose an assessment and generate analytics.",
       "Review graded attempt counts, unique candidates, mean score, pass rate and distribution.",
-      "Review question version performance and exposures. Retakes count separately."
+      "Review question version performance and exposures. Retakes count separately.",
+      "Expand or collapse score distribution and question performance. Question types, grading methods and mathematical expressions are displayed.",
+      "Choose Export analytics CSV or Download Excel (.xlsx). Excel includes three worksheets and supported institution branding; export permission is required."
     ],
     "notes": "Pending and active attempts are excluded; item credit is normalised by the allocated marks and may be negative.",
-    "troubleshooting": "Missing analytics: enable Advanced Results and grant generate permission. Empty report: select an assessment with fully graded attempts.",
+    "troubleshooting": "Missing analytics: enable Advanced Results and grant generate permission. Empty report: select an assessment with fully graded attempts. Excel export needs PhpSpreadsheet. If the report exceeds 10,000 question versions, use CSV. CSV exports contain a UTF-8 BOM for Excel compatibility.",
     "video": "manual-grading.mp4",
-    "video_label": "Illustrated grading and analytics walkthrough"
+    "video_label": "Illustrated grading and analytics walkthrough",
+    "extra_videos": [
+      {
+        "file": "report-refinements.mp4",
+        "label": "Illustrated grading, Excel export and script formats"
+      }
+    ]
   }
 }
 JSON, true, 512, JSON_THROW_ON_ERROR);

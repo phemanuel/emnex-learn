@@ -1,0 +1,5 @@
+/* Neutral foregrounds on light surfaces are black. Semantic status and brand colours remain. */
+:root{--ev-text:#000;--ev-secondary:#000;--ev-muted:#000;--em-text-primary:#000;--em-text-secondary:#000;--ev-sidebar-text:#fff;--ev-sidebar-muted:#fff}
+body{color:#000}
+input::placeholder,textarea::placeholder{color:#000;opacity:1}
+.ev-sidebar .ev-nav-label,.ev-sidebar .ev-brand small,.recovery-aside p,.recovery-aside small,.login-showcase p,.login-showcase .art-top,.login-showcase .art-tile span,.login-showcase .showcase-footer{color:#fff}

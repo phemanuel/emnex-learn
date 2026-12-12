@@ -8,13 +8,14 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 JS=(ROOT/'public/js/eduvelis-candidate.js').read_text()
-CSS=(ROOT/'public/css/eduvelis-candidate.css').read_text()
+CSS=(ROOT/'public/css/eduvelis-candidate.css').read_text()+(ROOT/'public/css/eduvelis-dialog.css').read_text()
+CUSTOM_DIALOG=(ROOT/'public/js/eduvelis-dialog.js').read_text()
 ORIGIN='http://localhost:8871'; ATT=ORIGIN+'/attempts/1'
 DOM_ONLY="--dom-only" in sys.argv
 DIALOG='''<dialog id="cp-fullscreen-dialog"><h2 id="cp-fs-title">Enter fullscreen</h2><p id="cp-fs-description"></p><p id="cp-fs-error" hidden></p><button id="cp-fs-enter">Enter fullscreen</button><button id="cp-fs-cancel">Cancel</button></dialog>'''
 
 MOCK_JS="""(()=>{const location={href:'http://localhost:8871/details',origin:'http://localhost:8871',assign(url){this.href=url;document.querySelector('.cp-main').innerHTML='<p id="result">Result</p>';}};const history={replaceState(a,b,url){location.href=url;}};const fetch=async(url,opts)=>{let body=opts.body instanceof FormData?[...opts.body.entries()]:opts.body;const r=await window.__mockRequest(String(url),opts.headers,body);if(r.aborted)throw Error('Network interrupted');return {ok:r.status>=200&&r.status<300,status:r.status,json:async()=>r.data};};"""
-def layout(body):return '<!doctype html><html><head><meta name="csrf-token" content="csrf"><style>'+CSS+'</style></head><body><main class="cp-main">'+body+'</main><script>'+(MOCK_JS+JS+'})();' if DOM_ONLY else JS)+'</script></body></html>'
+def layout(body):return '<!doctype html><html><head><meta name="csrf-token" content="csrf"><style>'+CSS+'</style><script>'+CUSTOM_DIALOG+'</script></head><body><main class="cp-main">'+body+'</main><script>'+(MOCK_JS+JS+'})();' if DOM_ONLY else JS)+'</script></body></html>'
 
 def start_html():return layout('<form id="cp-start-assessment" method="post" action="/start"><input type="checkbox" required id="ack"><button type="submit">Start assessment</button></form>'+DIALOG)
 
@@ -76,10 +77,10 @@ def dom_request(mock,url,headers,body):
 def enter(page):
  if DOM_ONLY:page.set_content(start_html())
  else:page.goto(ORIGIN+'/details')
- page.evaluate('window.documentIdentity=1234');page.locator('#ack').check();page.get_by_text('Start assessment',exact=True).click();assert page.locator('dialog').evaluate('(d)=>d.open');page.locator('#cp-fs-cancel').click();assert not page.locator('dialog').evaluate('(d)=>d.open');page.get_by_text('Start assessment',exact=True).click();page.locator('#cp-fs-enter').click()
+ page.evaluate('window.documentIdentity=1234');page.locator('#ack').check();page.get_by_text('Start assessment',exact=True).click();assert page.locator('#cp-fullscreen-dialog').evaluate('(d)=>d.open');page.locator('#cp-fs-cancel').click();assert not page.locator('#cp-fullscreen-dialog').evaluate('(d)=>d.open');page.get_by_text('Start assessment',exact=True).click();page.locator('#cp-fs-enter').click()
 
 def verify_same(page,position):
- page.wait_for_function(f'document.querySelector("#cp-question-heading")?.textContent==="Question {position}"');assert page.evaluate('window.documentIdentity')==1234;assert page.evaluate('!!document.fullscreenElement');assert not page.locator('dialog').evaluate('(d)=>d.open');page.wait_for_function('!document.querySelector("#cp-monitor-content").inert');assert page.locator('#cp-monitor-content').is_visible();assert page.locator('#cp-answer').is_visible();assert page.locator('#cp-submit button').is_visible();assert page.locator('noscript').count()==0
+ page.wait_for_function(f'document.querySelector("#cp-question-heading")?.textContent==="Question {position}"');assert page.evaluate('window.documentIdentity')==1234;assert page.evaluate('!!document.fullscreenElement');assert not page.locator('#cp-fullscreen-dialog').evaluate('(d)=>d.open');page.wait_for_function('!document.querySelector("#cp-monitor-content").inert');assert page.locator('#cp-monitor-content').is_visible();assert page.locator('#cp-answer').is_visible();assert page.locator('#cp-submit button').is_visible();assert page.locator('noscript').count()==0
 
 def main():
  with sync_playwright() as p:
@@ -87,7 +88,7 @@ def main():
   browser=p.chromium.launch(executable_path=executable,headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],timeout=10000)
   try:
    for practice,backtrack in [(False,True),(False,False),(True,True)]:
-    m=Mock(practice,backtrack);page=browser.new_page();page.set_default_timeout(5000);page.on('dialog',lambda d:d.accept());errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    m=Mock(practice,backtrack);page=browser.new_page();page.set_default_timeout(5000);native=[];page.on('dialog',lambda d:(native.append(d.type),d.dismiss()));errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     if DOM_ONLY:page.expose_function('__mockRequest',lambda url,headers,body:dom_request(m,url,headers,body))
     else:page.route(ORIGIN+'/**',m.route)
     m.fail_start=not practice and backtrack
@@ -103,8 +104,9 @@ def main():
     # A committed Next whose response was lost must not advance again on retry.
     m.fail_save=True;page.get_by_role('button',name='Next',exact=True).click();page.wait_for_function('!document.querySelector("#cp-retry").hidden');key=m.save_calls[-1][3];page.locator('#cp-retry').click();verify_same(page,3);assert m.save_calls[-1][3]==key
     if backtrack:
-     m.fail_load=True;page.get_by_role('button',name='Previous',exact=True).click();page.wait_for_function('!document.querySelector("#cp-retry").hidden');count=len(m.save_calls);page.locator('#cp-retry').click();verify_same(page,2);assert len(m.save_calls)==count
-    page.evaluate('document.exitFullscreen()');page.wait_for_function('document.querySelector("dialog").open');assert page.locator('#cp-monitor-content').evaluate('(e)=>e.inert');page.locator('#cp-fs-enter').click();verify_same(page,2 if backtrack else 3)
-    page.get_by_role('button',name='Submit',exact=True).click();page.locator('#result').wait_for();assert m.submit_count==1;assert not errors,errors;page.close();print(f'PASS ({"mock URL/history" if DOM_ONLY else "mock HTTP"}): {"untimed learning practice" if practice else "scheduled examination"}, backtracking={backtrack}: real fullscreen, same document and timer, saved navigation, retry and submission',flush=True)
+     m.fail_load=True;page.get_by_role('button',name='Previous',exact=True).click();page.wait_for_function('!document.querySelector("#cp-retry").hidden');count=len(m.save_calls);page.locator('#cp-recover').click();page.locator('.ev-ui-dialog[open]').wait_for();page.locator('.ev-ui-dialog-cancel').click();assert len(m.save_calls)==count;page.locator('#cp-retry').click();verify_same(page,2);assert len(m.save_calls)==count
+     m.fail_load=True;page.get_by_role('button',name='Previous',exact=True).click();page.wait_for_function('!document.querySelector("#cp-recover").hidden');count=len(m.save_calls);page.locator('#cp-recover').click();page.locator('.ev-ui-dialog[open]').wait_for();page.locator('.ev-ui-dialog-accept').click();verify_same(page,1);assert len(m.save_calls)==count;page.get_by_role('link',name='2',exact=True).click();verify_same(page,2)
+    page.evaluate('document.exitFullscreen()');page.wait_for_function('document.querySelector("#cp-fullscreen-dialog").open');assert page.locator('#cp-monitor-content').evaluate('(e)=>e.inert');page.locator('#cp-fs-enter').click();verify_same(page,2 if backtrack else 3)
+    page.get_by_role('button',name='Submit',exact=True).click();page.locator('.ev-ui-dialog[open]').wait_for();assert m.submit_count==0;page.locator('.ev-ui-dialog-cancel').click();assert m.submit_count==0;assert page.evaluate('!!document.fullscreenElement');page.get_by_role('button',name='Submit',exact=True).click();page.locator('.ev-ui-dialog-accept').click();page.locator('#result').wait_for();assert m.submit_count==1;assert not errors,errors;assert not native,native;page.close();print(f'PASS ({"mock URL/history" if DOM_ONLY else "mock HTTP"}): {"untimed learning practice" if practice else "scheduled examination"}, backtracking={backtrack}: real fullscreen, same document and timer, saved navigation, retry and submission',flush=True)
   finally:browser.close()
 if __name__=='__main__':main()
