@@ -4,6 +4,12 @@ use App\Http\Controllers\ClientAdmin\AssessmentResultsController as A;
 use App\Http\Controllers\Candidate\ResultController as S;
 use App\Http\Middleware\{EnsureActiveAccount,EnsureCandidate,ResolvePlatformTenant,EnsureModulePermission};
 $resultsRoutes=function(){
+ Route::post('grading/{attempt}/suggest/{question}',[\App\Http\Controllers\ClientAdmin\GradingController::class,'suggest'])->whereNumber(['attempt','question'])->middleware([EnsureModulePermission::class.':cbt.core.manual_grade',EnsureModulePermission::class.':cbt.ai_grading.suggest','throttle:6,1'])->name('grading.suggest');
+ Route::get('grading/{attempt}',[\App\Http\Controllers\ClientAdmin\GradingController::class,'show'])->whereNumber('attempt')->middleware(EnsureModulePermission::class.':cbt.core.manual_grade')->name('grading');
+ Route::post('grading/{attempt}',[\App\Http\Controllers\ClientAdmin\GradingController::class,'save'])->whereNumber('attempt')->middleware([EnsureModulePermission::class.':cbt.core.manual_grade','throttle:30,1'])->name('grading.save');
+ Route::get('{mode}/analytics/export',[\App\Http\Controllers\ClientAdmin\GradingController::class,'analyticsExport'])->whereIn('mode',['scheduled','practice'])->middleware([EnsureModulePermission::class.':cbt.advanced_results.generate',EnsureModulePermission::class.':cbt.advanced_results.export'])->name('analytics.export');
+ Route::get('{mode}/analytics',[\App\Http\Controllers\ClientAdmin\GradingController::class,'analytics'])->whereIn('mode',['scheduled','practice'])->middleware(EnsureModulePermission::class.':cbt.advanced_results.generate')->name('analytics');
+
  Route::get('/',[A::class,'home'])->name('home');
  Route::get('{mode}',[A::class,'index'])->whereIn('mode',['scheduled','practice'])->name('index');
  Route::get('{mode}/export',[A::class,'export'])->whereIn('mode',['scheduled','practice'])->middleware(EnsureModulePermission::class.':cbt.advanced_results.export')->name('export');

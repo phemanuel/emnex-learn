@@ -1,5 +1,5 @@
 <?php
-require __DIR__.'/../app/Services/Cbt/AttemptFinalizer.php';
+require_once __DIR__.'/../app/Services/Cbt/FlexibleGrading.php';require __DIR__.'/../app/Services/Cbt/AttemptFinalizer.php';
 require __DIR__.'/../app/Services/Cbt/ResultVisibility.php';
 require __DIR__.'/../app/Services/Cbt/CandidateAttemptService.php';
 use App\Services\Cbt\{AttemptFinalizer as F,ResultVisibility as R,CandidateAttemptService as C};

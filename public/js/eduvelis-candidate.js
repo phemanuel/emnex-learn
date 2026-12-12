@@ -1,155 +1,120 @@
 (() => {
     'use strict';
-    const math = document.getElementById('cp-math');
-    if (math && typeof window.renderMathInElement === 'function') {
-        window.renderMathInElement(math, {delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false,trust:false,maxExpand:200,maxSize:20});
-    }
-    const form = document.getElementById('cp-answer');
-    const timer = document.getElementById('cp-timer');
-    if (!form || !timer) return;
-    const status = document.getElementById('cp-save-status');
-    const submit = document.getElementById('cp-submit');
-    // Named form controls can shadow native properties (e.g. form.action).
-    const endpoint = form.getAttribute('data-save-url') || form.getAttribute('action');
-    const revision = form.querySelector('input[name="revision"]');
-    const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    let dirty = false, pending = null, closed = false, leaving = false, navigating = false;
-    let debounce, version = 0, heartbeatBusy = false;
-    const untimed = timer.dataset.untimed === "1";
-    let remain = (Number(timer.dataset.expiry) - Number(timer.dataset.server)) * 1000;
-    let base = performance.now();
-    let policy = {}, events = new Set(), expiryLocks=[];
-    const monitor = document.getElementById('cp-monitor-notice'), content = document.getElementById('cp-monitor-content'), full = document.getElementById('cp-fullscreen'), msg = document.getElementById('cp-fullscreen-message'), warning = document.getElementById('cp-monitor-warning');
-    if(monitor)policy={fullscreen:monitor.dataset.fullscreen==='1',tracking:monitor.dataset.tracking==='1'};
-    function refreshFullscreen(){ if(!monitor)return; const required=!!policy.fullscreen && !document.fullscreenElement; content.inert=required; full.hidden=msg.hidden=!required; monitor.hidden=!required&&!warning.textContent; }
-    full?.addEventListener('click',async()=>{try{await document.documentElement.requestFullscreen();}catch(_){msg.textContent='Fullscreen could not start. Use a supported browser or contact your invigilator.';}refreshFullscreen();});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden&&policy.tracking)events.add('tab_hidden');});
-    document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&policy.tracking)events.add('fullscreen_exit');refreshFullscreen();});
-    window.addEventListener('blur',()=>{if(policy.tracking)events.add('window_blur');});
-    const note = (message, error = false) => {status.textContent = message; status.dataset.error = String(error);};
-    function freezeAnswer() {
-        form.dataset.checked = '1';
-        form.querySelectorAll('[name="response[]"], [name="response"], #cp-clear, #cp-check').forEach(el => el.disabled = true);
-    }
-    if (form.dataset.checked === '1') freezeAnswer();
-    const controls = () => [...form.querySelectorAll('input:not([type=hidden]), textarea, button')];
-    const lock = () => controls().filter(el => !el.disabled).map(el => {el.disabled = true; return el;});
-    function expire() {
-        if (closed) return;
-        closed = true;
-        clearTimeout(debounce);
-        expiryLocks=lock();
-        note('Time expired. Finalizing server-saved answers…');
-        void heartbeat();
-    }
-    function tick() {
-        if (untimed) return;
-        const seconds = Math.max(0, Math.ceil((remain - (performance.now() - base)) / 1000));
-        timer.textContent = `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;
-        if (!seconds) expire();
-    }
-    async function heartbeat() {
-        if (heartbeatBusy || leaving) return;
-        heartbeatBusy = true;
+    const $ = id => document.getElementById(id);
+    const requestId=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+    const csrf = () => document.querySelector('meta[name="csrf-token"]').content;
+    const math = root => { if(root && typeof window.renderMathInElement==='function') window.renderMathInElement(root,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false,trust:false,maxExpand:200,maxSize:20}); };
+    const sameOrigin = url => {const u=new URL(url,location.href); if(u.origin!==location.origin)throw Error('Unexpected assessment address.');return u;};
+    async function request(url, body, timeout=20000) {
+        const ac=new AbortController(), deadline=setTimeout(()=>ac.abort(),timeout);
         try {
-            const batch=[...events]; const r = await fetch(timer.dataset.heartbeat, {method:'POST',headers:{'X-CSRF-TOKEN':csrf,Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({events:batch}),credentials:'same-origin',cache:'no-store'});
-            if (!r.ok) throw new Error('Connection or access unavailable');
-            const s = await r.json(); batch.forEach(e=>events.delete(e)); policy=s.monitoring||{}; if(warning)warning.textContent=(s.warnings||[]).map(w=>w.text).join(' • ');refreshFullscreen();
-            if (s.status !== 'in_progress' || !s.available) {leaving = true; location.reload(); return;}
-            remain = (s.expires_at-s.server_now)*1000; base = performance.now();
-            if(closed && !untimed && remain>0){closed=false;expiryLocks.forEach(el=>el.disabled=false);expiryLocks=[];note('Deadline extended by your invigilator.');}
-            if (!untimed && remain <= 0) expire();
-        } catch (_) {note('Connection or access unavailable. Only confirmed saved answers are retained; the timer continues.', true);}
-        finally {heartbeatBusy = false;}
+            const r=await fetch(sameOrigin(url),{method:body===undefined?'GET':'POST',body,headers:{Accept:'application/json','X-CSRF-TOKEN':csrf(),...(typeof body==='string'?{'Content-Type':'application/json'}:{})},credentials:'same-origin',cache:'no-store',redirect:'error',signal:ac.signal});
+            let data;try{data=await r.json();}catch(_){throw Object.assign(Error('The server returned an unexpected response. Check your session and connection.'),{status:r.status});}
+            if(!r.ok)throw Object.assign(Error(r.status===419?'Your session has expired. Sign in again and reopen this assessment.':Object.values(data.errors||{}).flat()[0]||data.message||`Request failed (${r.status}).`),{status:r.status});
+            return data;
+        }catch(e){if(e.name==='AbortError')throw Error('The server took too long to respond. Check your connection and retry.');throw e;}finally{clearTimeout(deadline);}
     }
-    function updateNavigator(fd) {
-        const current = document.querySelector('.cp-num.current');
-        if (!current) return;
-        const values = fd.getAll('response[]');
-        const text = fd.get('response');
-        if(form.dataset.checked!=='1' || values.length || (typeof text==='string' && text.trim()!=='')) current.classList.toggle('answered', values.length > 0 || (typeof text === 'string' && text.trim() !== ''));
-        current.classList.toggle('flagged', fd.has('flag'));
-        const count = document.getElementById('cp-answered-count');
-        if (count) count.textContent = `${document.querySelectorAll('.cp-num.answered').length} of ${document.querySelectorAll('.cp-num').length} answered`;
+    let session=null, entry=null, entering=false, terminal=false;
+    function gate(){return $('cp-fullscreen-dialog');}
+    function showGate(){const d=gate();if(!d||d.open||terminal)return;
+        $('cp-fs-title').textContent=session?'Fullscreen required':'Enter fullscreen';
+        $('cp-fs-description').textContent=session?'Restore fullscreen to continue. Your deadline continues and saved answers are retained.':entry?.url?'Your assessment will open in fullscreen. Your existing deadline continues.':'This assessment is taken in fullscreen. Your timer starts when the server creates your attempt.';
+        $('cp-fs-cancel').hidden=!!session; $('cp-fs-error').hidden=true; $('cp-fs-enter').textContent='Enter fullscreen'; d.showModal();
     }
-    function save(action = 'save') {
-        if (pending || closed || leaving) return pending || Promise.resolve(false);
-        clearTimeout(debounce);
-        const at = version;
-        const fd = new FormData(form);
-        fd.set('action', action);
-        note('Saving…');
-        pending = (async () => {
-            try {
-                const r = await fetch(endpoint, {method:'POST',body:fd,headers:{Accept:'application/json'},credentials:'same-origin',cache:'no-store'});
-                const j = await r.json();
-                if (!r.ok) throw new Error(j.message || 'Unable to save. Reload if another tab changed this answer.');
-                if (j.status === 'submitted') {leaving = true; location.reload(); return false;}
-                revision.value = j.revision;
-                if (j.feedback) { freezeAnswer(); const f=document.getElementById("cp-feedback"); if(f){f.hidden=false; f.textContent=""; for(const text of [j.feedback.correct?"Correct answer":"Incorrect answer", "Accepted answer: "+j.feedback.expected, j.feedback.explanation]){if(text){const p=document.createElement("p");p.textContent=text;f.appendChild(p);}}} }
-                dirty = version !== at;
-                updateNavigator(fd);
-                note(dirty ? 'Saving latest changes…' : 'Answer saved');
-                return j;
-            } catch (e) {dirty = true; note(`Answer not saved. ${e.message || 'Check your connection and try again.'}`, true); return false;}
-            finally {pending = null;}
-        })();
-        return pending;
+    function syncGate(){if(!session||terminal)return;if(document.fullscreenElement){if(gate()?.open)gate().close();}else showGate();session.applyLock();}
+    function gateError(message){const el=$('cp-fs-error');if(el){el.textContent=message;el.hidden=false;}}
+    function closeSession(url){if(terminal)return;terminal=true;session?.stop();if(gate()?.open)gate().close();location.assign(sameOrigin(url).href);}
+    function fragment(data){const t=document.createElement('template');t.innerHTML=data.html;/* Template parsing activates noscript children when adopted. Never import fallback content. */t.content.querySelectorAll('noscript').forEach(el=>el.remove());return t.content;}
+    function displayEntry(data){if(data.status==='submitted'){closeSession(data.url);return;}
+        if(data.status!=='in_progress'){if(typeof data.html!=='string')throw Error('Assessment is unavailable.');document.querySelector('.cp-main').replaceChildren(fragment(data));entry=null;history.replaceState(null,'',sameOrigin(data.url).href);if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});return;}
+        const f=fragment(data);if(!f.querySelector('#cp-answer')||!f.querySelector('#cp-timer'))throw Error('The assessment response is incomplete. Retry loading.');
+        document.querySelector('.cp-main').replaceChildren(f);history.replaceState(null,'',sameOrigin(data.url).href);entry=null;initAttempt();
     }
-    function changed(immediate = false) {
-        if (closed || navigating || leaving) return;
-        version++; dirty = true; note('Saving…'); clearTimeout(debounce);
-        debounce = setTimeout(() => {if (!pending && !navigating && dirty) void save();}, immediate ? 0 : 350);
-    }
-    async function navigate(action, href = null) {
-        if (navigating || closed || leaving) return;
-        navigating = true; clearTimeout(debounce);
-        // Wait for the current request before capturing the next revision.
-        // Keep answer inputs enabled until FormData has captured them.
-        const buttons = [...form.querySelectorAll('button'), ...submit.querySelectorAll('button')].filter(el => !el.disabled);
-        buttons.forEach(el => el.disabled = true);
-        // Freeze editing without disabling fields (disabled fields are omitted by FormData).
-        const block = e => {e.preventDefault(); e.stopImmediatePropagation();};
-        for (const event of ['click','beforeinput','keydown']) form.addEventListener(event, block, true);
-        try {
-            if (pending && !await pending) return;
-            if (closed || leaving) return;
-            if (action === 'next' || action === 'previous') {
-                const result = await save(action);
-                if (!result || closed || leaving) return;
-                const url = new URL(location.href); url.searchParams.set('position', result.position);
-                leaving = true; location.href = url.href;
-            } else {
-                if (dirty && !await save()) return;
-                if (closed || leaving || dirty) return;
-                leaving = true;
-                if (action === 'submit') HTMLFormElement.prototype.submit.call(submit);
-                else location.href = href;
-            }
-        } finally {
-            for (const event of ['click','beforeinput','keydown']) form.removeEventListener(event, block, true);
-            navigating = false;
-            if (!closed && !leaving) buttons.forEach(el => el.disabled = false);
+    document.addEventListener('cancel',e=>{if(e.target===gate()&&(session||entering))e.preventDefault();},true);
+    document.addEventListener('submit',e=>{if(e.target.id!=='cp-start-assessment')return;e.preventDefault();if(entering)return;entry={form:e.target,url:null,id:requestId()};showGate();});
+    document.addEventListener('click',async e=>{
+        const resume=e.target.closest?.('[data-cp-resume]');if(resume){e.preventDefault();if(entering)return;entry={url:resume.href};showGate();return;}
+        if(e.target.id==='cp-fs-cancel'){if(!entering&&!session){gate().close();entry=null;if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});}return;}
+        if(e.target.id!=='cp-fs-enter'||entering)return;
+        entering=true;const button=e.target;button.disabled=true;$('cp-fs-cancel').disabled=true;$('cp-fs-error').hidden=true;
+        try{
+            if(!document.fullscreenElement){if(typeof document.documentElement.requestFullscreen!=='function')throw Error('Fullscreen is unavailable. Use a supported desktop browser or contact your institution.');await document.documentElement.requestFullscreen();}
+            if(!document.fullscreenElement)throw Error('Fullscreen was not entered. Allow fullscreen and try again.');
+            if(session){syncGate();return;}
+            if(!entry)throw Error('Open your assessment and try again.');
+            button.textContent='Starting assessment…';
+            if(!entry.url){if(!entry.form.reportValidity())throw Error('Read and acknowledge the assessment instructions first.');
+                const fd=new FormData(entry.form);fd.set('request_id',entry.id);const data=await request(entry.form.getAttribute('action'),fd);entry.url=data.url;
+                if(!entry.url)throw Error('The assessment did not return an address. Check your assessment history before starting again.');}
+            displayEntry(await request(entry.url));
+        }catch(e){gateError(e.message||'Fullscreen or assessment loading failed. Try again.');button.textContent=entry?.url?'Retry loading assessment':'Enter fullscreen / retry';}
+        finally{entering=false;button.disabled=false;if($('cp-fs-cancel'))$('cp-fs-cancel').disabled=false;}
+    });
+    document.addEventListener('fullscreenchange',()=>syncGate());
+    window.addEventListener('pageshow',()=>syncGate());
+    function initAttempt(){
+        if(session||!$('cp-answer')||!$('cp-timer'))return;
+        const timer=$('cp-timer'), attemptUrl=timer.dataset.attemptUrl, events=new Map();
+        let policy={tracking:$('cp-monitor-notice')?.dataset.tracking==='1'}, serial=0, pending=null, retryOp=null, dirty=false, version=0, busy=false, expired=false, blocked=false, stopped=false, retryTask=null, debounce=null, heartbeatBusy=false;
+        let remain=null, base=performance.now(), clockExpiry=null, lastServer=-1;
+        const form=()=>$('cp-answer'), grid=()=>$('cp-monitor-content');
+        const note=(message,error=false)=>{const el=$('cp-save-status');if(el){el.textContent=message;el.dataset.error=String(error);}};
+        function notice(message='',retry=null,recover=false,error=true){retryTask=retry;const box=$('cp-request-notice');if(!box)return;box.hidden=!message;box.dataset.error=String(error);$('cp-request-message').textContent=message;$('cp-retry').hidden=!retry;$('cp-recover').hidden=!recover;}
+        function applyLock(){if(grid()){grid().inert=busy||blocked||expired||!document.fullscreenElement;grid().setAttribute('aria-busy',String(busy));}}
+        function setClock(expiry,server){server=Number(server);expiry=expiry===null||expiry===''?null:Number(expiry);if(server<lastServer||(server===lastServer&&clockExpiry!==null&&expiry!==null&&expiry<clockExpiry))return;const now=performance.now();let next=expiry===null?null:Math.max(0,(expiry-server)*1000);if(next!==null&&remain!==null&&expiry===clockExpiry)next=Math.min(next,Math.max(0,remain-(now-base)));remain=next;clockExpiry=expiry;lastServer=server;base=now;expired=remain!==null&&remain<=0;applyLock();tick();}
+        function tick(){if(stopped)return;if(remain===null){timer.textContent='Untimed';return;}const seconds=Math.max(0,Math.ceil((remain-(performance.now()-base))/1000));timer.textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;if(!seconds&&!expired){expired=true;clearTimeout(debounce);applyLock();note('Time expired. Finalizing server-saved answers…');void heartbeat();}}
+        function finish(){closeSession(attemptUrl);}
+        function applyState(s){if(!s||stopped)return false;if(s.status!=='in_progress'||!s.available){finish();return false;}policy=s.monitoring||{};const w=$('cp-monitor-warning');if(w){w.textContent=(s.warnings||[]).map(v=>v.text).join(' • ');$('cp-monitor-notice').hidden=!w.textContent;}const wasExpired=expired;setClock(s.expires_at,s.server_now);if(wasExpired&&!expired)note('Deadline extended. You may continue.');return true;}
+        async function heartbeat(){if(heartbeatBusy||stopped)return;heartbeatBusy=true;const batch=[...events];try{const s=await request(timer.dataset.heartbeat,JSON.stringify({events:batch.map(([name])=>name)}));for(const [name,seq] of batch)if(events.get(name)===seq)events.delete(name);applyState(s);}catch(e){if(!stopped)note('Connection or access unavailable. Only confirmed saved answers are retained; the timer continues.',true);}finally{heartbeatBusy=false;}}
+        function record(name){if(policy.tracking&&!stopped)events.set(name,++serial);}
+        const onVisibility=()=>{if(document.hidden)record('tab_hidden');};const onFullscreen=()=>{if(!document.fullscreenElement)record('fullscreen_exit');applyLock();};const onBlur=()=>record('window_blur');
+        function updateNavigator(fd){const current=document.querySelector('.cp-num.current');if(!current)return;const text=fd.get('response'), values=fd.getAll('response[]');if(form().dataset.checked!=='1'||values.length||(typeof text==='string'&&text.trim()!==''))current.classList.toggle('answered',values.length>0||(typeof text==='string'&&text.trim()!==''));current.classList.toggle('flagged',fd.has('flag'));$('cp-answered-count').textContent=`${document.querySelectorAll('.cp-num.answered').length} of ${document.querySelectorAll('.cp-num').length} answered`;}
+        function feedback(data){const f=form();f.dataset.checked='1';f.querySelectorAll('[name="response[]"], [name="response"], #cp-clear, #cp-check').forEach(el=>el.disabled=true);const box=$('cp-feedback');if(!box)return;box.hidden=false;box.replaceChildren();for(const text of [data.correct?'Correct answer':'Incorrect answer','Accepted answer: '+data.expected,data.explanation])if(text){const p=document.createElement('p');p.textContent=text;box.append(p);}math(box);}
+        function operation(action){const fd=new FormData(form());fd.set('action',action);fd.set('request_id',requestId());return {fd,action,version,endpoint:form().getAttribute('data-save-url')};}
+        async function save(action='save'){
+            if(pending)return pending;if(stopped||expired)return false;clearTimeout(debounce);
+            const op=retryOp||operation(action);retryOp=op;note('Saving…');
+            pending=(async()=>{try{const data=await request(op.endpoint,op.fd);if(stopped)return false;if(data.status==='submitted'){finish();return false;}
+                form().querySelector('[name="revision"]').value=data.revision;updateNavigator(op.fd);if(data.feedback)feedback(data.feedback);retryOp=null;dirty=version!==op.version;note(dirty?'Saving latest changes…':'Answer saved');return {...data,action:op.action};
+            }catch(e){dirty=true;note('Answer not confirmed. '+e.message,true);if([401,403,419,422].includes(e.status)){blocked=true;notice(e.message+' Reload the server-saved question to resolve the conflict, or sign in again if required.',null,true);}else{blocked=true;notice('Save not confirmed. Retry uses the same request, so an already accepted save is not repeated.',()=>run(op.action),true);}applyLock();return false;}finally{pending=null;}})();return pending;
         }
+        function changed(immediate=false){if(stopped||expired||busy||blocked)return;version++;dirty=true;note('Saving…');clearTimeout(debounce);debounce=setTimeout(()=>{if(!pending&&!busy&&!blocked&&dirty)void save();},immediate?0:350);}
+        function target(position){const u=sameOrigin(attemptUrl);if(position!==undefined&&position!==null)u.searchParams.set('position',position);return u.href;}
+        async function loadQuestion(url){
+            const data=await request(url);if(stopped)return false;if(data.status==='submitted'){closeSession(data.url);return false;}if(data.status!=='in_progress'){finish();return false;}
+            const f=fragment(data), nextGrid=f.querySelector('#cp-monitor-content'), nextHeading=f.querySelector('#cp-question-heading');if(!nextGrid||!nextHeading||!nextGrid.querySelector('#cp-answer'))throw Error('Incomplete question response.');
+            grid().replaceWith(nextGrid);$('cp-question-heading').replaceWith(nextHeading);history.replaceState(null,'',sameOrigin(data.url).href);version=0;dirty=false;retryOp=null;blocked=false;notice();applyState(data.state);math($('cp-math'));applyLock();nextHeading.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});return true;
+        }
+        async function move(url){try{return await loadQuestion(url);}catch(e){blocked=true;notice('Question could not load. Your last confirmed answer is saved. Retry loading the question.',()=>retryLoad(url),true);applyLock();return false;}}
+        async function retryLoad(url){if(busy||stopped||expired)return;busy=true;applyLock();try{await move(url);}finally{busy=false;applyLock();}}
+        async function run(action,href=null){
+            if(busy||stopped||expired||(!document.fullscreenElement))return;busy=true;applyLock();clearTimeout(debounce);notice();
+            try{
+                let prior=pending?await pending:null;if(stopped||expired)return;if(prior===false)return;
+                // A lost response is retried with the same request ID, never a second navigation action.
+                if(retryOp){const saved=await save();if(!saved)return;blocked=false;prior=saved;if(saved.action==='next'||saved.action==='previous'){await move(target(saved.position));return;}if(saved.action==='check'&&action==='check')return;}
+                if(blocked)return;
+                if(action==='check'){const fd=new FormData(form());if(!fd.getAll('response[]').length&&!String(fd.get('response')??'').trim()){note('Select or enter an answer before checking it.',true);return;}}
+                if(action==='next'||action==='previous'||action==='check'){const result=await save(action);if(!result||stopped)return;if(action!=='check')await move(target(result.position));return;}
+                if(dirty){const result=await save();if(!result||dirty||stopped)return;}
+                if(action==='jump'){await move(href);return;}
+                if(action==='submit'){
+                    try{const result=await request($('cp-submit').getAttribute('action'),new FormData($('cp-submit')));if(result.status!=='submitted')throw Error('Submission not confirmed.');closeSession(result.url||attemptUrl);}
+                    catch(e){blocked=true;notice('Submission not confirmed. Retry safely; if already submitted, the server will return your existing result.',()=>retrySubmit(),true);}
+                }
+            }finally{busy=false;applyLock();}
+        }
+        async function retrySubmit(){blocked=false;await run('submit');}
+        async function recover(){if(busy||stopped||expired||!confirm('Reload the server-saved question? Unconfirmed local changes will be discarded.'))return;busy=true;applyLock();try{await move(attemptUrl);}finally{busy=false;applyLock();}}
+        const onChange=e=>{if(form()?.contains(e.target)&&e.target.matches('input[type=radio],input[type=checkbox]'))changed(true);};
+        const onInput=e=>{if(form()?.contains(e.target)&&e.target.matches('textarea'))changed();};
+        const onClick=e=>{const a=e.target.closest?.('a.cp-num');if(a){e.preventDefault();if(!blocked)void run('jump',a.href);return;}if(e.target.id==='cp-clear'){form().querySelectorAll('[name="response[]"]').forEach(el=>el.checked=false);changed(true);}else if(e.target.id==='cp-check'){if(!blocked&&form().dataset.checked!=='1')void run('check');}else if(e.target.id==='cp-retry'){if(retryTask)void retryTask();}else if(e.target.id==='cp-recover')void recover();};
+        const onSubmit=e=>{if(e.target.id==='cp-answer'){e.preventDefault();if(!blocked)void run(e.submitter?.dataset.action||'next');}else if(e.target.id==='cp-submit'){e.preventDefault();if(!blocked&&!busy&&!expired&&confirm('Submit this assessment? You cannot change your answers afterwards.'))void run('submit');}};
+        const beforeUnload=e=>{if(!stopped&&(dirty||pending||retryOp)){e.preventDefault();e.returnValue='';}};
+        const retryTimer=setInterval(()=>{if(dirty&&!pending&&!busy&&!blocked&&!expired&&!stopped)void save();},1500), beatTimer=setInterval(heartbeat,15000), clockTimer=setInterval(tick,250);
+        session={applyLock,stop(){stopped=true;clearInterval(retryTimer);clearInterval(beatTimer);clearInterval(clockTimer);clearTimeout(debounce);document.removeEventListener('visibilitychange',onVisibility);document.removeEventListener('fullscreenchange',onFullscreen);window.removeEventListener('blur',onBlur);document.removeEventListener('change',onChange);document.removeEventListener('input',onInput);document.removeEventListener('click',onClick);document.removeEventListener('submit',onSubmit);window.removeEventListener('beforeunload',beforeUnload);}};
+        document.body.classList.add('cp-active-assessment');document.addEventListener('visibilitychange',onVisibility);document.addEventListener('fullscreenchange',onFullscreen);window.addEventListener('blur',onBlur);document.addEventListener('change',onChange);document.addEventListener('input',onInput);document.addEventListener('click',onClick);document.addEventListener('submit',onSubmit);window.addEventListener('beforeunload',beforeUnload);
+        setClock(timer.dataset.untimed==='1'?null:timer.dataset.expiry,timer.dataset.server);math($('cp-math'));syncGate();void heartbeat();
     }
-    // Choice changes save immediately; typed answers use a short debounce.
-    form.addEventListener('change', e => {if (e.target.matches('input[type=radio], input[type=checkbox]')) changed(true);});
-    form.addEventListener('input', e => {if (e.target.matches('textarea')) changed();});
-    document.getElementById('cp-clear')?.addEventListener('click', () => {
-        form.querySelectorAll('[name="response[]"]').forEach(el => el.checked = false); changed(true);
-    });
-    document.getElementById('cp-check')?.addEventListener('click', async () => {
-        if(navigating || closed || leaving || form.dataset.checked==='1') return;
-        navigating=true; clearTimeout(debounce);
-        const block=e=>{e.preventDefault();e.stopImmediatePropagation();};
-        for(const ev of ['click','beforeinput','keydown'])form.addEventListener(ev,block,true);
-        try {if(pending && !await pending)return; if(!closed&&!leaving)await save('check');}
-        finally {navigating=false;for(const ev of ['click','beforeinput','keydown'])form.removeEventListener(ev,block,true);}
-    });
-    form.addEventListener('submit', e => {e.preventDefault(); void navigate(e.submitter?.dataset.action || 'next');});
-    document.querySelectorAll('a.cp-num').forEach(a => a.addEventListener('click', e => {e.preventDefault(); void navigate('jump', a.href);}));
-    submit.addEventListener('submit', e => {e.preventDefault(); if (!navigating && !closed && !leaving && confirm('Submit this assessment? You cannot change your answers afterwards.')) void navigate('submit');});
-    window.addEventListener('beforeunload', e => {if ((dirty || pending) && !leaving) {e.preventDefault(); e.returnValue = '';}});
-    setInterval(() => {if (dirty && !pending && !closed && !navigating && !leaving) void save();}, 1500);
-    refreshFullscreen(); void heartbeat(); setInterval(heartbeat, 15000); setInterval(tick, 250); tick();
+    initAttempt();
 })();

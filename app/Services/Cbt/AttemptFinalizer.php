@@ -10,7 +10,7 @@ final class AttemptFinalizer {
  // Scores use fixed four-decimal units. Blank answers never incur a penalty.
  public static function score(array $question,array $grading,mixed $response,int $marks,bool $negative):?int {
   if($response===null||$response===[]||(is_string($response)&&trim($response)===''))return 0;
-  if(in_array($question['type'],['essay','short_answer'],true))return null;
+  if(in_array($question['type'],['essay','short_answer'],true)){if(!in_array(FlexibleGrading::method($question['type'],$grading),['exact','criteria'],true))return null;return FlexibleGrading::suggestion($grading,(string)$response,$marks)['score']??null;}
   if(in_array($question['type'],['single_choice','multiple_choice','true_false'],true)){
    $got=array_map('intval',(array)$response);$want=array_map('intval',$grading['correct']??[]);sort($got);sort($want);$correct=$want!==[]&&$got===$want;
   }elseif($question['type']==='fill_blank'){$normal=fn($x)=>mb_strtolower(trim((string)$x));$correct=in_array($normal($response),array_map($normal,$grading['accepted']??[]),true);}else{throw new \LogicException('Unsupported question type');}

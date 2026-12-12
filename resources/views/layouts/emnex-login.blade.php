@@ -9,6 +9,12 @@
     <link rel="stylesheet" href="{{ asset('css/emnex-core.css') }}">
     <link rel="stylesheet" href="{{ asset('css/emnex-login.css') }}?v=522">
     <script src="{{ asset('js/emnex-login.js') }}?v=522" defer></script>
+
+<!-- eduvelis-compact-interface:start -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-compact.css') }}?v=481">
+<meta name="ev-compact-errors" content="{{ isset($errors)&&$errors->any()?'1':'0' }}">
+<script defer src="{{ asset('js/eduvelis-compact.js') }}?v=481"></script>
+<!-- eduvelis-compact-interface:end -->
 </head>
 <body class="em-login">
     @yield('content')

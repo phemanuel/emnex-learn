@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 10, 2026 at 08:17 AM
+-- Generation Time: Dec 12, 2026 at 01:17 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -36,8 +36,16 @@ CREATE TABLE `academic_configurations` (
   `subject_label` varchar(40) NOT NULL DEFAULT 'Subject',
   `programme_label` varchar(40) NOT NULL DEFAULT 'Programme',
   `level_label` varchar(40) NOT NULL DEFAULT 'Level',
-  `period_label` varchar(40) NOT NULL DEFAULT 'Semester'
+  `period_label` varchar(40) NOT NULL DEFAULT 'Semester',
+  `components` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`components`))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `academic_configurations`
+--
+
+INSERT INTO `academic_configurations` (`id`, `tenant_id`, `created_at`, `updated_at`, `structure`, `subject_label`, `programme_label`, `level_label`, `period_label`, `components`) VALUES
+(1, 1, '2026-12-10 09:54:55', '2026-12-10 09:55:06', 'exam', 'Subject', 'Programme', 'Level', 'Semester', '[\"departments\",\"programmes\",\"academic_levels\",\"academic_sessions\",\"curriculum\"]');
 
 -- --------------------------------------------------------
 
@@ -54,6 +62,13 @@ CREATE TABLE `academic_levels` (
   `name` varchar(150) NOT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'active'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `academic_levels`
+--
+
+INSERT INTO `academic_levels` (`id`, `tenant_id`, `created_at`, `updated_at`, `code`, `name`, `status`) VALUES
+(1, 1, '2026-12-10 07:32:15', '2026-12-10 07:32:15', '100', '100', 'active');
 
 -- --------------------------------------------------------
 
@@ -88,6 +103,13 @@ CREATE TABLE `academic_sessions` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `academic_sessions`
+--
+
+INSERT INTO `academic_sessions` (`id`, `tenant_id`, `name`, `starts_on`, `ends_on`, `status`, `created_at`, `updated_at`) VALUES
+(1, 1, '2026/2027', '2026-12-01', '2027-03-31', 'active', '2026-12-10 07:50:40', '2026-12-10 07:50:40');
 
 -- --------------------------------------------------------
 
@@ -155,7 +177,102 @@ INSERT INTO `activity_logs` (`id`, `tenant_id`, `actor_membership_id`, `action`,
 (35, 1, NULL, 'operational_view', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"route\":\"super-admin.operational.academic.index\"},\"ip\":\"127.0.0.1\",\"platform_actor_user_id\":1,\"access_scope\":\"platform_support\",\"tenant_id\":1}', '127.0.0.1', '2026-12-09 14:13:01', '2026-12-09 14:13:01', 'oversight', '[Platform support] Platform support accessed organisation module', '74b156d2-ee25-4812-9eb2-934ef1983941', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
 (36, 1, NULL, 'operational_view', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"route\":\"super-admin.operational.academic.index\"},\"ip\":\"127.0.0.1\",\"platform_actor_user_id\":1,\"access_scope\":\"platform_support\",\"tenant_id\":1}', '127.0.0.1', '2026-12-09 14:13:06', '2026-12-09 14:13:06', 'oversight', '[Platform support] Platform support accessed organisation module', '05de534d-d9e9-40a2-ba0c-9653e789ded1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
 (37, 1, NULL, 'operational_view', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"route\":\"super-admin.operational.academic.index\"},\"ip\":\"127.0.0.1\",\"platform_actor_user_id\":1,\"access_scope\":\"platform_support\",\"tenant_id\":1}', '127.0.0.1', '2026-12-09 14:13:18', '2026-12-09 14:13:18', 'oversight', '[Platform support] Platform support accessed organisation module', '0c0415e5-64c3-43ec-a8be-12e1ebca1ddd', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
-(38, 1, NULL, 'operational_view', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"route\":\"super-admin.operational.academic.index\"},\"ip\":\"127.0.0.1\",\"platform_actor_user_id\":1,\"access_scope\":\"platform_support\",\"tenant_id\":1}', '127.0.0.1', '2026-12-09 14:25:37', '2026-12-09 14:25:37', 'oversight', '[Platform support] Platform support accessed organisation module', '9b6ee59e-e81c-4eb3-a802-a30973e4c39a', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success');
+(38, 1, NULL, 'operational_view', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"route\":\"super-admin.operational.academic.index\"},\"ip\":\"127.0.0.1\",\"platform_actor_user_id\":1,\"access_scope\":\"platform_support\",\"tenant_id\":1}', '127.0.0.1', '2026-12-09 14:25:37', '2026-12-09 14:25:37', 'oversight', '[Platform support] Platform support accessed organisation module', '9b6ee59e-e81c-4eb3-a802-a30973e4c39a', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(39, 1, 1, 'group_created', 'candidate_groups', 1, '{\"subject_type\":\"candidate_groups\",\"subject_id\":1,\"old\":[],\"new\":{\"name\":\"Batch1-Stream1\",\"code\":\"B1S1\",\"description\":\"2026-December batch\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 06:19:52', '2026-12-10 06:19:52', 'cbt.candidates', 'Candidate group created', '91f235fd-b8a4-48da-ae69-2802dd8455bd', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(40, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"programmes\",\"id\":1,\"code\":\"Cosc211\",\"name\":\"Digital and Logic Design\",\"status\":\"active\",\"department_id\":null},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 06:37:14', '2026-12-10 06:37:14', 'academic', 'Academic record saved', '0f7eab2d-164e-4a0a-81b8-64ecc745b99f', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(41, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"departments\",\"id\":1,\"code\":\"CSC\",\"name\":\"Computer Science\",\"status\":\"active\",\"faculty_id\":null},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:31:52', '2026-12-10 07:31:52', 'academic', 'Academic record saved', '3ade9cb6-9b99-4a33-88d9-8cf8eb146b54', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(42, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"programmes\",\"id\":2,\"code\":\"CSC\",\"name\":\"Computer Science\",\"status\":\"active\",\"department_id\":\"1\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:32:04', '2026-12-10 07:32:04', 'academic', 'Academic record saved', '9d516b95-9c79-4395-a8ab-8f00ac606950', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(43, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"academic_levels\",\"id\":1,\"code\":\"100\",\"name\":\"100\",\"status\":\"active\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:32:15', '2026-12-10 07:32:15', 'academic', 'Academic record saved', '4cd140c0-bed9-42b1-8908-08f1da41d276', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(44, 1, 1, 'created', 'candidate_profiles', 1, '{\"subject_type\":\"candidate_profiles\",\"subject_id\":1,\"old\":[],\"new\":{\"candidate_number\":\"EDTEST001\",\"membership_id\":3,\"groups\":[1]},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:49:31', '2026-12-10 07:49:31', 'cbt.candidates', 'Candidate imported', '3e7711c4-565c-4696-8978-352c9f708184', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(45, 1, 1, 'created', 'candidate_profiles', 2, '{\"subject_type\":\"candidate_profiles\",\"subject_id\":2,\"old\":[],\"new\":{\"candidate_number\":\"EDTEST002\",\"membership_id\":4,\"groups\":[1]},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:49:32', '2026-12-10 07:49:32', 'cbt.candidates', 'Candidate imported', '3e7711c4-565c-4696-8978-352c9f708184', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(46, 1, 1, 'created', 'candidate_profiles', 3, '{\"subject_type\":\"candidate_profiles\",\"subject_id\":3,\"old\":[],\"new\":{\"candidate_number\":\"EDTEST003\",\"membership_id\":5,\"groups\":[1]},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:49:32', '2026-12-10 07:49:32', 'cbt.candidates', 'Candidate imported', '3e7711c4-565c-4696-8978-352c9f708184', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(47, 1, 1, 'created', 'candidate_profiles', 4, '{\"subject_type\":\"candidate_profiles\",\"subject_id\":4,\"old\":[],\"new\":{\"candidate_number\":\"EDTEST004\",\"membership_id\":6,\"groups\":[1]},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:49:32', '2026-12-10 07:49:32', 'cbt.candidates', 'Candidate imported', '3e7711c4-565c-4696-8978-352c9f708184', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(48, 1, 1, 'created', 'candidate_profiles', 5, '{\"subject_type\":\"candidate_profiles\",\"subject_id\":5,\"old\":[],\"new\":{\"candidate_number\":\"EDTEST005\",\"membership_id\":7,\"groups\":[1]},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:49:33', '2026-12-10 07:49:33', 'cbt.candidates', 'Candidate imported', '3e7711c4-565c-4696-8978-352c9f708184', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(49, 1, 1, 'imported', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"imported\":5,\"rejected\":0},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:49:33', '2026-12-10 07:49:33', 'cbt.candidates', 'Candidate bulk import completed', '3e7711c4-565c-4696-8978-352c9f708184', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(50, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"academic_sessions\",\"id\":1,\"name\":\"2026\\/2027\",\"starts_on\":\"2026-12-01\",\"ends_on\":\"2027-03-31\",\"status\":\"active\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 07:50:40', '2026-12-10 07:50:40', 'academic', 'Academic record saved', 'c9dd28d8-6b4a-41c2-b315-28f3d79ae2ae', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(51, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"candidate_academic_enrolments\",\"id\":1,\"candidate_profile_id\":1,\"programme_id\":2,\"level_id\":1,\"academic_session_id\":1,\"status\":\"active\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 08:21:37', '2026-12-10 08:21:37', 'academic', 'Academic record saved', '97c0dd15-f274-446b-b564-e5faafd44b3b', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(52, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"candidate_academic_enrolments\",\"id\":2,\"candidate_profile_id\":2,\"programme_id\":2,\"level_id\":1,\"academic_session_id\":1,\"status\":\"active\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 08:21:37', '2026-12-10 08:21:37', 'academic', 'Academic record saved', '97c0dd15-f274-446b-b564-e5faafd44b3b', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(53, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"candidate_academic_enrolments\",\"id\":3,\"candidate_profile_id\":3,\"programme_id\":2,\"level_id\":1,\"academic_session_id\":1,\"status\":\"active\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 08:21:37', '2026-12-10 08:21:37', 'academic', 'Academic record saved', '97c0dd15-f274-446b-b564-e5faafd44b3b', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(54, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"candidate_academic_enrolments\",\"id\":4,\"candidate_profile_id\":4,\"programme_id\":2,\"level_id\":1,\"academic_session_id\":1,\"status\":\"active\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 08:21:38', '2026-12-10 08:21:38', 'academic', 'Academic record saved', '97c0dd15-f274-446b-b564-e5faafd44b3b', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(55, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"candidate_academic_enrolments\",\"id\":5,\"candidate_profile_id\":5,\"programme_id\":2,\"level_id\":1,\"academic_session_id\":1,\"status\":\"active\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 08:21:38', '2026-12-10 08:21:38', 'academic', 'Academic record saved', '97c0dd15-f274-446b-b564-e5faafd44b3b', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(56, 1, 1, 'created', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"table\":\"academic_configurations\",\"id\":1,\"structure\":\"exam\",\"subject_label\":\"Subject\",\"programme_label\":\"Programme\",\"level_label\":\"Level\",\"period_label\":\"Semester\",\"components\":\"[\\\"departments\\\",\\\"programmes\\\",\\\"academic_levels\\\",\\\"academic_sessions\\\",\\\"academic_periods\\\",\\\"curriculum\\\"]\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 09:54:55', '2026-12-10 09:54:55', 'academic', 'Academic record saved', 'fa664d1f-4445-401b-bf13-059a01a0df42', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(57, 1, 1, 'updated', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":{\"structure\":\"exam\",\"subject_label\":\"Subject\",\"programme_label\":\"Programme\",\"level_label\":\"Level\",\"period_label\":\"Semester\",\"components\":\"[\\\"departments\\\",\\\"programmes\\\",\\\"academic_levels\\\",\\\"academic_sessions\\\",\\\"academic_periods\\\",\\\"curriculum\\\"]\"},\"new\":{\"table\":\"academic_configurations\",\"id\":1,\"structure\":\"exam\",\"subject_label\":\"Subject\",\"programme_label\":\"Programme\",\"level_label\":\"Level\",\"period_label\":\"Semester\",\"components\":\"[\\\"departments\\\",\\\"programmes\\\",\\\"academic_levels\\\",\\\"academic_sessions\\\",\\\"curriculum\\\"]\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 09:55:06', '2026-12-10 09:55:06', 'academic', 'Academic record saved', 'f61967d4-f5b5-44b8-9451-9ed868090088', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(58, 1, 1, 'saved', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":1},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 09:57:32', '2026-12-10 09:57:32', 'examinations', 'Examination saved', 'e8c468dc-2ae1-4ea5-aef0-88b6fda1ecd9', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(59, 1, 1, 'saved', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":2,\"assigned\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 12:33:37', '2026-12-10 12:33:37', 'practice_tests', 'Practice test saved', 'dd95e984-9127-4263-a853-0f97e232953d', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(60, 1, 1, 'saved', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":3,\"assigned\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 12:34:45', '2026-12-10 12:34:45', 'practice_tests', 'Practice test saved', '595f532a-646a-4db9-bc77-c19b1871b7a2', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(61, 1, 1, 'repository_lock', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"kind\":\"subjects\",\"id\":1,\"changed\":20,\"skipped\":0},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 12:48:08', '2026-12-10 12:48:08', 'cbt.question_bank', 'Question repository operation', '063a6add-df32-4d50-9c98-1f9f7c97c0bd', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(62, 1, 1, 'repository_lock', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"kind\":\"subjects\",\"id\":1,\"changed\":20,\"skipped\":0},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 12:50:10', '2026-12-10 12:50:10', 'cbt.question_bank', 'Question repository operation', 'a781181f-6e33-4ca7-ae2b-a7544f06a23d', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(63, 1, 1, 'repository_mode', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"kind\":\"subjects\",\"id\":1,\"changed\":20,\"skipped\":0},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 12:51:50', '2026-12-10 12:51:50', 'cbt.question_bank', 'Question repository operation', '48a60236-2a45-4f5c-8f63-3ba69c7837fe', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(64, 1, 1, 'publish', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":3},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 12:52:14', '2026-12-10 12:52:14', 'practice_tests', 'Practice test publish', '58c14a09-6e9b-4486-a32e-1a4e7a82ac66', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(65, 1, 1, 'publish', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":2},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 12:52:22', '2026-12-10 12:52:22', 'practice_tests', 'Practice test publish', '102a4962-7f4a-44a5-b0e6-b7197f859768', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(66, 1, 1, 'saved', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 13:17:36', '2026-12-10 13:17:36', 'examinations', 'Examination saved', '1e476f1d-2ea1-4dfd-bba0-b463a022f818', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(67, 1, 1, 'section_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 13:18:08', '2026-12-10 13:18:08', 'examinations', 'Examination section_added', 'be5a445c-778a-42d4-8252-919e62a204ba', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(68, 1, 1, 'disable', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":3},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 13:19:39', '2026-12-10 13:19:39', 'practice_tests', 'Practice test disable', '8fe23d88-79ab-43ea-8df6-44eca68510a1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(69, 1, 1, 'enable', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":3},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-10 13:19:56', '2026-12-10 13:19:56', 'practice_tests', 'Practice test enable', '5fcfd79d-ca3c-4c68-9494-a59ca75cdcf5', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(70, 1, 1, 'repository_mode', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"kind\":\"subjects\",\"id\":1,\"changed\":1,\"skipped\":0},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 05:54:37', '2026-12-11 05:54:37', 'cbt.question_bank', 'Question repository operation', '83230c9f-2bfc-49a7-afeb-cc5d80ed2850', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(71, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:07:46', '2026-12-11 06:07:46', 'examinations', 'Examination question_added', '5c2ee601-0d3e-463a-beda-bacd9d2aece0', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(72, 1, 1, 'selection_removed', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:09:13', '2026-12-11 06:09:13', 'examinations', 'Examination selection_removed', '4f6356db-3bd6-4aad-8071-fb8de17f9af7', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(73, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:28:09', '2026-12-11 06:28:09', 'examinations', 'Examination question_added', '3057a746-fd23-40e4-b496-4e2f64fb1d11', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(74, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:28:09', '2026-12-11 06:28:09', 'examinations', 'Examination question_added', '3057a746-fd23-40e4-b496-4e2f64fb1d11', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(75, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:28:09', '2026-12-11 06:28:09', 'examinations', 'Examination question_added', '3057a746-fd23-40e4-b496-4e2f64fb1d11', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(76, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:28:09', '2026-12-11 06:28:09', 'examinations', 'Examination question_added', '3057a746-fd23-40e4-b496-4e2f64fb1d11', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(77, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:28:09', '2026-12-11 06:28:09', 'examinations', 'Examination question_added', '3057a746-fd23-40e4-b496-4e2f64fb1d11', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(78, 1, 1, 'marks_updated', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4,\"section_id\":3,\"kind\":\"manual\",\"count\":1,\"allocations\":[{\"id\":2,\"previous_marks\":\"1.0000\",\"previous_negative_marks\":null,\"marks\":\"2.0000\",\"negative_marks\":null}]},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:29:05', '2026-12-11 06:29:05', 'examinations', 'Examination marks_updated', 'c740681e-80d3-414a-a262-08efea9a1a25', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(79, 1, 1, 'marks_updated', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4,\"section_id\":3,\"kind\":\"manual\",\"count\":1,\"allocations\":[{\"id\":3,\"previous_marks\":\"1.0000\",\"previous_negative_marks\":null,\"marks\":\"2.0000\",\"negative_marks\":null}]},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:29:31', '2026-12-11 06:29:31', 'examinations', 'Examination marks_updated', 'bd21568d-bcf5-499a-8222-faf7d6e4ed27', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(80, 1, 1, 'schedule_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:34:01', '2026-12-11 06:34:01', 'examinations', 'Examination schedule_added', 'c2d16871-b053-4c65-a72d-032ed7a63b38', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(81, 1, 1, 'assigned', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4,\"count\":5,\"schedule_id\":1},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:34:55', '2026-12-11 06:34:55', 'examinations', 'Examination assigned', '2d002913-15c7-4fd2-9cd2-295c996921df', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(82, 1, 1, 'published', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":4,\"question_count\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:35:10', '2026-12-11 06:35:10', 'examinations', 'Examination published', '5cfe6886-608e-4f79-af0e-b7912a9430b6', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(83, 1, 1, 'administrative_password_reset', 'users', 8, '{\"subject_type\":\"users\",\"subject_id\":8,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:41:22', '2026-12-11 06:41:22', 'authentication', 'Administrator generated a temporary password', '2981ba00-3d26-4168-a1cc-25c717cd3339', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(84, 1, 1, 'administrative_password_reset', 'users', 8, '{\"subject_type\":\"users\",\"subject_id\":8,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:50:03', '2026-12-11 06:50:03', 'authentication', 'Administrator generated a temporary password', 'd2a440b2-104e-4420-b922-a19a2b0cfe68', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(85, 1, 1, 'administrative_password_reset', 'users', 8, '{\"subject_type\":\"users\",\"subject_id\":8,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 06:51:19', '2026-12-11 06:51:19', 'authentication', 'Administrator generated a temporary password', 'ccfddf78-973c-44ed-b3f9-5de2509b9f49', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(86, 1, 1, 'schedule_rescheduled', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":{\"examination_id\":4,\"schedule_id\":1,\"opens_at\":\"2026-12-11 07:28:00\",\"closes_at\":\"2026-12-11 08:33:00\"},\"new\":{\"examination_id\":4,\"schedule_id\":1,\"reason\":\"Network issues delayed the exam from commencing at the scheduled time\",\"existing_attempts_preserved\":true,\"opens_at\":\"2026-12-11 07:28:00\",\"closes_at\":\"2026-12-11 11:00:00\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 08:48:38', '2026-12-11 08:48:38', 'examinations', 'Examination schedule rescheduled', '3e99eca6-fbe8-4a5f-9557-be23e0366d4e', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(87, 1, 7, 'started', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":1,\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 08:49:21', '2026-12-11 08:49:21', 'candidate_assessments', 'Candidate started examination', '39404900-9227-4b03-a640-cf6cd2083fba', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(88, 1, 7, 'started', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":2,\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 09:03:08', '2026-12-11 09:03:08', 'candidate_assessments', 'Candidate started examination', 'ed0cc2d1-8225-4821-a705-8c5c9eccd80a', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(89, 1, 7, 'submitted', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":2},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 09:04:09', '2026-12-11 09:04:09', 'candidate_assessments', 'Candidate submitted examination', '9ad563d0-3093-4d79-a158-b0f6d42c962b', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(90, 1, 1, 'visibility_changed', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":{\"examination_id\":4,\"policy\":{\"immediate\":false,\"breakdown\":true,\"review\":false}},\"new\":{\"examination_id\":4,\"policy\":{\"immediate\":true,\"breakdown\":true,\"review\":true},\"affected_results\":2,\"reason\":\"Decision made by management\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 09:37:08', '2026-12-11 09:37:08', 'assessment_results', 'Assessment result visibility changed', 'aa218533-9795-404b-8309-b0c5dcda1f73', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(91, 1, 1, 'visibility_changed', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":{\"examination_id\":4,\"policy\":{\"immediate\":true,\"breakdown\":true,\"review\":true}},\"new\":{\"examination_id\":4,\"policy\":{\"immediate\":false,\"breakdown\":true,\"review\":false},\"affected_results\":2,\"reason\":\"Decision by the management\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 09:39:05', '2026-12-11 09:39:05', 'assessment_results', 'Assessment result visibility changed', '974af103-8f5c-4a1b-b93f-5879c668bd3e', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(92, 1, 1, 'visibility_changed', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":{\"examination_id\":2,\"policy\":{\"immediate\":false,\"breakdown\":true,\"review\":false}},\"new\":{\"examination_id\":2,\"policy\":{\"immediate\":true,\"breakdown\":true,\"review\":false},\"affected_results\":0,\"reason\":\"Management Decision\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 10:05:48', '2026-12-11 10:05:48', 'assessment_results', 'Assessment result visibility changed', '3aa96fd4-61a4-4568-8cd5-9cd1aa39c2dc', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(93, 1, 7, 'started', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":3,\"examination_id\":2},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 10:06:18', '2026-12-11 10:06:18', 'candidate_assessments', 'Candidate started examination', 'd6c738b8-1c67-47b3-aede-39ad19471feb', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(94, 1, 7, 'submitted', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":3},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 10:08:26', '2026-12-11 10:08:26', 'candidate_assessments', 'Candidate submitted examination', '3ef378f5-f77e-40de-92c4-8caab156f251', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(95, 1, 1, 'document_logo_changed', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":{\"has_logo\":false},\"new\":{\"has_logo\":true},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 10:57:19', '2026-12-11 10:57:19', 'branding', 'Institution document logo updated', 'f8d1367e-d53d-4180-97b8-845eaebfe627', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(96, 1, 7, 'started', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":4,\"examination_id\":3},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-11 11:19:48', '2026-12-11 11:19:48', 'candidate_assessments', 'Candidate started examination', '26dc88f8-5daf-4716-8516-0cf07cd04168', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(97, 1, 7, 'started', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":5,\"examination_id\":3},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 09:01:35', '2026-12-12 09:01:35', 'candidate_assessments', 'Candidate started examination', '357ca35c-86b1-453d-88c9-7736945cd5db', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(98, 1, 7, 'submitted', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 09:12:20', '2026-12-12 09:12:20', 'candidate_assessments', 'Candidate submitted examination', 'ea26f32f-680c-417c-ba19-66edfa1a9dda', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(99, 1, 1, 'administrative_password_reset', 'users', 7, '{\"subject_type\":\"users\",\"subject_id\":7,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 09:32:57', '2026-12-12 09:32:57', 'authentication', 'Administrator generated a temporary password', '29615560-b675-4f7e-a023-3e5d8f061c1a', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(100, 1, 1, 'schedule_rescheduled', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":{\"examination_id\":4,\"schedule_id\":1,\"opens_at\":\"2026-12-11 07:28:00\",\"closes_at\":\"2026-12-11 11:00:00\"},\"new\":{\"examination_id\":4,\"schedule_id\":1,\"reason\":\"Technical issues\",\"existing_attempts_preserved\":true,\"opens_at\":\"2026-12-11 07:28:00\",\"closes_at\":\"2026-12-13 16:00:00\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 09:35:50', '2026-12-12 09:35:50', 'examinations', 'Examination schedule rescheduled', '46603917-a763-467b-a375-68be043641cc', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(101, 1, 6, 'started', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"attempt_id\":6,\"examination_id\":4},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 09:36:01', '2026-12-12 09:36:01', 'candidate_assessments', 'Candidate started examination', 'ab171947-fe68-42a3-822f-d3101c0a5481', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(102, 1, 1, 'submit', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":{\"status\":\"in_progress\"},\"new\":{\"attempt_id\":6,\"examination_id\":4,\"reason\":\"flout istructions\",\"old_expiry\":\"2026-12-12 10:41:01\",\"new_expiry\":\"2026-12-12 10:41:01\",\"status\":\"submitted\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 09:38:00', '2026-12-12 09:38:00', 'exam_monitoring', 'Invigilator action: submit', 'bf61c60a-d907-40b0-b69b-01e45dc81c23', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success');
+INSERT INTO `activity_logs` (`id`, `tenant_id`, `actor_membership_id`, `action`, `subject_type`, `subject_id`, `metadata`, `ip_address`, `created_at`, `updated_at`, `module`, `description`, `request_id`, `user_agent`, `outcome`) VALUES
+(103, 1, 1, 'saved', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:13:18', '2026-12-12 10:13:18', 'examinations', 'Examination saved', '62d44e02-a755-46d5-9539-87471dda3c51', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(104, 1, 1, 'section_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:15:04', '2026-12-12 10:15:04', 'examinations', 'Examination section_added', 'b90dc884-34c0-479c-a322-799a681c9139', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(105, 1, 1, 'section_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:15:33', '2026-12-12 10:15:33', 'examinations', 'Examination section_added', '9886b7b1-5149-4881-a0f5-114a52b75ffb', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(106, 1, 1, 'saved', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:16:44', '2026-12-12 10:16:44', 'examinations', 'Examination saved', 'b0eae73b-5579-4c1c-bf08-55583c541e5c', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(107, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:45:20', '2026-12-12 10:45:20', 'examinations', 'Examination question_added', '1e5608b7-2cd7-4041-933e-013139a0d93e', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(108, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:45:20', '2026-12-12 10:45:20', 'examinations', 'Examination question_added', '1e5608b7-2cd7-4041-933e-013139a0d93e', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(109, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:45:20', '2026-12-12 10:45:20', 'examinations', 'Examination question_added', '1e5608b7-2cd7-4041-933e-013139a0d93e', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(110, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:51:44', '2026-12-12 10:51:44', 'examinations', 'Examination question_added', '6bb4fa49-5fa3-4589-b7b3-1a2522b41801', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(111, 1, 1, 'question_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:51:44', '2026-12-12 10:51:44', 'examinations', 'Examination question_added', '6bb4fa49-5fa3-4589-b7b3-1a2522b41801', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(112, 1, 1, 'schedule_added', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5,\"schedule_id\":2,\"reason\":\"Draft setup\",\"opens_at\":\"2026-12-12 11:52:00\",\"closes_at\":\"2026-12-13 10:59:00\"},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:54:27', '2026-12-12 10:54:27', 'examinations', 'Examination schedule_added', '91238a08-36c2-4221-b21a-290ed00832da', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(113, 1, 1, 'assigned', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5,\"count\":5,\"schedule_id\":2},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:56:03', '2026-12-12 10:56:03', 'examinations', 'Examination assigned', '47af5f89-5b78-466a-b63b-1b61b22063aa', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(114, 1, 1, 'published', NULL, NULL, '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"examination_id\":5,\"question_count\":5},\"ip\":\"127.0.0.1\"}', '127.0.0.1', '2026-12-12 10:56:20', '2026-12-12 10:56:20', 'examinations', 'Examination published', '0e67c95a-f315-4692-883b-492d644b526d', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ai_grading_requests`
+--
+
+CREATE TABLE `ai_grading_requests` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `tenant_id` bigint(20) UNSIGNED NOT NULL,
+  `attempt_question_id` bigint(20) UNSIGNED NOT NULL,
+  `actor_id` bigint(20) UNSIGNED NOT NULL,
+  `status` varchar(20) NOT NULL,
+  `model` varchar(100) NOT NULL,
+  `suggested_score` decimal(12,4) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -252,6 +369,52 @@ CREATE TABLE `attempt_answers` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `attempt_answers`
+--
+
+INSERT INTO `attempt_answers` (`id`, `tenant_id`, `attempt_question_id`, `response`, `revision`, `saved_at`, `score`, `graded_by_id`, `graded_at`, `feedback`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, NULL, 0, NULL, 0.0000, NULL, '2026-12-11 09:55:00', NULL, '2026-12-11 08:55:00', '2026-12-11 08:55:00'),
+(2, 1, 2, NULL, 0, NULL, 0.0000, NULL, '2026-12-11 09:55:00', NULL, '2026-12-11 08:55:00', '2026-12-11 08:55:00'),
+(3, 1, 3, NULL, 0, NULL, 0.0000, NULL, '2026-12-11 09:55:00', NULL, '2026-12-11 08:55:00', '2026-12-11 08:55:00'),
+(4, 1, 4, NULL, 0, NULL, 0.0000, NULL, '2026-12-11 09:55:00', NULL, '2026-12-11 08:55:00', '2026-12-11 08:55:00'),
+(5, 1, 5, NULL, 0, NULL, 0.0000, NULL, '2026-12-11 09:55:00', NULL, '2026-12-11 08:55:00', '2026-12-11 08:55:00'),
+(6, 1, 6, '{\"value\":[13]}', 2, '2026-12-11 10:03:16', 2.0000, NULL, '2026-12-11 10:04:09', NULL, '2026-12-11 09:03:12', '2026-12-11 09:04:09'),
+(7, 1, 7, '{\"value\":[2]}', 2, '2026-12-11 10:03:27', 2.0000, NULL, '2026-12-11 10:04:09', NULL, '2026-12-11 09:03:26', '2026-12-11 09:04:09'),
+(8, 1, 8, '{\"value\":[9]}', 2, '2026-12-11 10:03:33', 2.0000, NULL, '2026-12-11 10:04:09', NULL, '2026-12-11 09:03:32', '2026-12-11 09:04:09'),
+(9, 1, 9, '{\"value\":[25]}', 2, '2026-12-11 10:03:41', 2.0000, NULL, '2026-12-11 10:04:09', NULL, '2026-12-11 09:03:40', '2026-12-11 09:04:09'),
+(10, 1, 10, '{\"value\":[17]}', 2, '2026-12-11 10:03:55', 0.0000, NULL, '2026-12-11 10:04:09', NULL, '2026-12-11 09:03:52', '2026-12-11 09:04:09'),
+(11, 1, 11, '{\"value\":[13]}', 2, '2026-12-11 11:06:40', 2.0000, NULL, '2026-12-11 11:08:26', NULL, '2026-12-11 10:06:36', '2026-12-11 10:08:26'),
+(12, 1, 12, '{\"value\":\"90\"}', 2, '2026-12-11 11:06:49', 2.0000, NULL, '2026-12-11 11:08:26', NULL, '2026-12-11 10:06:48', '2026-12-11 10:08:26'),
+(13, 1, 13, '{\"value\":[31]}', 5, '2026-12-11 11:07:21', 2.0000, NULL, '2026-12-11 11:08:26', NULL, '2026-12-11 10:06:58', '2026-12-11 10:08:26'),
+(14, 1, 14, '{\"value\":[17]}', 2, '2026-12-11 11:07:28', 0.0000, NULL, '2026-12-11 11:08:26', NULL, '2026-12-11 10:07:26', '2026-12-11 10:08:26'),
+(15, 1, 15, '{\"value\":\"35.5\"}', 4, '2026-12-11 11:08:22', 0.0000, NULL, '2026-12-11 11:08:26', NULL, '2026-12-11 10:08:15', '2026-12-11 10:08:26'),
+(16, 1, 16, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(17, 1, 17, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(18, 1, 18, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(19, 1, 19, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(20, 1, 20, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(21, 1, 21, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(22, 1, 22, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(23, 1, 23, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(24, 1, 24, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(25, 1, 25, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:01:34', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(26, 1, 26, '{\"value\":\"54\"}', 2, '2026-12-12 10:10:18', 1.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:10:17', '2026-12-12 09:12:20'),
+(27, 1, 27, '{\"value\":[2]}', 2, '2026-12-12 10:10:36', 1.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:10:34', '2026-12-12 09:12:20'),
+(28, 1, 28, '{\"value\":[44]}', 2, '2026-12-12 10:10:44', 1.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:10:43', '2026-12-12 09:12:20'),
+(29, 1, 29, '{\"value\":[38]}', 2, '2026-12-12 10:10:51', 0.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:10:50', '2026-12-12 09:12:20'),
+(30, 1, 30, '{\"value\":[28]}', 2, '2026-12-12 10:10:56', 1.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:10:55', '2026-12-12 09:12:20'),
+(31, 1, 31, '{\"value\":\"90\"}', 3, '2026-12-12 10:11:02', 1.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:11:01', '2026-12-12 09:12:20'),
+(32, 1, 32, '{\"value\":[40]}', 2, '2026-12-12 10:11:53', 1.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:11:51', '2026-12-12 09:12:20'),
+(33, 1, 33, '{\"value\":[15]}', 2, '2026-12-12 10:12:03', 0.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:12:03', '2026-12-12 09:12:20'),
+(34, 1, 34, '{\"value\":[13]}', 2, '2026-12-12 10:12:13', 1.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:12:12', '2026-12-12 09:12:20'),
+(35, 1, 35, '{\"value\":[8]}', 1, '2026-12-12 10:12:17', 0.0000, NULL, '2026-12-12 10:12:20', NULL, '2026-12-12 09:12:17', '2026-12-12 09:12:20'),
+(36, 1, 36, '{\"value\":[9]}', 2, '2026-12-12 10:37:12', 2.0000, NULL, '2026-12-12 10:38:00', NULL, '2026-12-12 09:37:11', '2026-12-12 09:38:00'),
+(37, 1, 37, '{\"value\":[15]}', 2, '2026-12-12 10:37:16', 0.0000, NULL, '2026-12-12 10:38:00', NULL, '2026-12-12 09:37:15', '2026-12-12 09:38:00'),
+(38, 1, 38, '{\"value\":[25]}', 2, '2026-12-12 10:37:24', 2.0000, NULL, '2026-12-12 10:38:00', NULL, '2026-12-12 09:37:22', '2026-12-12 09:38:00'),
+(39, 1, 39, '{\"value\":[13]}', 1, '2026-12-12 10:37:29', 2.0000, NULL, '2026-12-12 10:38:00', NULL, '2026-12-12 09:37:29', '2026-12-12 09:38:00'),
+(40, 1, 40, NULL, 0, NULL, 0.0000, NULL, '2026-12-12 10:38:00', NULL, '2026-12-12 09:38:00', '2026-12-12 09:38:00');
+
 -- --------------------------------------------------------
 
 --
@@ -268,6 +431,25 @@ CREATE TABLE `attempt_events` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `attempt_events`
+--
+
+INSERT INTO `attempt_events` (`id`, `tenant_id`, `exam_attempt_id`, `event_type`, `occurred_at`, `metadata`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 'started', '2026-12-11 09:49:21', '[]', '2026-12-11 08:49:21', '2026-12-11 08:49:21'),
+(2, 1, 1, 'submitted', '2026-12-11 09:55:00', '{\"reason\":\"expired\",\"manual_grading\":false}', '2026-12-11 08:55:00', '2026-12-11 08:55:00'),
+(3, 1, 2, 'started', '2026-12-11 10:03:08', '[]', '2026-12-11 09:03:08', '2026-12-11 09:03:08'),
+(4, 1, 2, 'submitted', '2026-12-11 10:04:09', '{\"reason\":\"candidate\",\"manual_grading\":false}', '2026-12-11 09:04:09', '2026-12-11 09:04:09'),
+(5, 1, 3, 'started', '2026-12-11 11:06:18', '[]', '2026-12-11 10:06:18', '2026-12-11 10:06:18'),
+(6, 1, 3, 'submitted', '2026-12-11 11:08:26', '{\"reason\":\"candidate\",\"manual_grading\":false}', '2026-12-11 10:08:26', '2026-12-11 10:08:26'),
+(7, 1, 4, 'started', '2026-12-11 12:19:48', '[]', '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(8, 1, 4, 'submitted', '2026-12-12 10:01:34', '{\"reason\":\"expired\",\"manual_grading\":false}', '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(9, 1, 5, 'started', '2026-12-12 10:01:35', '[]', '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(10, 1, 5, 'submitted', '2026-12-12 10:12:20', '{\"reason\":\"candidate\",\"manual_grading\":false}', '2026-12-12 09:12:20', '2026-12-12 09:12:20'),
+(11, 1, 6, 'started', '2026-12-12 10:36:01', '[]', '2026-12-12 09:36:01', '2026-12-12 09:36:01'),
+(12, 1, 6, 'submitted', '2026-12-12 10:38:00', '{\"reason\":\"invigilator\",\"manual_grading\":false}', '2026-12-12 09:38:00', '2026-12-12 09:38:00'),
+(13, 1, 6, 'invigilator_submission', '2026-12-12 10:38:00', '{\"reason\":\"flout istructions\",\"actor_id\":2,\"minutes\":0,\"old_expiry\":\"2026-12-12 10:41:01\",\"new_expiry\":\"2026-12-12 10:41:01\"}', '2026-12-12 09:38:00', '2026-12-12 09:38:00');
 
 -- --------------------------------------------------------
 
@@ -288,6 +470,52 @@ CREATE TABLE `attempt_questions` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `attempt_questions`
+--
+
+INSERT INTO `attempt_questions` (`id`, `tenant_id`, `exam_attempt_id`, `question_version_id`, `exam_section_id`, `position`, `question_snapshot`, `grading_snapshot`, `marks`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 5, 3, 1, '{\"type\":\"single_choice\",\"body\":\"Solve \\\\(2x+4=10\\\\).\",\"options\":[{\"id\":12,\"body\":\"2\"},{\"id\":11,\"body\":\"1\"},{\"id\":13,\"body\":\"3\"},{\"id\":14,\"body\":\"4\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[13],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Subtract 4 and divide by 2.\"}', 2.0000, '2026-12-11 08:49:21', '2026-12-11 08:49:21'),
+(2, 1, 1, 6, 3, 2, '{\"type\":\"multiple_choice\",\"body\":\"Which values satisfy \\\\(x^2=9\\\\)?\",\"options\":[{\"id\":18,\"body\":\"9\"},{\"id\":17,\"body\":\"3\"},{\"id\":16,\"body\":\"0\"},{\"id\":15,\"body\":\"-3\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[15,17],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Both -3 and 3 square to 9.\"}', 2.0000, '2026-12-11 08:49:21', '2026-12-11 08:49:21'),
+(3, 1, 1, 1, 3, 3, '{\"type\":\"single_choice\",\"body\":\"What is 15 + 27?\",\"options\":[{\"id\":3,\"body\":\"45\"},{\"id\":1,\"body\":\"32\"},{\"id\":4,\"body\":\"52\"},{\"id\":2,\"body\":\"42\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[2],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"15 + 27 = 42.\"}', 2.0000, '2026-12-11 08:49:21', '2026-12-11 08:49:21'),
+(4, 1, 1, 9, 3, 4, '{\"type\":\"single_choice\",\"body\":\"Find the area of a rectangle with length 8 cm and width 5 cm.\",\"options\":[{\"id\":26,\"body\":\"80\"},{\"id\":23,\"body\":\"13\"},{\"id\":25,\"body\":\"40\"},{\"id\":24,\"body\":\"26\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[25],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Area = length \\u00d7 width = 40 square cm.\"}', 2.0000, '2026-12-11 08:49:21', '2026-12-11 08:49:21'),
+(5, 1, 1, 3, 3, 5, '{\"type\":\"true_false\",\"body\":\"Every even number is divisible by 2.\",\"options\":[{\"id\":9,\"body\":\"True\"},{\"id\":10,\"body\":\"False\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[9],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"True.\"}', 2.0000, '2026-12-11 08:49:21', '2026-12-11 08:49:21'),
+(6, 1, 2, 5, 3, 1, '{\"type\":\"single_choice\",\"body\":\"Solve \\\\(2x+4=10\\\\).\",\"options\":[{\"id\":12,\"body\":\"2\"},{\"id\":13,\"body\":\"3\"},{\"id\":11,\"body\":\"1\"},{\"id\":14,\"body\":\"4\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[13],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Subtract 4 and divide by 2.\"}', 2.0000, '2026-12-11 09:03:08', '2026-12-11 09:03:08'),
+(7, 1, 2, 1, 3, 2, '{\"type\":\"single_choice\",\"body\":\"What is 15 + 27?\",\"options\":[{\"id\":4,\"body\":\"52\"},{\"id\":2,\"body\":\"42\"},{\"id\":3,\"body\":\"45\"},{\"id\":1,\"body\":\"32\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[2],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"15 + 27 = 42.\"}', 2.0000, '2026-12-11 09:03:08', '2026-12-11 09:03:08'),
+(8, 1, 2, 3, 3, 3, '{\"type\":\"true_false\",\"body\":\"Every even number is divisible by 2.\",\"options\":[{\"id\":9,\"body\":\"True\"},{\"id\":10,\"body\":\"False\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[9],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"True.\"}', 2.0000, '2026-12-11 09:03:08', '2026-12-11 09:03:08'),
+(9, 1, 2, 9, 3, 4, '{\"type\":\"single_choice\",\"body\":\"Find the area of a rectangle with length 8 cm and width 5 cm.\",\"options\":[{\"id\":26,\"body\":\"80\"},{\"id\":24,\"body\":\"26\"},{\"id\":25,\"body\":\"40\"},{\"id\":23,\"body\":\"13\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[25],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Area = length \\u00d7 width = 40 square cm.\"}', 2.0000, '2026-12-11 09:03:08', '2026-12-11 09:03:08'),
+(10, 1, 2, 6, 3, 5, '{\"type\":\"multiple_choice\",\"body\":\"Which values satisfy \\\\(x^2=9\\\\)?\",\"options\":[{\"id\":16,\"body\":\"0\"},{\"id\":15,\"body\":\"-3\"},{\"id\":18,\"body\":\"9\"},{\"id\":17,\"body\":\"3\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[15,17],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Both -3 and 3 square to 9.\"}', 2.0000, '2026-12-11 09:03:08', '2026-12-11 09:03:08'),
+(11, 1, 3, 5, 1, 1, '{\"type\":\"single_choice\",\"body\":\"Solve \\\\(2x+4=10\\\\).\",\"options\":[{\"id\":14,\"body\":\"4\"},{\"id\":12,\"body\":\"2\"},{\"id\":13,\"body\":\"3\"},{\"id\":11,\"body\":\"1\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[13],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Subtract 4 and divide by 2.\"}', 2.0000, '2026-12-11 10:06:18', '2026-12-11 10:06:18'),
+(12, 1, 3, 11, 1, 2, '{\"type\":\"fill_blank\",\"body\":\"How many degrees are in a right angle?\",\"options\":[],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[],\"accepted\":[\"90\",\"90 degrees\"],\"negative_marks\":\"0.0000\",\"explanation\":\"A right angle measures 90 degrees.\"}', 2.0000, '2026-12-11 10:06:18', '2026-12-11 10:06:18'),
+(13, 1, 3, 13, 1, 3, '{\"type\":\"single_choice\",\"body\":\"Calculate \\\\(\\\\frac{1}{2}+\\\\frac{1}{4}\\\\).\",\"options\":[{\"id\":31,\"body\":\"\\\\(\\\\frac{3}{4}\\\\)\"},{\"id\":29,\"body\":\"\\\\(\\\\frac{1}{6}\\\\)\"},{\"id\":32,\"body\":\"\\\\(\\\\frac{1}{8}\\\\)\"},{\"id\":30,\"body\":\"\\\\(\\\\frac{2}{6}\\\\)\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[31],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Convert one half to two quarters.\"}', 2.0000, '2026-12-11 10:06:18', '2026-12-11 10:06:18'),
+(14, 1, 3, 6, 1, 4, '{\"type\":\"multiple_choice\",\"body\":\"Which values satisfy \\\\(x^2=9\\\\)?\",\"options\":[{\"id\":18,\"body\":\"9\"},{\"id\":15,\"body\":\"-3\"},{\"id\":17,\"body\":\"3\"},{\"id\":16,\"body\":\"0\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[15,17],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Both -3 and 3 square to 9.\"}', 2.0000, '2026-12-11 10:06:18', '2026-12-11 10:06:18'),
+(15, 1, 3, 18, 1, 5, '{\"type\":\"fill_blank\",\"body\":\"Find the median of 2, 5, 9, 12 and 15.\",\"options\":[],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[],\"accepted\":[\"9\",\"nine\"],\"negative_marks\":\"0.0000\",\"explanation\":\"The middle value is 9.\"}', 2.0000, '2026-12-11 10:06:18', '2026-12-11 10:06:18'),
+(16, 1, 4, 18, 2, 1, '{\"type\":\"fill_blank\",\"body\":\"Find the median of 2, 5, 9, 12 and 15.\",\"options\":[],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[],\"accepted\":[\"9\",\"nine\"],\"negative_marks\":\"0.0000\",\"explanation\":\"The middle value is 9.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(17, 1, 4, 4, 2, 2, '{\"type\":\"fill_blank\",\"body\":\"What is 9 multiplied by 6?\",\"options\":[],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[],\"accepted\":[\"54\",\"fifty-four\"],\"negative_marks\":\"0.0000\",\"explanation\":\"9 \\u00d7 6 = 54.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(18, 1, 4, 3, 2, 3, '{\"type\":\"true_false\",\"body\":\"Every even number is divisible by 2.\",\"options\":[{\"id\":9,\"body\":\"True\"},{\"id\":10,\"body\":\"False\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[9],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"True.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(19, 1, 4, 14, 2, 4, '{\"type\":\"multiple_choice\",\"body\":\"Which fractions are equivalent to \\\\(\\\\frac{1}{2}\\\\)?\",\"options\":[{\"id\":33,\"body\":\"2\\/4\"},{\"id\":34,\"body\":\"3\\/5\"},{\"id\":36,\"body\":\"5\\/8\"},{\"id\":35,\"body\":\"4\\/8\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[33,35],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"2\\/4 and 4\\/8 simplify to 1\\/2.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(20, 1, 4, 9, 2, 5, '{\"type\":\"single_choice\",\"body\":\"Find the area of a rectangle with length 8 cm and width 5 cm.\",\"options\":[{\"id\":23,\"body\":\"13\"},{\"id\":25,\"body\":\"40\"},{\"id\":24,\"body\":\"26\"},{\"id\":26,\"body\":\"80\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[25],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Area = length \\u00d7 width = 40 square cm.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(21, 1, 4, 11, 2, 6, '{\"type\":\"fill_blank\",\"body\":\"How many degrees are in a right angle?\",\"options\":[],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[],\"accepted\":[\"90\",\"90 degrees\"],\"negative_marks\":\"0.0000\",\"explanation\":\"A right angle measures 90 degrees.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(22, 1, 4, 8, 2, 7, '{\"type\":\"single_choice\",\"body\":\"What is the positive solution of \\\\(x^2=49\\\\)?\",\"options\":[{\"id\":20,\"body\":\"6\"},{\"id\":22,\"body\":\"8\"},{\"id\":21,\"body\":\"7\"},{\"id\":19,\"body\":\"5\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[21],\"accepted\":[],\"negative_marks\":\"0.5000\",\"explanation\":\"The positive square root is 7.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(23, 1, 4, 2, 2, 8, '{\"type\":\"multiple_choice\",\"body\":\"Which of these numbers are prime?\",\"options\":[{\"id\":6,\"body\":\"4\"},{\"id\":7,\"body\":\"7\"},{\"id\":8,\"body\":\"9\"},{\"id\":5,\"body\":\"2\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[5,7],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"2 and 7 are prime.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(24, 1, 4, 10, 2, 9, '{\"type\":\"true_false\",\"body\":\"A triangle has four sides.\",\"options\":[{\"id\":28,\"body\":\"False\"},{\"id\":27,\"body\":\"True\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[28],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"False. A triangle has three sides.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(25, 1, 4, 1, 2, 10, '{\"type\":\"single_choice\",\"body\":\"What is 15 + 27?\",\"options\":[{\"id\":3,\"body\":\"45\"},{\"id\":4,\"body\":\"52\"},{\"id\":2,\"body\":\"42\"},{\"id\":1,\"body\":\"32\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[2],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"15 + 27 = 42.\"}', 1.0000, '2026-12-11 11:19:48', '2026-12-11 11:19:48'),
+(26, 1, 5, 4, 2, 1, '{\"type\":\"fill_blank\",\"body\":\"What is 9 multiplied by 6?\",\"options\":[],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[],\"accepted\":[\"54\",\"fifty-four\"],\"negative_marks\":\"0.0000\",\"explanation\":\"9 \\u00d7 6 = 54.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(27, 1, 5, 1, 2, 2, '{\"type\":\"single_choice\",\"body\":\"What is 15 + 27?\",\"options\":[{\"id\":4,\"body\":\"52\"},{\"id\":2,\"body\":\"42\"},{\"id\":3,\"body\":\"45\"},{\"id\":1,\"body\":\"32\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[2],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"15 + 27 = 42.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(28, 1, 5, 19, 2, 3, '{\"type\":\"single_choice\",\"body\":\"Find the mode of 3, 4, 4, 5 and 6.\",\"options\":[{\"id\":45,\"body\":\"5\"},{\"id\":46,\"body\":\"6\"},{\"id\":44,\"body\":\"4\"},{\"id\":43,\"body\":\"3\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[44],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"4 occurs most frequently.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(29, 1, 5, 15, 2, 4, '{\"type\":\"true_false\",\"body\":\"\\\\(\\\\frac{3}{4}>\\\\frac{1}{2}\\\\).\",\"options\":[{\"id\":37,\"body\":\"True\"},{\"id\":38,\"body\":\"False\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[37],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Three quarters is greater than one half.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(30, 1, 5, 10, 2, 5, '{\"type\":\"true_false\",\"body\":\"A triangle has four sides.\",\"options\":[{\"id\":28,\"body\":\"False\"},{\"id\":27,\"body\":\"True\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[28],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"False. A triangle has three sides.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(31, 1, 5, 11, 2, 6, '{\"type\":\"fill_blank\",\"body\":\"How many degrees are in a right angle?\",\"options\":[],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[],\"accepted\":[\"90\",\"90 degrees\"],\"negative_marks\":\"0.0000\",\"explanation\":\"A right angle measures 90 degrees.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(32, 1, 5, 17, 2, 7, '{\"type\":\"single_choice\",\"body\":\"Find the mean of 4, 6, 8 and 10.\",\"options\":[{\"id\":40,\"body\":\"7\"},{\"id\":42,\"body\":\"9\"},{\"id\":39,\"body\":\"6\"},{\"id\":41,\"body\":\"8\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[40],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"28 divided by 4 equals 7.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(33, 1, 5, 6, 2, 8, '{\"type\":\"multiple_choice\",\"body\":\"Which values satisfy \\\\(x^2=9\\\\)?\",\"options\":[{\"id\":17,\"body\":\"3\"},{\"id\":15,\"body\":\"-3\"},{\"id\":16,\"body\":\"0\"},{\"id\":18,\"body\":\"9\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[15,17],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Both -3 and 3 square to 9.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(34, 1, 5, 5, 2, 9, '{\"type\":\"single_choice\",\"body\":\"Solve \\\\(2x+4=10\\\\).\",\"options\":[{\"id\":13,\"body\":\"3\"},{\"id\":14,\"body\":\"4\"},{\"id\":12,\"body\":\"2\"},{\"id\":11,\"body\":\"1\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[13],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Subtract 4 and divide by 2.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(35, 1, 5, 2, 2, 10, '{\"type\":\"multiple_choice\",\"body\":\"Which of these numbers are prime?\",\"options\":[{\"id\":5,\"body\":\"2\"},{\"id\":8,\"body\":\"9\"},{\"id\":7,\"body\":\"7\"},{\"id\":6,\"body\":\"4\"}],\"section\":\"Practice questions\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[5,7],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"2 and 7 are prime.\"}', 1.0000, '2026-12-12 09:01:35', '2026-12-12 09:01:35'),
+(36, 1, 6, 3, 3, 1, '{\"type\":\"true_false\",\"body\":\"Every even number is divisible by 2.\",\"options\":[{\"id\":10,\"body\":\"False\"},{\"id\":9,\"body\":\"True\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[9],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"True.\"}', 2.0000, '2026-12-12 09:36:01', '2026-12-12 09:36:01'),
+(37, 1, 6, 6, 3, 2, '{\"type\":\"multiple_choice\",\"body\":\"Which values satisfy \\\\(x^2=9\\\\)?\",\"options\":[{\"id\":18,\"body\":\"9\"},{\"id\":15,\"body\":\"-3\"},{\"id\":17,\"body\":\"3\"},{\"id\":16,\"body\":\"0\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[15,17],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Both -3 and 3 square to 9.\"}', 2.0000, '2026-12-12 09:36:01', '2026-12-12 09:36:01'),
+(38, 1, 6, 9, 3, 3, '{\"type\":\"single_choice\",\"body\":\"Find the area of a rectangle with length 8 cm and width 5 cm.\",\"options\":[{\"id\":26,\"body\":\"80\"},{\"id\":25,\"body\":\"40\"},{\"id\":23,\"body\":\"13\"},{\"id\":24,\"body\":\"26\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[25],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Area = length \\u00d7 width = 40 square cm.\"}', 2.0000, '2026-12-12 09:36:01', '2026-12-12 09:36:01'),
+(39, 1, 6, 5, 3, 4, '{\"type\":\"single_choice\",\"body\":\"Solve \\\\(2x+4=10\\\\).\",\"options\":[{\"id\":11,\"body\":\"1\"},{\"id\":12,\"body\":\"2\"},{\"id\":14,\"body\":\"4\"},{\"id\":13,\"body\":\"3\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[13],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"Subtract 4 and divide by 2.\"}', 2.0000, '2026-12-12 09:36:01', '2026-12-12 09:36:01'),
+(40, 1, 6, 1, 3, 5, '{\"type\":\"single_choice\",\"body\":\"What is 15 + 27?\",\"options\":[{\"id\":4,\"body\":\"52\"},{\"id\":1,\"body\":\"32\"},{\"id\":2,\"body\":\"42\"},{\"id\":3,\"body\":\"45\"}],\"section\":\"Section A \\u2014 Mathematics\",\"section_instructions\":\"\",\"attachments\":[]}', '{\"correct\":[2],\"accepted\":[],\"negative_marks\":\"0.0000\",\"explanation\":\"15 + 27 = 42.\"}', 2.0000, '2026-12-12 09:36:01', '2026-12-12 09:36:01');
 
 -- --------------------------------------------------------
 
@@ -316,14 +544,6 @@ CREATE TABLE `cache` (
   `expiration` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `cache`
---
-
-INSERT INTO `cache` (`key`, `value`, `expiration`) VALUES
-('eduvelis-cache-5c785c036466adea360111aa28563bfd556b5fba', 'i:1;', 1796830018),
-('eduvelis-cache-5c785c036466adea360111aa28563bfd556b5fba:timer', 'i:1796830018;', 1796830018);
-
 -- --------------------------------------------------------
 
 --
@@ -348,11 +568,25 @@ CREATE TABLE `candidate_academic_enrolments` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `candidate_profile_id` bigint(20) UNSIGNED NOT NULL,
-  `programme_id` bigint(20) UNSIGNED NOT NULL,
-  `level_id` bigint(20) UNSIGNED NOT NULL,
-  `academic_session_id` bigint(20) UNSIGNED NOT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'active'
+  `programme_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `level_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `academic_session_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `norm_programme_id` bigint(20) UNSIGNED GENERATED ALWAYS AS (coalesce(`programme_id`,0)) STORED,
+  `norm_level_id` bigint(20) UNSIGNED GENERATED ALWAYS AS (coalesce(`level_id`,0)) STORED,
+  `norm_academic_session_id` bigint(20) UNSIGNED GENERATED ALWAYS AS (coalesce(`academic_session_id`,0)) STORED
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `candidate_academic_enrolments`
+--
+
+INSERT INTO `candidate_academic_enrolments` (`id`, `tenant_id`, `created_at`, `updated_at`, `candidate_profile_id`, `programme_id`, `level_id`, `academic_session_id`, `status`) VALUES
+(1, 1, '2026-12-10 08:21:37', '2026-12-10 08:21:37', 1, 2, 1, 1, 'active'),
+(2, 1, '2026-12-10 08:21:37', '2026-12-10 08:21:37', 2, 2, 1, 1, 'active'),
+(3, 1, '2026-12-10 08:21:37', '2026-12-10 08:21:37', 3, 2, 1, 1, 'active'),
+(4, 1, '2026-12-10 08:21:38', '2026-12-10 08:21:38', 4, 2, 1, 1, 'active'),
+(5, 1, '2026-12-10 08:21:38', '2026-12-10 08:21:38', 5, 2, 1, 1, 'active');
 
 -- --------------------------------------------------------
 
@@ -370,6 +604,13 @@ CREATE TABLE `candidate_groups` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `candidate_groups`
+--
+
+INSERT INTO `candidate_groups` (`id`, `tenant_id`, `name`, `code`, `description`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Batch1-Stream1', 'B1S1', '2026-December batch', '2026-12-10 06:19:52', '2026-12-10 06:19:52');
+
 -- --------------------------------------------------------
 
 --
@@ -384,6 +625,17 @@ CREATE TABLE `candidate_group_members` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `candidate_group_members`
+--
+
+INSERT INTO `candidate_group_members` (`id`, `tenant_id`, `candidate_group_id`, `candidate_profile_id`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 1, '2026-12-10 07:49:31', '2026-12-10 07:49:31'),
+(2, 1, 1, 2, '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(3, 1, 1, 3, '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(4, 1, 1, 4, '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(5, 1, 1, 5, '2026-12-10 07:49:33', '2026-12-10 07:49:33');
 
 -- --------------------------------------------------------
 
@@ -402,6 +654,17 @@ CREATE TABLE `candidate_profiles` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `candidate_profiles`
+--
+
+INSERT INTO `candidate_profiles` (`id`, `tenant_id`, `membership_id`, `candidate_number`, `photo_id`, `extra`, `status`, `created_at`, `updated_at`) VALUES
+(1, 1, 3, 'EDTEST001', NULL, NULL, 'active', '2026-12-10 07:49:31', '2026-12-10 07:49:31'),
+(2, 1, 4, 'EDTEST002', NULL, NULL, 'active', '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(3, 1, 5, 'EDTEST003', NULL, NULL, 'active', '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(4, 1, 6, 'EDTEST004', NULL, NULL, 'active', '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(5, 1, 7, 'EDTEST005', NULL, NULL, 'active', '2026-12-10 07:49:33', '2026-12-10 07:49:33');
 
 -- --------------------------------------------------------
 
@@ -797,6 +1060,13 @@ CREATE TABLE `departments` (
   `faculty_id` bigint(20) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `departments`
+--
+
+INSERT INTO `departments` (`id`, `tenant_id`, `created_at`, `updated_at`, `code`, `name`, `status`, `faculty_id`) VALUES
+(1, 1, '2026-12-10 07:31:52', '2026-12-10 07:31:52', 'CSC', 'Computer Science', 'active', NULL);
+
 -- --------------------------------------------------------
 
 --
@@ -915,6 +1185,17 @@ CREATE TABLE `examinations` (
   `programme_subject_id` bigint(20) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `examinations`
+--
+
+INSERT INTO `examinations` (`id`, `tenant_id`, `academic_period_id`, `grading_scale_id`, `title`, `description`, `instructions`, `mode`, `status`, `duration_seconds`, `max_attempts`, `pass_mark`, `settings`, `created_by_id`, `published_at`, `created_at`, `updated_at`, `code`, `programme_subject_id`) VALUES
+(1, 1, NULL, NULL, 'MATH', 'Math - Batch 1', 'Read carefully the questions and select the answer correctly.', 'scheduled', 'draft', 600, 2, 70.0000, '{\"type\":\"assessment\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false}', 1, NULL, '2026-12-10 09:57:32', '2026-12-10 09:57:32', 'MATH101', NULL),
+(2, 1, NULL, NULL, 'General Mathematics Practice', NULL, NULL, 'practice', 'published', 0, 0, 50.0000, '{\"practice_mode\":\"learning\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"feedback\":\"immediate\",\"show_explanations\":true,\"opens_at\":null,\"closes_at\":null,\"audience\":\"all\",\"result_visibility\":{\"immediate\":true,\"breakdown\":true,\"review\":false}}', 1, '2026-12-10 13:52:22', '2026-12-10 12:33:36', '2026-12-11 10:05:48', 'MATH-PRACTICE-01', NULL),
+(3, 1, NULL, NULL, 'Mathematics Mock Examination', NULL, NULL, 'practice', 'published', 900, 3, 60.0000, '{\"practice_mode\":\"mock\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"feedback\":\"after_submission\",\"show_explanations\":true,\"opens_at\":null,\"closes_at\":null,\"audience\":\"all\"}', 1, '2026-12-10 13:52:14', '2026-12-10 12:34:45', '2026-12-10 13:19:56', 'MATH-MOCK-01', NULL),
+(4, 1, NULL, NULL, 'First Live CBT Test', NULL, NULL, 'scheduled', 'published', 300, 2, 50.0000, '{\"type\":\"assessment\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"result_visibility\":{\"immediate\":false,\"breakdown\":true,\"review\":false}}', 1, '2026-12-11 07:35:10', '2026-12-10 13:17:36', '2026-12-11 09:39:05', 'CBT-LIVE-001', NULL),
+(5, 1, NULL, NULL, 'Mixed Question Grading Test', 'This examination assesses candidates\' mathematical knowledge through objective, short-answer and essay questions. It combines automatic and manual grading.', '1. Answer all five questions.\r\n2. Select the appropriate answers for objective questions.\r\n3. Provide clear and detailed responses to short-answer and essay questions.\r\n4. You have 10 minutes to complete this examination.\r\n5. Your answers are saved automatically.\r\n6. Your final result will become available after manual grading is completed and the result is released.\r\n7. Remain in fullscreen mode throughout the examination.', 'scheduled', 'published', 600, 2, 50.0000, '{\"type\":\"academic\",\"shuffle_questions\":false,\"shuffle_options\":false,\"allow_backtracking\":true,\"negative_marking\":false,\"result_visibility\":{\"immediate\":false,\"breakdown\":true,\"review\":true}}', 1, '2026-12-12 11:56:20', '2026-12-12 10:13:18', '2026-12-12 10:56:20', 'CBT-GRADE-001', NULL);
+
 -- --------------------------------------------------------
 
 --
@@ -951,6 +1232,32 @@ CREATE TABLE `exam_assignments` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `exam_assignments`
+--
+
+INSERT INTO `exam_assignments` (`id`, `tenant_id`, `examination_id`, `candidate_profile_id`, `candidate_group_id`, `exam_schedule_id`, `exam_batch_id`, `extra_seconds`, `created_at`, `updated_at`) VALUES
+(1, 1, 2, 1, NULL, NULL, NULL, 0, '2026-12-10 12:33:36', '2026-12-10 12:33:36'),
+(2, 1, 2, 2, NULL, NULL, NULL, 0, '2026-12-10 12:33:36', '2026-12-10 12:33:36'),
+(3, 1, 2, 3, NULL, NULL, NULL, 0, '2026-12-10 12:33:36', '2026-12-10 12:33:36'),
+(4, 1, 2, 4, NULL, NULL, NULL, 0, '2026-12-10 12:33:36', '2026-12-10 12:33:36'),
+(5, 1, 2, 5, NULL, NULL, NULL, 0, '2026-12-10 12:33:36', '2026-12-10 12:33:36'),
+(6, 1, 3, 1, NULL, NULL, NULL, 0, '2026-12-10 12:34:45', '2026-12-10 12:34:45'),
+(7, 1, 3, 2, NULL, NULL, NULL, 0, '2026-12-10 12:34:45', '2026-12-10 12:34:45'),
+(8, 1, 3, 3, NULL, NULL, NULL, 0, '2026-12-10 12:34:45', '2026-12-10 12:34:45'),
+(9, 1, 3, 4, NULL, NULL, NULL, 0, '2026-12-10 12:34:45', '2026-12-10 12:34:45'),
+(10, 1, 3, 5, NULL, NULL, NULL, 0, '2026-12-10 12:34:45', '2026-12-10 12:34:45'),
+(11, 1, 4, 1, NULL, 1, NULL, 0, '2026-12-11 06:34:55', '2026-12-11 06:34:55'),
+(12, 1, 4, 2, NULL, 1, NULL, 0, '2026-12-11 06:34:55', '2026-12-11 06:34:55'),
+(13, 1, 4, 3, NULL, 1, NULL, 0, '2026-12-11 06:34:55', '2026-12-11 06:34:55'),
+(14, 1, 4, 4, NULL, 1, NULL, 0, '2026-12-11 06:34:55', '2026-12-11 06:34:55'),
+(15, 1, 4, 5, NULL, 1, NULL, 0, '2026-12-11 06:34:55', '2026-12-11 06:34:55'),
+(16, 1, 5, 1, NULL, 2, NULL, 0, '2026-12-12 10:56:03', '2026-12-12 10:56:03'),
+(17, 1, 5, 2, NULL, 2, NULL, 0, '2026-12-12 10:56:03', '2026-12-12 10:56:03'),
+(18, 1, 5, 3, NULL, 2, NULL, 0, '2026-12-12 10:56:03', '2026-12-12 10:56:03'),
+(19, 1, 5, 4, NULL, 2, NULL, 0, '2026-12-12 10:56:03', '2026-12-12 10:56:03'),
+(20, 1, 5, 5, NULL, 2, NULL, 0, '2026-12-12 10:56:03', '2026-12-12 10:56:03');
+
 -- --------------------------------------------------------
 
 --
@@ -967,7 +1274,7 @@ CREATE TABLE `exam_attempts` (
   `attempt_number` int(10) UNSIGNED NOT NULL,
   `status` varchar(255) NOT NULL DEFAULT 'in_progress',
   `started_at` datetime NOT NULL,
-  `expires_at` datetime NOT NULL,
+  `expires_at` datetime DEFAULT NULL,
   `submitted_at` datetime DEFAULT NULL,
   `last_seen_at` datetime DEFAULT NULL,
   `settings_snapshot` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`settings_snapshot`)),
@@ -975,6 +1282,18 @@ CREATE TABLE `exam_attempts` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `exam_attempts`
+--
+
+INSERT INTO `exam_attempts` (`id`, `tenant_id`, `examination_id`, `membership_id`, `exam_schedule_id`, `exam_assignment_id`, `attempt_number`, `status`, `started_at`, `expires_at`, `submitted_at`, `last_seen_at`, `settings_snapshot`, `total_marks`, `created_at`, `updated_at`) VALUES
+(1, 1, 4, 7, 1, 15, 1, 'submitted', '2026-12-11 09:49:21', '2026-12-11 09:54:21', '2026-12-11 09:55:00', '2026-12-11 09:52:37', '{\"type\":\"assessment\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"pass_mark\":50,\"cursor\":1,\"flags\":[],\"title\":\"First Live CBT Test\",\"instructions\":null,\"mode\":\"scheduled\"}', 10.0000, '2026-12-11 08:49:21', '2026-12-11 08:55:00'),
+(2, 1, 4, 7, 1, 15, 2, 'submitted', '2026-12-11 10:03:08', '2026-12-11 10:08:08', '2026-12-11 10:04:09', '2026-12-11 10:03:56', '{\"type\":\"assessment\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"pass_mark\":50,\"cursor\":4,\"flags\":{\"6\":false,\"7\":false,\"8\":false,\"9\":false,\"10\":false},\"title\":\"First Live CBT Test\",\"instructions\":null,\"mode\":\"scheduled\"}', 10.0000, '2026-12-11 09:03:08', '2026-12-11 09:04:09'),
+(3, 1, 2, 7, NULL, 5, 1, 'submitted', '2026-12-11 11:06:18', NULL, '2026-12-11 11:08:26', '2026-12-11 11:08:22', '{\"practice_mode\":\"learning\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"feedback\":\"immediate\",\"show_explanations\":true,\"opens_at\":null,\"closes_at\":null,\"audience\":\"all\",\"result_visibility\":{\"immediate\":true,\"breakdown\":true,\"review\":false},\"pass_mark\":50,\"cursor\":4,\"flags\":{\"11\":false,\"12\":false,\"13\":false,\"14\":false,\"15\":false},\"title\":\"General Mathematics Practice\",\"instructions\":null,\"mode\":\"practice\",\"checked\":[]}', 10.0000, '2026-12-11 10:06:18', '2026-12-11 10:08:26'),
+(4, 1, 3, 7, NULL, 10, 1, 'submitted', '2026-12-11 12:19:48', '2026-12-11 12:34:48', '2026-12-12 10:01:34', '2026-12-11 12:20:06', '{\"practice_mode\":\"mock\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"feedback\":\"after_submission\",\"show_explanations\":true,\"opens_at\":null,\"closes_at\":null,\"audience\":\"all\",\"pass_mark\":60,\"cursor\":1,\"flags\":[],\"title\":\"Mathematics Mock Examination\",\"instructions\":null,\"mode\":\"practice\",\"checked\":[]}', 10.0000, '2026-12-11 11:19:48', '2026-12-12 09:01:34'),
+(5, 1, 3, 7, NULL, 10, 2, 'submitted', '2026-12-12 10:01:35', '2026-12-12 10:16:35', '2026-12-12 10:12:20', '2026-12-12 10:12:17', '{\"practice_mode\":\"mock\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"feedback\":\"after_submission\",\"show_explanations\":true,\"opens_at\":null,\"closes_at\":null,\"audience\":\"all\",\"pass_mark\":60,\"cursor\":10,\"flags\":{\"26\":false,\"27\":false,\"28\":false,\"29\":false,\"30\":false,\"31\":false,\"32\":false,\"33\":false,\"34\":false,\"35\":false},\"title\":\"Mathematics Mock Examination\",\"instructions\":null,\"mode\":\"practice\",\"checked\":[],\"start_request_ids\":[\"93bb576c-c049-47c5-a888-4abdd285bc16\"],\"last_save_request\":{\"id\":\"49940c85-9b98-4cb1-b1ad-3a3fc326a97a\",\"fingerprint\":\"c14f051f924c26abb3c3a2322da1bb68d9c209c5b2ec9bf6e5c9d194a3113ad6\",\"revision\":1,\"position\":10}}', 10.0000, '2026-12-12 09:01:35', '2026-12-12 09:12:20'),
+(6, 1, 4, 6, 1, 14, 1, 'submitted', '2026-12-12 10:36:01', '2026-12-12 10:41:01', '2026-12-12 10:38:00', '2026-12-12 10:37:48', '{\"type\":\"assessment\",\"shuffle_questions\":true,\"shuffle_options\":true,\"allow_backtracking\":true,\"negative_marking\":false,\"result_visibility\":{\"immediate\":false,\"breakdown\":true,\"review\":false},\"pass_mark\":50,\"cursor\":4,\"flags\":{\"36\":false,\"37\":false,\"38\":false,\"39\":false},\"title\":\"First Live CBT Test\",\"instructions\":null,\"mode\":\"scheduled\",\"checked\":[],\"start_request_ids\":[\"5adfff4d-4d0b-409d-bee0-127c381e2ec4\"],\"last_save_request\":{\"id\":\"6f98b144-7fee-45af-af5a-852cc6eccd38\",\"fingerprint\":\"047e30bf22ff5a574796a0d34d803e760e20b1e47f4edde1d23bdb0ec2528cbc\",\"revision\":1,\"position\":4}}', 10.0000, '2026-12-12 09:36:01', '2026-12-12 09:38:00');
 
 -- --------------------------------------------------------
 
@@ -1062,6 +1381,44 @@ CREATE TABLE `exam_pool_versions` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `exam_pool_versions`
+--
+
+INSERT INTO `exam_pool_versions` (`id`, `tenant_id`, `pool_id`, `question_version_id`, `created_at`, `updated_at`) VALUES
+(1, 1, 2, 1, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(2, 1, 2, 2, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(3, 1, 2, 3, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(4, 1, 2, 4, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(5, 1, 2, 5, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(6, 1, 2, 6, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(7, 1, 2, 8, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(8, 1, 2, 9, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(9, 1, 2, 10, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(10, 1, 2, 11, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(11, 1, 2, 13, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(12, 1, 2, 14, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(13, 1, 2, 15, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(14, 1, 2, 17, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(15, 1, 2, 18, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(16, 1, 2, 19, '2026-12-10 12:52:14', '2026-12-10 12:52:14'),
+(17, 1, 1, 1, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(18, 1, 1, 2, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(19, 1, 1, 3, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(20, 1, 1, 4, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(21, 1, 1, 5, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(22, 1, 1, 6, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(23, 1, 1, 8, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(24, 1, 1, 9, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(25, 1, 1, 10, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(26, 1, 1, 11, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(27, 1, 1, 13, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(28, 1, 1, 14, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(29, 1, 1, 15, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(30, 1, 1, 17, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(31, 1, 1, 18, '2026-12-10 12:52:22', '2026-12-10 12:52:22'),
+(32, 1, 1, 19, '2026-12-10 12:52:22', '2026-12-10 12:52:22');
+
 -- --------------------------------------------------------
 
 --
@@ -1075,9 +1432,26 @@ CREATE TABLE `exam_questions` (
   `question_version_id` bigint(20) UNSIGNED NOT NULL,
   `position` int(10) UNSIGNED NOT NULL,
   `marks` decimal(12,4) NOT NULL,
+  `negative_marks` decimal(12,4) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `exam_questions`
+--
+
+INSERT INTO `exam_questions` (`id`, `tenant_id`, `exam_section_id`, `question_version_id`, `position`, `marks`, `negative_marks`, `created_at`, `updated_at`) VALUES
+(2, 1, 3, 1, 1, 2.0000, NULL, '2026-12-11 06:28:09', '2026-12-11 06:29:05'),
+(3, 1, 3, 3, 2, 2.0000, NULL, '2026-12-11 06:28:09', '2026-12-11 06:29:31'),
+(4, 1, 3, 5, 3, 2.0000, NULL, '2026-12-11 06:28:09', '2026-12-11 06:28:09'),
+(5, 1, 3, 6, 4, 2.0000, NULL, '2026-12-11 06:28:09', '2026-12-11 06:28:09'),
+(6, 1, 3, 9, 5, 2.0000, NULL, '2026-12-11 06:28:09', '2026-12-11 06:28:09'),
+(7, 1, 4, 2, 1, 2.0000, NULL, '2026-12-12 10:45:20', '2026-12-12 10:45:20'),
+(8, 1, 4, 5, 2, 2.0000, NULL, '2026-12-12 10:45:20', '2026-12-12 10:45:20'),
+(9, 1, 4, 6, 3, 2.0000, NULL, '2026-12-12 10:45:20', '2026-12-12 10:45:20'),
+(10, 1, 5, 12, 1, 5.0000, NULL, '2026-12-12 10:51:44', '2026-12-12 10:51:44'),
+(11, 1, 5, 16, 2, 5.0000, NULL, '2026-12-12 10:51:44', '2026-12-12 10:51:44');
 
 -- --------------------------------------------------------
 
@@ -1094,9 +1468,18 @@ CREATE TABLE `exam_question_pools` (
   `difficulty` varchar(255) DEFAULT NULL,
   `question_count` int(10) UNSIGNED NOT NULL,
   `marks` decimal(12,4) NOT NULL,
+  `negative_marks` decimal(12,4) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `exam_question_pools`
+--
+
+INSERT INTO `exam_question_pools` (`id`, `tenant_id`, `exam_section_id`, `question_bank_id`, `topic_id`, `difficulty`, `question_count`, `marks`, `negative_marks`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 1, NULL, NULL, 5, 2.0000, NULL, '2026-12-10 12:33:36', '2026-12-10 12:33:36'),
+(2, 1, 2, 1, NULL, NULL, 10, 1.0000, NULL, '2026-12-10 12:34:45', '2026-12-10 12:34:45');
 
 -- --------------------------------------------------------
 
@@ -1118,6 +1501,18 @@ CREATE TABLE `exam_results` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `exam_results`
+--
+
+INSERT INTO `exam_results` (`id`, `tenant_id`, `exam_attempt_id`, `score`, `max_score`, `percentage`, `grade`, `passed`, `status`, `published_at`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 0.0000, 10.0000, 0.0000, NULL, 0, 'graded', NULL, '2026-12-11 08:55:00', '2026-12-11 09:39:05'),
+(2, 1, 2, 8.0000, 10.0000, 80.0000, NULL, 1, 'graded', NULL, '2026-12-11 09:04:09', '2026-12-11 09:39:05'),
+(3, 1, 3, 6.0000, 10.0000, 60.0000, NULL, 1, 'graded', '2026-12-11 11:08:26', '2026-12-11 10:08:26', '2026-12-11 10:08:26'),
+(4, 1, 4, 0.0000, 10.0000, 0.0000, NULL, 0, 'graded', NULL, '2026-12-12 09:01:34', '2026-12-12 09:01:34'),
+(5, 1, 5, 7.0000, 10.0000, 70.0000, NULL, 1, 'graded', NULL, '2026-12-12 09:12:20', '2026-12-12 09:12:20'),
+(6, 1, 6, 6.0000, 10.0000, 60.0000, NULL, 1, 'graded', NULL, '2026-12-12 09:38:00', '2026-12-12 09:38:00');
 
 -- --------------------------------------------------------
 
@@ -1154,6 +1549,14 @@ CREATE TABLE `exam_schedules` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `exam_schedules`
+--
+
+INSERT INTO `exam_schedules` (`id`, `tenant_id`, `examination_id`, `opens_at`, `closes_at`, `status`, `created_at`, `updated_at`) VALUES
+(1, 1, 4, '2026-12-11 07:28:00', '2026-12-13 16:00:00', 'scheduled', '2026-12-11 06:34:01', '2026-12-12 09:35:50'),
+(2, 1, 5, '2026-12-12 11:52:00', '2026-12-13 10:59:00', 'scheduled', '2026-12-12 10:54:27', '2026-12-12 10:54:27');
+
 -- --------------------------------------------------------
 
 --
@@ -1172,6 +1575,17 @@ CREATE TABLE `exam_sections` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `exam_sections`
+--
+
+INSERT INTO `exam_sections` (`id`, `tenant_id`, `examination_id`, `subject_id`, `title`, `position`, `duration_seconds`, `settings`, `created_at`, `updated_at`) VALUES
+(1, 1, 2, 1, 'Practice questions', 1, NULL, NULL, '2026-12-10 12:33:36', '2026-12-10 12:33:36'),
+(2, 1, 3, 1, 'Practice questions', 1, NULL, NULL, '2026-12-10 12:34:45', '2026-12-10 12:34:45'),
+(3, 1, 4, 1, 'Section A — Mathematics', 1, NULL, '{\"instructions\":\"\"}', '2026-12-10 13:18:08', '2026-12-10 13:18:08'),
+(4, 1, 5, 1, 'A — Objective Questions', 1, NULL, '{\"instructions\":\"Answer all questions in this section by selecting the correct option.\"}', '2026-12-12 10:15:04', '2026-12-12 10:15:04'),
+(5, 1, 5, 1, 'B — Theory Questions', 2, NULL, '{\"instructions\":\"Answer all questions in this section. Provide clear explanations and show your workings where applicable.\"}', '2026-12-12 10:15:33', '2026-12-12 10:15:33');
 
 -- --------------------------------------------------------
 
@@ -1276,7 +1690,8 @@ INSERT INTO `features` (`id`, `module_id`, `code`, `name`, `description`, `is_ac
 (25, 5, 'community.messaging', 'Messaging', NULL, 1, 0, 0, NULL, NULL, '2026-12-09 08:46:05', '2026-12-09 08:46:05', NULL),
 (26, 6, 'branding.custom_domain', 'Custom domain', NULL, 1, 0, 0, NULL, NULL, '2026-12-09 08:46:05', '2026-12-09 08:46:05', NULL),
 (27, 6, 'branding.white_label', 'White-label branding', NULL, 1, 0, 0, NULL, NULL, '2026-12-09 08:46:05', '2026-12-09 08:46:05', NULL),
-(28, 7, 'analytics.advanced', 'Advanced analytics', NULL, 1, 0, 0, NULL, NULL, '2026-12-09 08:46:05', '2026-12-09 08:46:05', NULL);
+(28, 7, 'analytics.advanced', 'Advanced analytics', NULL, 1, 0, 0, NULL, NULL, '2026-12-09 08:46:05', '2026-12-09 08:46:05', NULL),
+(29, 1, 'cbt.ai_grading', 'AI-assisted grading', 'Optional examiner-requested grading suggestions. Human approval required.', 1, 0, 0, NULL, 'requests/day', '2026-12-12 11:16:53', '2026-12-12 11:16:53', 20);
 
 -- --------------------------------------------------------
 
@@ -1320,7 +1735,8 @@ INSERT INTO `feature_dependencies` (`id`, `feature_id`, `required_feature_id`, `
 (21, 19, 21, '2026-12-09 08:46:05', '2026-12-09 08:46:05'),
 (22, 20, 18, '2026-12-09 08:46:05', '2026-12-09 08:46:05'),
 (23, 20, 21, '2026-12-09 08:46:05', '2026-12-09 08:46:05'),
-(24, 23, 22, '2026-12-09 08:46:05', '2026-12-09 08:46:05');
+(24, 23, 22, '2026-12-09 08:46:05', '2026-12-09 08:46:05'),
+(25, 29, 1, '2026-12-12 11:16:53', '2026-12-12 11:16:53');
 
 -- --------------------------------------------------------
 
@@ -1735,7 +2151,13 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (18, '2026_12_09_140000_create_question_import_receipts', 7),
 (19, '2026_12_09_150000_add_question_repository_controls', 8),
 (20, '2026_12_09_160000_create_institutional_academic_structure', 9),
-(21, '2026_12_09_170000_add_exam_management_fields', 10);
+(21, '2026_12_09_170000_add_exam_management_fields', 10),
+(22, '2026_12_10_100000_flexible_academic_structure', 11),
+(23, '2026_12_11_080000_add_exam_negative_marks_overrides', 12),
+(24, '2026_12_11_090000_allow_email_less_student_accounts', 13),
+(25, '2026_12_11_110000_add_student_login_ids', 14),
+(26, '2026_12_11_120000_allow_untimed_practice_attempts', 15),
+(27, '2026_12_12_130000_create_ai_grading_requests', 16);
 
 -- --------------------------------------------------------
 
@@ -1996,8 +2418,8 @@ INSERT INTO `permissions` (`id`, `code`, `name`, `created_at`, `updated_at`, `sc
 (52, 'cbt.core.view', 'View — cbt core', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.core', 'view', 0),
 (53, 'cbt.core.attempt', 'Attempt — cbt core', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.core', 'attempt', 0),
 (54, 'cbt.core.submit', 'Submit — cbt core', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.core', 'submit', 0),
-(55, 'cbt.core.results_view', 'Results view — cbt core', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.core', 'results_view', 0),
-(56, 'cbt.core.results_release', 'Results release — cbt core', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.core', 'results_release', 0),
+(55, 'cbt.core.results_view', 'Results view — cbt core', '2026-12-09 10:38:35', '2026-12-11 09:35:41', 'tenant', 'cbt', 'cbt.core', 'results_view', 1),
+(56, 'cbt.core.results_release', 'Results release — cbt core', '2026-12-09 10:38:35', '2026-12-11 09:35:41', 'tenant', 'cbt', 'cbt.core', 'results_release', 1),
 (57, 'cbt.candidates.access', 'Access — cbt candidates', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.candidates', 'access', 0),
 (58, 'cbt.candidates.view', 'View — cbt candidates', '2026-12-09 10:38:35', '2026-12-09 12:02:35', 'tenant', 'cbt', 'cbt.candidates', 'view', 1),
 (59, 'cbt.candidates.create', 'Create — cbt candidates', '2026-12-09 10:38:35', '2026-12-09 12:02:35', 'tenant', 'cbt', 'cbt.candidates', 'create', 1),
@@ -2023,16 +2445,16 @@ INSERT INTO `permissions` (`id`, `code`, `name`, `created_at`, `updated_at`, `sc
 (79, 'cbt.scheduled_exams.cancel', 'Cancel — cbt scheduled exams', '2026-12-09 10:38:35', '2026-12-09 14:25:29', 'tenant', 'cbt', 'cbt.scheduled_exams', 'cancel', 1),
 (80, 'cbt.scheduled_exams.assign', 'Assign — cbt scheduled exams', '2026-12-09 10:38:35', '2026-12-09 14:25:29', 'tenant', 'cbt', 'cbt.scheduled_exams', 'assign', 1),
 (81, 'cbt.practice_tests.access', 'Access — cbt practice tests', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.practice_tests', 'access', 0),
-(82, 'cbt.practice_tests.view', 'View — cbt practice tests', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.practice_tests', 'view', 0),
-(83, 'cbt.practice_tests.create', 'Create — cbt practice tests', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.practice_tests', 'create', 0),
-(84, 'cbt.practice_tests.edit', 'Edit — cbt practice tests', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.practice_tests', 'edit', 0),
-(85, 'cbt.practice_tests.publish', 'Publish — cbt practice tests', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.practice_tests', 'publish', 0),
+(82, 'cbt.practice_tests.view', 'View — cbt practice tests', '2026-12-09 10:38:35', '2026-12-10 12:29:52', 'tenant', 'cbt', 'cbt.practice_tests', 'view', 1),
+(83, 'cbt.practice_tests.create', 'Create — cbt practice tests', '2026-12-09 10:38:35', '2026-12-10 12:29:52', 'tenant', 'cbt', 'cbt.practice_tests', 'create', 1),
+(84, 'cbt.practice_tests.edit', 'Edit — cbt practice tests', '2026-12-09 10:38:35', '2026-12-10 12:29:52', 'tenant', 'cbt', 'cbt.practice_tests', 'edit', 1),
+(85, 'cbt.practice_tests.publish', 'Publish — cbt practice tests', '2026-12-09 10:38:35', '2026-12-10 12:29:52', 'tenant', 'cbt', 'cbt.practice_tests', 'publish', 1),
 (86, 'cbt.practice_tests.attempt', 'Attempt — cbt practice tests', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.practice_tests', 'attempt', 0),
 (87, 'cbt.practice_tests.submit', 'Submit — cbt practice tests', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.practice_tests', 'submit', 0),
-(88, 'cbt.exam_monitoring.access', 'Access — cbt exam monitoring', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.exam_monitoring', 'access', 0),
-(89, 'cbt.exam_monitoring.monitor', 'Monitor — cbt exam monitoring', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.exam_monitoring', 'monitor', 0),
-(90, 'cbt.exam_monitoring.flag', 'Flag — cbt exam monitoring', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.exam_monitoring', 'flag', 0),
-(91, 'cbt.exam_monitoring.terminate_attempt', 'Terminate attempt — cbt exam monitoring', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.exam_monitoring', 'terminate_attempt', 0),
+(88, 'cbt.exam_monitoring.access', 'Access — cbt exam monitoring', '2026-12-09 10:38:35', '2026-12-11 11:18:20', 'tenant', 'cbt', 'cbt.exam_monitoring', 'access', 1),
+(89, 'cbt.exam_monitoring.monitor', 'Monitor — cbt exam monitoring', '2026-12-09 10:38:35', '2026-12-11 11:18:20', 'tenant', 'cbt', 'cbt.exam_monitoring', 'monitor', 1),
+(90, 'cbt.exam_monitoring.flag', 'Flag — cbt exam monitoring', '2026-12-09 10:38:35', '2026-12-11 11:18:20', 'tenant', 'cbt', 'cbt.exam_monitoring', 'flag', 1),
+(91, 'cbt.exam_monitoring.terminate_attempt', 'Terminate attempt — cbt exam monitoring', '2026-12-09 10:38:35', '2026-12-11 11:18:20', 'tenant', 'cbt', 'cbt.exam_monitoring', 'terminate_attempt', 1),
 (92, 'cbt.exam_centres.access', 'Access — cbt exam centres', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.exam_centres', 'access', 0),
 (93, 'cbt.exam_centres.view', 'View — cbt exam centres', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.exam_centres', 'view', 0),
 (94, 'cbt.exam_centres.create', 'Create — cbt exam centres', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.exam_centres', 'create', 0),
@@ -2041,8 +2463,8 @@ INSERT INTO `permissions` (`id`, `code`, `name`, `created_at`, `updated_at`, `sc
 (97, 'cbt.exam_centres.assign', 'Assign — cbt exam centres', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.exam_centres', 'assign', 0),
 (98, 'cbt.advanced_results.access', 'Access — cbt advanced results', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.advanced_results', 'access', 0),
 (99, 'cbt.advanced_results.view', 'View — cbt advanced results', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.advanced_results', 'view', 0),
-(100, 'cbt.advanced_results.generate', 'Generate — cbt advanced results', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.advanced_results', 'generate', 0),
-(101, 'cbt.advanced_results.export', 'Export — cbt advanced results', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'cbt', 'cbt.advanced_results', 'export', 0),
+(100, 'cbt.advanced_results.generate', 'Generate — cbt advanced results', '2026-12-09 10:38:35', '2026-12-12 10:00:08', 'tenant', 'cbt', 'cbt.advanced_results', 'generate', 1),
+(101, 'cbt.advanced_results.export', 'Export — cbt advanced results', '2026-12-09 10:38:35', '2026-12-11 09:35:41', 'tenant', 'cbt', 'cbt.advanced_results', 'export', 1),
 (102, 'elearning.core.access', 'Access — elearning core', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'elearning', 'elearning.core', 'access', 0),
 (103, 'elearning.core.view', 'View — elearning core', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'elearning', 'elearning.core', 'view', 0),
 (104, 'elearning.core.enroll', 'Enroll — elearning core', '2026-12-09 10:38:35', '2026-12-09 10:38:35', 'tenant', 'elearning', 'elearning.core', 'enroll', 0),
@@ -2170,7 +2592,15 @@ INSERT INTO `permissions` (`id`, `code`, `name`, `created_at`, `updated_at`, `sc
 (226, 'tenant.academic.manage', 'Manage — tenant admin', '2026-12-09 14:10:59', '2026-12-09 14:10:59', 'tenant', 'tenant_admin', NULL, 'manage', 1),
 (227, 'tenant.academic.enrol', 'Enrol — tenant admin', '2026-12-09 14:10:59', '2026-12-09 14:10:59', 'tenant', 'tenant_admin', NULL, 'enrol', 1),
 (228, 'tenant.academic.enrol_view', 'Enrol view — tenant admin', '2026-12-09 14:10:59', '2026-12-09 14:10:59', 'tenant', 'tenant_admin', NULL, 'enrol_view', 1),
-(229, 'oversight.exams_view', 'Exams view — oversight', '2026-12-09 14:25:29', '2026-12-09 14:25:29', 'platform', 'oversight', NULL, 'exams_view', 1);
+(229, 'oversight.exams_view', 'Exams view — oversight', '2026-12-09 14:25:29', '2026-12-09 14:25:29', 'platform', 'oversight', NULL, 'exams_view', 1),
+(230, 'oversight.practice_view', 'Practice view — oversight', '2026-12-10 12:29:52', '2026-12-10 12:29:52', 'platform', 'oversight', NULL, 'practice_view', 1),
+(231, 'cbt.practice_tests.delete', 'Delete — cbt practice tests', '2026-12-10 12:29:52', '2026-12-10 12:29:52', 'tenant', 'cbt', 'cbt.practice_tests', 'delete', 1),
+(232, 'cbt.exam_monitoring.configure', 'Configure — cbt exam monitoring', '2026-12-11 11:18:20', '2026-12-11 11:18:20', 'tenant', 'cbt', 'cbt.exam_monitoring', 'configure', 1),
+(233, 'cbt.exam_monitoring.grant_extra_time', 'Grant extra time — cbt exam monitoring', '2026-12-11 11:18:20', '2026-12-11 11:18:20', 'tenant', 'cbt', 'cbt.exam_monitoring', 'grant_extra_time', 1),
+(234, 'cbt.exam_monitoring.export', 'Export — cbt exam monitoring', '2026-12-11 11:18:20', '2026-12-11 11:18:20', 'tenant', 'cbt', 'cbt.exam_monitoring', 'export', 1),
+(235, 'cbt.core.manual_grade', 'Manual grade — cbt core', '2026-12-12 10:00:08', '2026-12-12 10:00:08', 'tenant', 'cbt', 'cbt.core', 'manual_grade', 1),
+(236, 'cbt.core.manual_regrade', 'Manual regrade — cbt core', '2026-12-12 10:00:08', '2026-12-12 10:00:08', 'tenant', 'cbt', 'cbt.core', 'manual_regrade', 1),
+(237, 'cbt.ai_grading.suggest', 'Suggest — cbt ai grading', '2026-12-12 11:17:08', '2026-12-12 11:17:08', 'tenant', 'cbt', 'cbt.ai_grading', 'suggest', 1);
 
 -- --------------------------------------------------------
 
@@ -2258,7 +2688,32 @@ INSERT INTO `platform_activity_logs` (`id`, `actor_user_id`, `action`, `metadata
 (59, 1, 'operational_view', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"route\":\"super-admin.operational.academic.index\"},\"ip\":\"127.0.0.1\",\"platform_actor_user_id\":1,\"access_scope\":\"platform_support\",\"tenant_id\":1}', '2026-12-09 14:25:37', '2026-12-09 14:25:37', 'oversight', '[Platform support] Platform support accessed organisation module', '9b6ee59e-e81c-4eb3-a802-a30973e4c39a', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
 (60, 1, 'examinations_viewed', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"tenant_id\":null,\"count\":0},\"ip\":\"127.0.0.1\"}', '2026-12-09 14:25:39', '2026-12-09 14:25:39', 'oversight', 'Examination directory viewed', '5797a8bd-30d7-44ba-9a89-ca3841ef16da', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
 (61, 1, 'logout', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-09 14:25:51', '2026-12-09 14:25:51', 'authentication', 'User signed out', '00ec09ac-37d0-4161-8ce4-f257c8e5c1f9', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
-(62, 2, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-09 14:25:59', '2026-12-09 14:25:59', 'authentication', 'User signed in', 'f1e25433-5ec9-4ded-8168-8f97ab5dc18f', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success');
+(62, 2, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-09 14:25:59', '2026-12-09 14:25:59', 'authentication', 'User signed in', 'f1e25433-5ec9-4ded-8168-8f97ab5dc18f', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(63, 2, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-10 06:18:56', '2026-12-10 06:18:56', 'authentication', 'User signed in', '077ef512-7387-48f6-a878-f9b7d40af1d1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(64, NULL, 'synced', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"created\":2,\"updated\":4,\"unchanged\":225},\"ip\":null}', '2026-12-10 12:29:52', '2026-12-10 12:29:52', 'permissions', 'Permission registry synchronised', 'cbc1fd31-cf38-4789-9c81-04f950324472', '', 'success'),
+(65, 2, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-10 12:30:36', '2026-12-10 12:30:36', 'authentication', 'User signed in', '1039dcf6-adb1-4d18-827d-180043b04380', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(66, 2, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 05:54:21', '2026-12-11 05:54:21', 'authentication', 'User signed in', '1562df08-40d6-40dd-8b62-c03644c38397', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(67, 8, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 06:50:39', '2026-12-11 06:50:39', 'authentication', 'User signed in', '62e521e0-ced2-4064-b0ce-0d7aa6e14e13', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(68, 8, 'logout', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 06:51:04', '2026-12-11 06:51:04', 'authentication', 'User signed out', '1dc9a1ee-9e01-476d-afce-8ade5362dcdb', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(69, 8, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 06:51:50', '2026-12-11 06:51:50', 'authentication', 'User signed in', 'de36a379-00ad-42b6-a61b-3d6f19eab282', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(70, 8, 'password_changed', '{\"subject_type\":\"users\",\"subject_id\":8,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 06:52:18', '2026-12-11 06:52:18', 'authentication', 'User changed their password', '575ba5ae-fd07-46fa-aa1e-baf7ce9487e6', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(71, 8, 'logout', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 07:19:41', '2026-12-11 07:19:41', 'authentication', 'User signed out', 'e64f7b23-954b-4f91-8531-de13ac040352', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(72, 2, 'logout', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 08:04:55', '2026-12-11 08:04:55', 'authentication', 'User signed out', '001adcb3-7a11-468d-9665-00d5671e7311', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(73, 2, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 08:05:27', '2026-12-11 08:05:27', 'authentication', 'User signed in', 'c98045e1-374b-48a9-b6d7-5b01e6d7154e', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(74, NULL, 'login_failed', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 08:21:16', '2026-12-11 08:21:16', 'authentication', 'Login rejected', '93a95400-cdde-488f-bd63-fa12150d3bfa', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'failed'),
+(75, 8, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 08:21:53', '2026-12-11 08:21:53', 'authentication', 'User signed in', '6eefc8a0-d1ef-46f6-9257-118e9f16903b', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(76, 8, 'logout', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 08:52:43', '2026-12-11 08:52:43', 'authentication', 'User signed out', '3bf5c7c6-d3c4-4215-a869-ff9ce7ffa83f', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(77, 8, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-11 09:02:55', '2026-12-11 09:02:55', 'authentication', 'User signed in', '110d449a-1837-46a7-aa73-d387e7eec3cb', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(78, NULL, 'synced', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"created\":0,\"updated\":3,\"unchanged\":228},\"ip\":null}', '2026-12-11 09:35:41', '2026-12-11 09:35:41', 'permissions', 'Permission registry synchronised', '6692d93e-d6b1-45b4-bd77-165378f63b8c', '', 'success'),
+(79, NULL, 'synced', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"created\":3,\"updated\":4,\"unchanged\":227},\"ip\":null}', '2026-12-11 11:18:20', '2026-12-11 11:18:20', 'permissions', 'Permission registry synchronised', 'daec0ad4-840b-45aa-bbb4-b485e819fb3f', '', 'success'),
+(80, NULL, 'login_failed', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-12 08:34:23', '2026-12-12 08:34:23', 'authentication', 'Login rejected', '2ee75c89-6472-49ea-a89c-0ac45ac6bcac', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'failed'),
+(81, 2, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-12 08:34:30', '2026-12-12 08:34:30', 'authentication', 'User signed in', '83a000c8-9576-45ad-8790-df8690620e56', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'success'),
+(82, 8, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-12 09:01:21', '2026-12-12 09:01:21', 'authentication', 'User signed in', '26691290-fcb4-48c5-a18c-4dbbde9df56b', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(83, 8, 'logout', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-12 09:32:41', '2026-12-12 09:32:41', 'authentication', 'User signed out', 'e23c9c50-a645-4f80-9471-c295668c2962', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(84, 7, 'login', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-12 09:33:16', '2026-12-12 09:33:16', 'authentication', 'User signed in', '7b875c60-162e-477a-9959-76fd700aec0c', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(85, 7, 'password_changed', '{\"subject_type\":\"users\",\"subject_id\":7,\"old\":[],\"new\":[],\"ip\":\"127.0.0.1\"}', '2026-12-12 09:33:39', '2026-12-12 09:33:39', 'authentication', 'User changed their password', '5b4742cd-93a0-4a9a-ab38-f82f2db045b5', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'success'),
+(86, NULL, 'synced', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"created\":2,\"updated\":1,\"unchanged\":233},\"ip\":null}', '2026-12-12 10:00:08', '2026-12-12 10:00:08', 'permissions', 'Permission registry synchronised', '5d7c2074-dc0b-4994-b1e6-68885ebd1ada', '', 'success'),
+(87, NULL, 'synced', '{\"subject_type\":null,\"subject_id\":null,\"old\":[],\"new\":{\"created\":1,\"updated\":0,\"unchanged\":236},\"ip\":null}', '2026-12-12 11:17:08', '2026-12-12 11:17:08', 'permissions', 'Permission registry synchronised', '40f1ec28-59c1-4c9f-a560-c8c0f85c7959', '', 'success');
 
 -- --------------------------------------------------------
 
@@ -2434,6 +2889,14 @@ CREATE TABLE `programmes` (
   `department_id` bigint(20) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `programmes`
+--
+
+INSERT INTO `programmes` (`id`, `tenant_id`, `created_at`, `updated_at`, `code`, `name`, `status`, `department_id`) VALUES
+(1, 1, '2026-12-10 06:37:14', '2026-12-10 06:37:14', 'Cosc211', 'Digital and Logic Design', 'active', NULL),
+(2, 1, '2026-12-10 07:32:04', '2026-12-10 07:32:04', 'CSC', 'Computer Science', 'active', 1);
+
 -- --------------------------------------------------------
 
 --
@@ -2445,11 +2908,16 @@ CREATE TABLE `programme_subjects` (
   `tenant_id` bigint(20) UNSIGNED NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  `programme_id` bigint(20) UNSIGNED NOT NULL,
+  `programme_id` bigint(20) UNSIGNED DEFAULT NULL,
   `subject_id` bigint(20) UNSIGNED NOT NULL,
-  `level_id` bigint(20) UNSIGNED NOT NULL,
-  `academic_period_id` bigint(20) UNSIGNED NOT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'active'
+  `level_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `academic_period_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `academic_session_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `norm_programme_id` bigint(20) UNSIGNED GENERATED ALWAYS AS (coalesce(`programme_id`,0)) STORED,
+  `norm_level_id` bigint(20) UNSIGNED GENERATED ALWAYS AS (coalesce(`level_id`,0)) STORED,
+  `norm_academic_session_id` bigint(20) UNSIGNED GENERATED ALWAYS AS (coalesce(`academic_session_id`,0)) STORED,
+  `norm_academic_period_id` bigint(20) UNSIGNED GENERATED ALWAYS AS (coalesce(`academic_period_id`,0)) STORED
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -2478,26 +2946,26 @@ CREATE TABLE `questions` (
 --
 
 INSERT INTO `questions` (`id`, `tenant_id`, `question_bank_id`, `topic_id`, `status`, `difficulty`, `created_by_id`, `created_at`, `updated_at`, `is_locked`, `is_enabled`, `access_mode`) VALUES
-(1, 1, 1, 1, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(2, 1, 1, 1, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(3, 1, 1, 1, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(4, 1, 1, 1, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(5, 1, 1, 2, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(6, 1, 1, 2, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(7, 1, 1, 2, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(8, 1, 1, 2, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(9, 1, 1, 3, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(10, 1, 1, 3, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(11, 1, 1, 3, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(12, 1, 1, 3, 'active', 'hard', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(13, 1, 1, 4, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(14, 1, 1, 4, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(15, 1, 1, 4, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(16, 1, 1, 4, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(17, 1, 1, 5, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(18, 1, 1, 5, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(19, 1, 1, 5, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam'),
-(20, 1, 1, 5, 'active', 'hard', 1, '2026-12-09 13:35:05', '2026-12-09 13:35:05', 0, 1, 'exam');
+(1, 1, 1, 1, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(2, 1, 1, 1, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(3, 1, 1, 1, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(4, 1, 1, 1, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(5, 1, 1, 2, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(6, 1, 1, 2, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(7, 1, 1, 2, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(8, 1, 1, 2, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(9, 1, 1, 3, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(10, 1, 1, 3, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(11, 1, 1, 3, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(12, 1, 1, 3, 'active', 'hard', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(13, 1, 1, 4, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(14, 1, 1, 4, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(15, 1, 1, 4, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(16, 1, 1, 4, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(17, 1, 1, 5, 'active', 'medium', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(18, 1, 1, 5, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(19, 1, 1, 5, 'active', 'easy', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both'),
+(20, 1, 1, 5, 'active', 'hard', 1, '2026-12-09 13:35:05', '2026-12-10 12:51:50', 1, 1, 'both');
 
 -- --------------------------------------------------------
 
@@ -2792,8 +3260,8 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('Oj6elq8Mvce0PWkg9zi9u3f5oGUvWP6wHe3vRBls', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiUFlwdVk0b3hEaVdwa0lGYVpoQnNEWWd1NUpwajQzSWVuRnpxS0RkMiI7czozOiJ1cmwiO2E6MTp7czo4OiJpbnRlbmRlZCI7czo2NjoiaHR0cDovLzEyNy4wLjAuMTo4MDAwL3N1cGVyLWFkbWluL2Rhc2hib2FyZD91dG1fc291cmNlPWNoYXRncHQuY29tIjt9czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1796824721),
-('oPZZRa0yeL3YjVuqeZ1pdxWMgAVTVelFc7Vz01AE', 2, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo2OntzOjY6Il90b2tlbiI7czo0MDoib0JyUkxuaG5yRW1nUlh2cFNwaUltRVdiZ3NnUkJDaE5TblZ2T0swVCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NTQ6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC90L2tpbmdzLWRpZ2ktaHViL2FkbWluL2NidC9leGFtcyI7czo1OiJyb3V0ZSI7czoyMToiYWRtaW4uY2J0LmV4YW1zLmluZGV4Ijt9czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MjtzOjE3OiJwYXNzd29yZF9oYXNoX3dlYiI7czo2NDoiYzdmMjExZGQyZjhkNjc4YmM3Njk4Y2M1YWQ4MWUwM2MyNDU5MTRhMmE2M2Q5Y2FkOTcxMzU0MGU4YWU3Y2NkMCI7czoyNzoiZWR1dmVsaXNfY3JlZGVudGlhbF92ZXJzaW9uIjtpOjA7fQ==', 1796829986);
+('7V9RrbLUN6MFNoIv385De48WSJwXCbi22QxZaO2D', 2, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo3OntzOjY6Il90b2tlbiI7czo0MDoiOW4yRDJ0S1pTY3NjazJ2M2ZWVDFpdW5BMlprc1VBR25QTEdDTENkVCI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NTY6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC90L2tpbmdzLWRpZ2ktaHViL2FkbWluL2NidC9leGFtcy81IjtzOjU6InJvdXRlIjtzOjIwOiJhZG1pbi5jYnQuZXhhbXMuc2hvdyI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fXM6MzoidXJsIjthOjE6e3M6ODoiaW50ZW5kZWQiO3M6MzI6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC93b3Jrc3BhY2VzIjt9czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MjtzOjE3OiJwYXNzd29yZF9oYXNoX3dlYiI7czo2NDoiYzdmMjExZGQyZjhkNjc4YmM3Njk4Y2M1YWQ4MWUwM2MyNDU5MTRhMmE2M2Q5Y2FkOTcxMzU0MGU4YWU3Y2NkMCI7czoyNzoiZWR1dmVsaXNfY3JlZGVudGlhbF92ZXJzaW9uIjtpOjA7fQ==', 1797076581),
+('tTci6DCOYtLlGU1kcFs9686QVKKT4i2zzJ2wvsgL', 7, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'YTo2OntzOjY6Il90b2tlbiI7czo0MDoiMUZ0Y1ZBbVlnb0lUeUpmQ2tsdXg3WTl1Y3VYVUtpd1ZvOWpwVzVjNiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NjI6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC90L2tpbmdzLWRpZ2ktaHViL2NhbmRpZGF0ZS9hc3Nlc3NtZW50cy81IjtzOjU6InJvdXRlIjtzOjE3OiJjYW5kaWRhdGUuZGV0YWlscyI7fXM6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjc7czoxNzoicGFzc3dvcmRfaGFzaF93ZWIiO3M6NjQ6ImFlNjdhNTQwOWYzMTk3MmJhY2IzNjhlMzU3YjM3ZGNjZjFiMGIxN2FhOTExYTkzOThhNzAxYzRjOGMxYTIxNjgiO3M6Mjc6ImVkdXZlbGlzX2NyZWRlbnRpYWxfdmVyc2lvbiI7aToyO30=', 1797076615);
 
 -- --------------------------------------------------------
 
@@ -2956,7 +3424,7 @@ CREATE TABLE `subjects` (
 --
 
 INSERT INTO `subjects` (`id`, `tenant_id`, `code`, `name`, `status`, `created_at`, `updated_at`, `is_locked`, `is_enabled`, `access_mode`) VALUES
-(1, 1, 'MATH', 'Mathematics', 'active', '2026-12-09 13:32:50', '2026-12-09 13:53:47', 0, 1, 'practice');
+(1, 1, 'MATH', 'Mathematics', 'active', '2026-12-09 13:32:50', '2026-12-11 05:54:37', 0, 1, 'both');
 
 -- --------------------------------------------------------
 
@@ -3220,7 +3688,12 @@ CREATE TABLE `tenant_memberships` (
 
 INSERT INTO `tenant_memberships` (`id`, `tenant_id`, `user_id`, `status`, `joined_at`, `created_at`, `updated_at`) VALUES
 (1, 1, 2, 'active', '2026-12-09 12:08:05', '2026-12-09 11:08:05', '2026-12-09 11:08:05'),
-(2, 2, 3, 'active', '2026-12-09 12:29:18', '2026-12-09 11:29:18', '2026-12-09 11:29:18');
+(2, 2, 3, 'active', '2026-12-09 12:29:18', '2026-12-09 11:29:18', '2026-12-09 11:29:18'),
+(3, 1, 4, 'active', '2026-12-10 08:49:31', '2026-12-10 07:49:31', '2026-12-10 07:49:31'),
+(4, 1, 5, 'active', '2026-12-10 08:49:32', '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(5, 1, 6, 'active', '2026-12-10 08:49:32', '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(6, 1, 7, 'active', '2026-12-10 08:49:32', '2026-12-10 07:49:32', '2026-12-10 07:49:32'),
+(7, 1, 8, 'active', '2026-12-10 08:49:33', '2026-12-10 07:49:33', '2026-12-10 07:49:33');
 
 -- --------------------------------------------------------
 
@@ -3253,6 +3726,13 @@ CREATE TABLE `tenant_settings` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `tenant_settings`
+--
+
+INSERT INTO `tenant_settings` (`id`, `tenant_id`, `key`, `value`, `created_at`, `updated_at`) VALUES
+(1, 1, 'document_branding', '{\"path\":\"institution-logos\\/1\\/92574761-e8ed-40b3-97f7-2531ebb5a9d1.png\",\"mime\":\"image\\/png\"}', '2026-12-11 10:57:19', '2026-12-11 10:57:19');
 
 -- --------------------------------------------------------
 
@@ -3375,7 +3855,7 @@ CREATE TABLE `usage_records` (
 CREATE TABLE `users` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `name` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `remember_token` varchar(100) DEFAULT NULL,
@@ -3383,17 +3863,23 @@ CREATE TABLE `users` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `must_change_password` tinyint(1) NOT NULL DEFAULT 0,
-  `credential_version` bigint(20) UNSIGNED NOT NULL DEFAULT 0
+  `credential_version` bigint(20) UNSIGNED NOT NULL DEFAULT 0,
+  `student_login_id` varchar(80) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `status`, `must_change_password`, `credential_version`) VALUES
-(1, 'emnexadmin', 'admin@eduvelis.com', NULL, '$2y$12$yaYmtnwOqQH7SAxS15RpMeKCQjLE1Vs76JEI4fMgytwB50wK1unVC', NULL, '2026-12-09 08:58:48', '2026-12-09 08:58:48', 'active', 0, 0),
-(2, 'Miracle Peter', 'miracle.kingsbranding@gmail.com', NULL, '$2y$12$JWmD1jA2GzSGkM.7C/PKNuIFLKIEDhxXwPvpDNfhz9Wl2MasEeNnG', NULL, '2026-12-09 11:08:05', '2026-12-09 12:06:57', 'active', 0, 0),
-(3, 'Edu Owner', 'eduvelis-centreadmin@gmail.com', NULL, '$2y$12$oXast9MZLxi1XUBMAoUlY.yyK0ebLPSRV4DfPXTFTGYvM/PpE.WeO', NULL, '2026-12-09 11:29:18', '2026-12-09 12:07:08', 'active', 0, 0);
+INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `status`, `must_change_password`, `credential_version`, `student_login_id`) VALUES
+(1, 'emnexadmin', 'admin@eduvelis.com', NULL, '$2y$12$yaYmtnwOqQH7SAxS15RpMeKCQjLE1Vs76JEI4fMgytwB50wK1unVC', NULL, '2026-12-09 08:58:48', '2026-12-09 08:58:48', 'active', 0, 0, NULL),
+(2, 'Miracle Peter', 'miracle.kingsbranding@gmail.com', NULL, '$2y$12$JWmD1jA2GzSGkM.7C/PKNuIFLKIEDhxXwPvpDNfhz9Wl2MasEeNnG', NULL, '2026-12-09 11:08:05', '2026-12-09 12:06:57', 'active', 0, 0, NULL),
+(3, 'Edu Owner', 'eduvelis-centreadmin@gmail.com', NULL, '$2y$12$oXast9MZLxi1XUBMAoUlY.yyK0ebLPSRV4DfPXTFTGYvM/PpE.WeO', NULL, '2026-12-09 11:29:18', '2026-12-09 12:07:08', 'active', 0, 0, NULL),
+(4, 'Daniel Adewale', 'eduvelis.demo1@example.com', NULL, '$2y$12$SQ2CelcTMmYbuIXnS6VzM.7KBerqmQKtSIF2z8PC9PUJmxlGvF7RC', NULL, '2026-12-10 07:49:31', '2026-12-11 08:19:59', 'active', 0, 0, 'EDTEST001'),
+(5, 'Esther Okafor', 'eduvelis.demo2@example.com', NULL, '$2y$12$AAQkDDMTQoLNlIsHQOAdfuxo27TRPmZKYvfaBPDgksLbefSj1LCJa', NULL, '2026-12-10 07:49:32', '2026-12-11 08:19:59', 'active', 0, 0, 'EDTEST002'),
+(6, 'Samuel Ibrahim', 'eduvelis.demo3@example.com', NULL, '$2y$12$jEZ3ZjOHdtSLzns0uAEAB.K8QfMQSAKa0yVEpytStvZ7l02zKDL/e', NULL, '2026-12-10 07:49:32', '2026-12-11 08:19:59', 'active', 0, 0, 'EDTEST003'),
+(7, 'Grace Eze', 'eduvelis.demo4@example.com', NULL, '$2y$12$Z8LJ4IcHhD8mxi.wJPpBpebDd2X2xcysn1iyrHRzRaR8cDPi/.WoG', 'v9QAfPrf8vIR36HLopq2NlCqak6GzHw7VroQrkYjfK5Hli0UWnKcvM8NnxjB', '2026-12-10 07:49:32', '2026-12-12 09:33:39', 'active', 0, 2, 'EDTEST004'),
+(8, 'David Bello', 'eduvelis.demo5@example.com', NULL, '$2y$12$mybCMAWdK5jJ0SImUJ8jP.QJo94dwIsozKytJRI/LABPJYrkJIJDi', 'WoWwkEcd99hnyq0LPVJ213NMC08T1iQojqhcgrlnfsdyuz7gG5v6MJKYHQaq', '2026-12-10 07:49:33', '2026-12-11 08:19:59', 'active', 0, 4, 'EDTEST005');
 
 -- --------------------------------------------------------
 
@@ -3474,6 +3960,13 @@ ALTER TABLE `activity_logs`
   ADD UNIQUE KEY `uq_265ed6a4a69693023c44` (`tenant_id`,`id`),
   ADD KEY `fk_e034d0446d4d27a2ae62` (`tenant_id`,`actor_membership_id`),
   ADD KEY `activity_logs_module_created_at_index` (`module`,`created_at`);
+
+--
+-- Indexes for table `ai_grading_requests`
+--
+ALTER TABLE `ai_grading_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `ai_grade_tenant_date` (`tenant_id`,`created_at`);
 
 --
 -- Indexes for table `announcements`
@@ -3568,9 +4061,10 @@ ALTER TABLE `candidate_academic_enrolments`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_acad_5c0834738c13b1aa2733` (`tenant_id`,`id`),
   ADD UNIQUE KEY `academic_enrolment_unique` (`tenant_id`,`candidate_profile_id`,`academic_session_id`,`programme_id`,`level_id`),
-  ADD KEY `fk_acad_91b1e97f1c79574a9557` (`tenant_id`,`programme_id`),
-  ADD KEY `fk_acad_1d4a399768128e3212cc` (`tenant_id`,`level_id`),
-  ADD KEY `fk_acad_d305f77d03cf3cb99ea6` (`tenant_id`,`academic_session_id`);
+  ADD UNIQUE KEY `uq_acad_enr_nullable` (`tenant_id`,`candidate_profile_id`,`norm_programme_id`,`norm_level_id`,`norm_academic_session_id`),
+  ADD KEY `fk_flex_91b1e97f1c79574a9557` (`tenant_id`,`programme_id`),
+  ADD KEY `fk_flex_1d4a399768128e3212cc` (`tenant_id`,`level_id`),
+  ADD KEY `fk_flex_d305f77d03cf3cb99ea6` (`tenant_id`,`academic_session_id`);
 
 --
 -- Indexes for table `candidate_groups`
@@ -4385,9 +4879,10 @@ ALTER TABLE `programme_subjects`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_acad_424a77010a5914c3b9d5` (`tenant_id`,`id`),
   ADD UNIQUE KEY `academic_curriculum_unique` (`tenant_id`,`programme_id`,`subject_id`,`level_id`,`academic_period_id`),
-  ADD KEY `fk_acad_25caf567052450ad99a8` (`tenant_id`,`subject_id`),
-  ADD KEY `fk_acad_7da5cd1735fe1077c7f4` (`tenant_id`,`level_id`),
-  ADD KEY `fk_acad_1f25765b9d8c3bbf95e7` (`tenant_id`,`academic_period_id`);
+  ADD UNIQUE KEY `uq_acad_map_nullable` (`tenant_id`,`subject_id`,`norm_programme_id`,`norm_level_id`,`norm_academic_session_id`,`norm_academic_period_id`),
+  ADD KEY `fk_acad_map_session` (`tenant_id`,`academic_session_id`),
+  ADD KEY `fk_flex_7da5cd1735fe1077c7f4` (`tenant_id`,`level_id`),
+  ADD KEY `fk_flex_1f25765b9d8c3bbf95e7` (`tenant_id`,`academic_period_id`);
 
 --
 -- Indexes for table `questions`
@@ -4713,6 +5208,7 @@ ALTER TABLE `usage_records`
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `users_email_unique` (`email`),
+  ADD UNIQUE KEY `users_student_login_id_uq` (`student_login_id`),
   ADD KEY `users_status_index` (`status`);
 
 --
@@ -4738,13 +5234,13 @@ ALTER TABLE `webhook_events`
 -- AUTO_INCREMENT for table `academic_configurations`
 --
 ALTER TABLE `academic_configurations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `academic_levels`
 --
 ALTER TABLE `academic_levels`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `academic_periods`
@@ -4756,13 +5252,19 @@ ALTER TABLE `academic_periods`
 -- AUTO_INCREMENT for table `academic_sessions`
 --
 ALTER TABLE `academic_sessions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `activity_logs`
 --
 ALTER TABLE `activity_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=39;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=115;
+
+--
+-- AUTO_INCREMENT for table `ai_grading_requests`
+--
+ALTER TABLE `ai_grading_requests`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `announcements`
@@ -4792,19 +5294,19 @@ ALTER TABLE `assignment_submissions`
 -- AUTO_INCREMENT for table `attempt_answers`
 --
 ALTER TABLE `attempt_answers`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- AUTO_INCREMENT for table `attempt_events`
 --
 ALTER TABLE `attempt_events`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `attempt_questions`
 --
 ALTER TABLE `attempt_questions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- AUTO_INCREMENT for table `bundle_items`
@@ -4816,25 +5318,25 @@ ALTER TABLE `bundle_items`
 -- AUTO_INCREMENT for table `candidate_academic_enrolments`
 --
 ALTER TABLE `candidate_academic_enrolments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `candidate_groups`
 --
 ALTER TABLE `candidate_groups`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `candidate_group_members`
 --
 ALTER TABLE `candidate_group_members`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `candidate_profiles`
 --
 ALTER TABLE `candidate_profiles`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `candidate_subject_registrations`
@@ -4972,7 +5474,7 @@ ALTER TABLE `course_sections`
 -- AUTO_INCREMENT for table `departments`
 --
 ALTER TABLE `departments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `discounts`
@@ -5008,7 +5510,7 @@ ALTER TABLE `enrollments`
 -- AUTO_INCREMENT for table `examinations`
 --
 ALTER TABLE `examinations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `exam_access_codes`
@@ -5020,13 +5522,13 @@ ALTER TABLE `exam_access_codes`
 -- AUTO_INCREMENT for table `exam_assignments`
 --
 ALTER TABLE `exam_assignments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `exam_attempts`
 --
 ALTER TABLE `exam_attempts`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `exam_batches`
@@ -5056,25 +5558,25 @@ ALTER TABLE `exam_incidents`
 -- AUTO_INCREMENT for table `exam_pool_versions`
 --
 ALTER TABLE `exam_pool_versions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
 -- AUTO_INCREMENT for table `exam_questions`
 --
 ALTER TABLE `exam_questions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `exam_question_pools`
 --
 ALTER TABLE `exam_question_pools`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `exam_results`
 --
 ALTER TABLE `exam_results`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `exam_result_adjustments`
@@ -5086,13 +5588,13 @@ ALTER TABLE `exam_result_adjustments`
 -- AUTO_INCREMENT for table `exam_schedules`
 --
 ALTER TABLE `exam_schedules`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `exam_sections`
 --
 ALTER TABLE `exam_sections`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `faculties`
@@ -5116,13 +5618,13 @@ ALTER TABLE `faqs`
 -- AUTO_INCREMENT for table `features`
 --
 ALTER TABLE `features`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
 -- AUTO_INCREMENT for table `feature_dependencies`
 --
 ALTER TABLE `feature_dependencies`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `feature_prices`
@@ -5236,7 +5738,7 @@ ALTER TABLE `messages`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT for table `modules`
@@ -5290,13 +5792,13 @@ ALTER TABLE `payment_methods`
 -- AUTO_INCREMENT for table `permissions`
 --
 ALTER TABLE `permissions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=230;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=238;
 
 --
 -- AUTO_INCREMENT for table `platform_activity_logs`
 --
 ALTER TABLE `platform_activity_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=63;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=88;
 
 --
 -- AUTO_INCREMENT for table `platform_roles`
@@ -5356,7 +5858,7 @@ ALTER TABLE `product_files`
 -- AUTO_INCREMENT for table `programmes`
 --
 ALTER TABLE `programmes`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `programme_subjects`
@@ -5530,7 +6032,7 @@ ALTER TABLE `tenant_features`
 -- AUTO_INCREMENT for table `tenant_memberships`
 --
 ALTER TABLE `tenant_memberships`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `tenant_notifications`
@@ -5542,7 +6044,7 @@ ALTER TABLE `tenant_notifications`
 -- AUTO_INCREMENT for table `tenant_settings`
 --
 ALTER TABLE `tenant_settings`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `testimonials`
@@ -5584,7 +6086,7 @@ ALTER TABLE `usage_records`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `video_assets`
@@ -5633,6 +6135,12 @@ ALTER TABLE `academic_sessions`
 ALTER TABLE `activity_logs`
   ADD CONSTRAINT `activity_logs_tenant_id_foreign` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`),
   ADD CONSTRAINT `fk_e034d0446d4d27a2ae62` FOREIGN KEY (`tenant_id`,`actor_membership_id`) REFERENCES `tenant_memberships` (`tenant_id`, `id`);
+
+--
+-- Constraints for table `ai_grading_requests`
+--
+ALTER TABLE `ai_grading_requests`
+  ADD CONSTRAINT `ai_grading_requests_tenant_id_foreign` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`);
 
 --
 -- Constraints for table `announcements`
@@ -5702,11 +6210,11 @@ ALTER TABLE `bundle_items`
 -- Constraints for table `candidate_academic_enrolments`
 --
 ALTER TABLE `candidate_academic_enrolments`
-  ADD CONSTRAINT `fk_acad_1d4a399768128e3212cc` FOREIGN KEY (`tenant_id`,`level_id`) REFERENCES `academic_levels` (`tenant_id`, `id`),
-  ADD CONSTRAINT `fk_acad_91b1e97f1c79574a9557` FOREIGN KEY (`tenant_id`,`programme_id`) REFERENCES `programmes` (`tenant_id`, `id`),
   ADD CONSTRAINT `fk_acad_9f6b10675cf633c3e304` FOREIGN KEY (`tenant_id`,`candidate_profile_id`) REFERENCES `candidate_profiles` (`tenant_id`, `id`),
-  ADD CONSTRAINT `fk_acad_d305f77d03cf3cb99ea6` FOREIGN KEY (`tenant_id`,`academic_session_id`) REFERENCES `academic_sessions` (`tenant_id`, `id`),
-  ADD CONSTRAINT `fk_acad_da03db2a159c8f8fe44e` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`);
+  ADD CONSTRAINT `fk_acad_da03db2a159c8f8fe44e` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`),
+  ADD CONSTRAINT `fk_flex_1d4a399768128e3212cc` FOREIGN KEY (`tenant_id`,`level_id`) REFERENCES `academic_levels` (`tenant_id`, `id`),
+  ADD CONSTRAINT `fk_flex_91b1e97f1c79574a9557` FOREIGN KEY (`tenant_id`,`programme_id`) REFERENCES `programmes` (`tenant_id`, `id`),
+  ADD CONSTRAINT `fk_flex_d305f77d03cf3cb99ea6` FOREIGN KEY (`tenant_id`,`academic_session_id`) REFERENCES `academic_sessions` (`tenant_id`, `id`);
 
 --
 -- Constraints for table `candidate_groups`
@@ -6336,11 +6844,12 @@ ALTER TABLE `programmes`
 -- Constraints for table `programme_subjects`
 --
 ALTER TABLE `programme_subjects`
-  ADD CONSTRAINT `fk_acad_1f25765b9d8c3bbf95e7` FOREIGN KEY (`tenant_id`,`academic_period_id`) REFERENCES `academic_periods` (`tenant_id`, `id`),
   ADD CONSTRAINT `fk_acad_25caf567052450ad99a8` FOREIGN KEY (`tenant_id`,`subject_id`) REFERENCES `subjects` (`tenant_id`, `id`),
-  ADD CONSTRAINT `fk_acad_4e1ebceb068d2a3d66c3` FOREIGN KEY (`tenant_id`,`programme_id`) REFERENCES `programmes` (`tenant_id`, `id`),
-  ADD CONSTRAINT `fk_acad_7da5cd1735fe1077c7f4` FOREIGN KEY (`tenant_id`,`level_id`) REFERENCES `academic_levels` (`tenant_id`, `id`),
-  ADD CONSTRAINT `fk_acad_84858df964a57aa3e565` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`);
+  ADD CONSTRAINT `fk_acad_84858df964a57aa3e565` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`),
+  ADD CONSTRAINT `fk_acad_map_session` FOREIGN KEY (`tenant_id`,`academic_session_id`) REFERENCES `academic_sessions` (`tenant_id`, `id`),
+  ADD CONSTRAINT `fk_flex_1f25765b9d8c3bbf95e7` FOREIGN KEY (`tenant_id`,`academic_period_id`) REFERENCES `academic_periods` (`tenant_id`, `id`),
+  ADD CONSTRAINT `fk_flex_4e1ebceb068d2a3d66c3` FOREIGN KEY (`tenant_id`,`programme_id`) REFERENCES `programmes` (`tenant_id`, `id`),
+  ADD CONSTRAINT `fk_flex_7da5cd1735fe1077c7f4` FOREIGN KEY (`tenant_id`,`level_id`) REFERENCES `academic_levels` (`tenant_id`, `id`);
 
 --
 -- Constraints for table `questions`

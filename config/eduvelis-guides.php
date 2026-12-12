@@ -470,7 +470,7 @@ return json_decode(<<<'JSON'
     "steps": [
       "Open Question Bank and choose Subjects, Topics or Question banks.",
       "Apply academic filters if appropriate and click View questions on the desired classification.",
-      "Add a question or import a spreadsheet; configure type, answers, marks and explanation.",
+      "Add a question or import a spreadsheet; configure type, answers, marks and explanation. For short answers and essays, expand Grading configuration and choose manual, accepted answers, structured criteria or hybrid.",
       "Preview questions and use Edit to correct content; a new version is created.",
       "Use Lock or Unlock to protect content, and Enable or Disable to control selection.",
       "Select questions on the current page, choose Change access mode, select the desired mode and Apply selected. Check each question’s effective practice and exam eligibility. Delete only eligible unused questions."
@@ -488,7 +488,7 @@ return json_decode(<<<'JSON'
       "Create the subject, topics and bank before importing.",
       "Open Import questions and download the template for the intended classification.",
       "Populate the template with exact subject code, bank and topic names, type, question text, difficulty, marks and answer details.",
-      "Separate options and correct option positions with pipes; use one-based correct positions.",
+      "Separate options and correct option positions with pipes; use one-based correct positions. Optional Grading Method and Marking Criteria columns support flexible grading. Old templates remain valid.",
       "Upload, validate and review rejected rows, then confirm eligible rows.",
       "Open the target classification and verify question types and answers."
     ],
@@ -781,15 +781,44 @@ return json_decode(<<<'JSON'
     "steps": [
       "Open CBT → Live Monitoring. Select a scheduled examination and Apply filters.",
       "Review attendance and per-attempt progress. Auto-refresh pauses while intervention details are open.",
-      "Configure fullscreen and browser activity recording if required; notify candidates first.",
+      "Fullscreen is mandatory for examinations and practice. Configure optional browser activity recording; notify candidates first.",
       "Open Intervene to record an incident, send a warning, grant extra time or force submission, depending on your role. Enter a reason and confirm.",
       "Extra time is limited to 1–30 minutes per intervention and cannot exceed the schedule closing time.",
       "Filter by candidate to review the activity timeline; export attendance or activity CSV using the export permission."
     ],
-    "notes": "Browser signals are not proof of malpractice. Fullscreen may need to be restored after navigation; it is not a secure browser. Force submission uses server-saved responses only.",
+    "notes": "Browser signals are not proof of malpractice. Question navigation uses AJAX and stays fullscreen. Candidates restore fullscreen if they exit or reopen an attempt; it is not a secure browser. Force submission uses server-saved responses only.",
     "troubleshooting": "Missing menu: activate Exam Monitoring and Scheduled Exams, then check your role. No recent contact: check connectivity. If extra time exceeds the window, ask an authorised scheduler to reschedule before the attempt expires.",
     "video": "live-monitoring.mp4",
     "video_label": "Illustrated live monitoring walkthrough"
+  },
+  "cbt.results.grading": {
+    "title": "Manual grading",
+    "scope": "Client Admin and organisation-specific Super Admin",
+    "steps": [
+      "Open Results & Reports → Examination results → Manual grading queue.",
+      "Open Grade script for a submitted attempt. Compare each frozen response to the available marking guidance. Hybrid questions show a rule-based suggestion. If AI-assisted grading is entitled and configured, an authorised examiner can request an external suggestion after confirming permission to share the response.",
+      "Review any suggested score and enter the final marks yourself from zero to the question maximum. Leave ungraded answers blank to skip. Save the current page before navigating.",
+      "Enter a reason and save. Once all subjective responses have marks, the final result is recalculated.",
+      "To correct existing marks, use a role with regrading permission. Corrected final results must be released again."
+    ],
+    "notes": "Objective marks and candidate responses are not changed. Blank subjective responses already score zero. Grader feedback follows answer-review visibility.",
+    "troubleshooting": "Missing Grade script: check scheduled examination entitlement and manual-grade permission. Stale mark: reopen the script to retrieve current grades before retrying.",
+    "video": "flexible-grading.mp4",
+    "video_label": "Illustrated flexible grading walkthrough"
+  },
+  "cbt.results.analytics": {
+    "title": "Advanced result analytics",
+    "scope": "Client Admin and organisation-specific Super Admin",
+    "steps": [
+      "Open examination or practice results and select Advanced analytics.",
+      "Choose an assessment and generate analytics.",
+      "Review graded attempt counts, unique candidates, mean score, pass rate and distribution.",
+      "Review question version performance and exposures. Retakes count separately."
+    ],
+    "notes": "Pending and active attempts are excluded; item credit is normalised by the allocated marks and may be negative.",
+    "troubleshooting": "Missing analytics: enable Advanced Results and grant generate permission. Empty report: select an assessment with fully graded attempts.",
+    "video": "manual-grading.mp4",
+    "video_label": "Illustrated grading and analytics walkthrough"
   }
 }
 JSON, true, 512, JSON_THROW_ON_ERROR);

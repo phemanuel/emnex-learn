@@ -32,10 +32,12 @@ $import=$can('create')&&$access->allows('cbt.question_import.import');
 <section id="qb-options"><h2>Answer options</h2><p class="qb-muted">Enter 2–12 options and tick the correct answer(s). True/False uses fixed options 1=True, 2=False.</p>
 <?php $opts=$value('options',[]);$correct=array_map('intval',(array)$value('correct',[]));for($i=0;$i<12;$i++) { ?><div class="qb-option"><span>{{ $i+1 }}</span><input name="options[{{ $i }}]" value="{{ $opts[$i]??'' }}" placeholder="Option {{ $i+1 }}" aria-label="Option {{ $i+1 }}"><label><input type="checkbox" name="correct[]" value="{{ $i+1 }}" {{ in_array($i+1,$correct,true)?'checked':'' }}> Correct</label></div><?php } ?>
 </section>
-<label id="qb-accepted">Accepted answers (one per line, for fill in the blank)<textarea name="accepted" rows="3">{{ $value('accepted') }}</textarea></label>
+<details id="qb-grading" class="ev-compact-native" open><summary>Grading configuration</summary><label>Grading method<select name="grading_method" id="qb-grading-method"><?php foreach(['manual'=>'Manual grading','exact'=>'Automatic — accepted answers (short answer only)','criteria'=>'Automatic — structured answer points','hybrid'=>'Hybrid — suggested score, examiner approval'] as $k=>$label) { ?><option value="{{ $k }}" {{ $value('grading_method','manual')===$k?'selected':'' }}>{{ $label }}</option><?php } ?></select></label><div id="qb-criteria"><label>Marking criteria (one per line)<textarea name="criteria_text" rows="4" maxlength="12000" placeholder="1 | keyboard
+2 | processor | CPU">{{ $value('criteria_text') }}</textarea></label><p>Use weight | accepted answer | alternative. Weights are relative to the examination marks. Ask candidates to separate answer points with commas, semicolons or new lines. Automatic criteria use exact item matching, not essay comprehension. Use hybrid for free prose.</p></div></details>
+<label id="qb-accepted">Accepted answers (one per line)<textarea name="accepted" rows="3">{{ $value('accepted') }}</textarea></label>
 <label>Explanation / model answer / marking notes<textarea name="explanation" rows="4">{{ $value('explanation') }}</textarea></label>
 <div class="qb-actions"><button class="cat-primary">Save question</button><a class="cat-secondary" href="{{ $url('index') }}">Cancel</a></div></form>
 @endsection
 @push('scripts')
-<script src="{{ asset('js/eduvelis-questions.js') }}" defer></script>
+<script src="{{ asset('js/eduvelis-questions.js').'?v=483' }}" defer></script>
 @endpush

@@ -1,0 +1,76 @@
+/* Eduvelis shared readability and compact spacing. Do not override semantic status
+   colours, modal visibility, assessment layout, print layout or hidden attributes. */
+@media screen {
+:root{--ev-muted:#475569;--ev-secondary:#475569}
+body:has(.ev-shell),body:has(.cp-main),body.em-login,body.recovery-body{font-size:15px;line-height:1.5}
+.ev-content{font-size:15px;line-height:1.5;padding:clamp(14px,2vw,24px)}
+.ev-content h1{font-size:clamp(23px,2vw,28px);line-height:1.25}
+.ev-content h2{font-size:18px;line-height:1.35}
+.ev-content h3{font-size:16px;line-height:1.4}
+.ev-content h4{font-size:15px;line-height:1.4}
+.ev-content :is(.ex-card,.qb-panel,.ev-card,.client-panel,.ep-panel){padding:14px;margin-bottom:12px}
+.ev-content .qb-panel{margin-top:12px}
+.ev-content :is(.ex-grid,.qb-grid,.ep-grid,.ca-grid,.client-detail-grid,.client-feature-grid,.ex-stats,.qb-stats){gap:10px}
+.ev-content :is(.ex-heading,.ev-page-heading){margin-bottom:14px}
+.ev-content :is(.ex-form,.ep-form){margin:8px 0}
+.ev-content :is(.ex-card,.qb-panel,.ev-card,.client-panel,.ep-panel) label{font-size:14px;font-weight:550;line-height:1.45;margin-bottom:8px}
+.ev-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea),.recovery-form :is(input,select,textarea),.login-form :is(input,select,textarea){font-size:15px;line-height:1.45}
+.ev-content :is(.ex-btn,.ex-outline,.ex-danger,.ev-btn,.cat-primary,.cat-secondary){font-size:14px;min-height:38px;line-height:1.35}
+.ev-content table,.ev-content .client-table,.ev-content .ex-table table{font-size:14px;line-height:1.45}
+.ev-content :is(th,td){padding:9px 10px;vertical-align:top}
+.ev-content small,.ev-content :is(.qb-muted,.er-muted,.cat-note,.ex-mark-note,.ev-note,.ev-empty p,.ev-page-heading p,.ev-card-heading p,.ev-stat small){font-size:13px;line-height:1.5}
+.ev-content :is(.qb-muted,.er-muted,.cat-note,.ex-mark-note,.ev-note,.ev-page-heading p,.ev-card-heading p,.ex-table small,.qb-table small,.ev-stat small){color:#475569}
+.ev-content .ex-card > p,.ev-content .ex-heading p{color:#475569}
+.ev-content .ev-status,.ev-content .ev-stat-top,.ev-content .ev-chart-col{font-size:13px}
+.ev-content .ev-eyebrow,.ev-content .er-kicker{font-size:12px}
+.ev-content .ex-stats>div,.ev-content .qb-stats article{padding:13px;font-size:14px}
+.ev-sidebar .ev-nav-link{font-size:14px;padding:9px 10px}
+.ev-sidebar .ev-nav-label,.ev-sidebar .ev-brand small{font-size:12px;color:#CBD5E1}
+.ev-breadcrumb,.ev-profile-name small,.ev-footer{font-size:13px}
+.ev-content .ev-guide-context{font-size:13px}
+.ev-content .ev-module-guide{margin-bottom:12px}
+.ev-content .ev-guide-body{font-size:14px;line-height:1.55}
+.ev-content :is(.ex-line,.qb-tax-row){padding:8px 0;gap:10px}
+.ev-content .ex-line{flex-wrap:wrap;overflow-wrap:anywhere}
+.ev-content :is(.ex-card,.qb-panel) textarea{min-height:64px}
+.ev-content :is(.ev-panel-disclosure,.ev-exam-section,.ev-compact-native)>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:38px;color:#0F172A;font-weight:650;overflow-wrap:anywhere}
+.ev-content :is(.ev-panel-disclosure,.ev-exam-section,.ev-compact-native)>summary::-webkit-details-marker{display:none}
+:is(.ev-content,.cp-main) .ev-panel-disclosure>summary::after,.ev-content :is(.ev-exam-section,.ev-compact-native)>summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid #3730A3;border-bottom:2px solid #3730A3;transform:rotate(45deg);flex:none}
+:is(.ev-content,.cp-main) .ev-panel-disclosure[open]>summary::after,.ev-content :is(.ev-exam-section,.ev-compact-native)[open]>summary::after{transform:rotate(225deg)}
+:is(.ev-content,.cp-main) .ev-panel-disclosure>summary :is(h2,h3){margin:0;flex:1;font-size:17px;line-height:1.4}
+:is(.ev-content,.cp-main) .ev-panel-disclosure[open]>.ev-panel-body{border-top:1px solid #E2E8F0;padding-top:12px;margin-top:8px}
+.ev-content .ev-exam-section{border:1px solid #C7D2FE;border-radius:10px;margin:10px 0;background:#fff;scroll-margin-top:90px}
+.ev-content .ev-exam-section>summary{padding:12px 14px;background:#EEF2FF;border-radius:9px;flex-wrap:wrap}
+.ev-content .ev-exam-section[open]>summary{border-radius:9px 9px 0 0;border-bottom:1px solid #C7D2FE}
+.ev-section-title{font-size:16px;color:#312E81;flex:1;min-width:150px}
+.ev-section-meta{font-size:14px;color:#3730A3;font-weight:550}
+.ev-section-body{padding:12px 14px;min-width:0}
+.ev-content .ev-compact-native{border:1px solid #E2E8F0;border-radius:8px;padding:7px 12px;margin:10px 0}
+.ev-compact-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ev-content :is(#exam-sections,#manual-question-browser,#exam-schedules){scroll-margin-top:90px}
+:is(.ev-content,.cp-main) summary:focus-visible{outline:3px solid #4F46E5;outline-offset:3px;border-radius:5px}
+.cp-main:not(:has(#cp-timer,#cp-answer)){padding-top:18px;padding-bottom:18px}
+.cp-main:not(:has(#cp-timer,#cp-answer)) .cp-card{padding:15px}
+.cp-main:not(:has(#cp-timer,#cp-answer)) .cp-grid{gap:10px;margin:12px 0}
+.cp-main .cp-muted,.cp-main #cp-save-status:not([data-error=true]){font-size:14px;color:#475569}
+.cp-main .cp-kicker,.cp-main .sp-kicker,.cp-main .cp-card small{font-size:13px}
+.cp-main .ev-panel-disclosure>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:38px}
+.cp-main .ev-panel-disclosure>summary::-webkit-details-marker{display:none}
+.sp-nav a,.sp-account-name small,.sp-footer{font-size:14px}
+.login-form label,.recovery-form label{font-size:14px;line-height:1.5}
+@media(max-width:600px){.ev-content{padding:12px}.ev-section-meta{flex:1 1 100%;order:3}.ev-content .ev-exam-section>summary{padding:10px}.ev-content .ev-section-body{padding:10px}.ev-content :is(.ex-card,.qb-panel,.ev-card,.client-panel,.ep-panel){padding:12px}}
+}
+@media screen {
+.ev-compact-actions[hidden]{display:none!important}
+.ev-content .ev-grade-disclosure{padding:10px 14px}
+.ev-content .ev-grade-disclosure[open]>summary{border-bottom:1px solid #E2E8F0;padding-bottom:8px}
+.ev-content .ev-grade-disclosure>.ev-section-body{padding:8px 0 0}
+.cp-main .ev-review-disclosure>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:34px;flex-wrap:wrap}
+.cp-main .ev-review-disclosure>summary::-webkit-details-marker{display:none}
+.cp-main .ev-review-disclosure>summary::after{content:'';width:9px;height:9px;border-right:2px solid #3730A3;border-bottom:2px solid #3730A3;transform:rotate(45deg);margin-left:auto;flex:none}
+.cp-main .ev-review-disclosure[open]>summary::after{transform:rotate(225deg)}
+.cp-main .ev-review-disclosure[open]>.ev-review-disclosure-body{border-top:1px solid #E2E8F0;padding-top:9px;margin-top:8px}
+.cp-main .ev-review-disclosure[hidden]{display:none!important}
+.cp-main .ev-review-title small,.cp-main .ev-review-option small{font-size:14px;color:#475569}
+.ws-body{font-size:15px;line-height:1.5}.ws-body .ws-kicker,.ws-body .ws-count,.ws-body .ws-footer{font-size:14px}
+}

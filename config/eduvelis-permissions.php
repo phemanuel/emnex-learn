@@ -19,7 +19,8 @@ return [
   'tenant.activity.details'=>true, 'tenant.activity.export'=>false, 'tenant.settings.edit'=>true,
  ],
  'features'=>[
-  'cbt.core'=>'access view attempt submit results_view results_release',
+  'cbt.ai_grading'=>'suggest',
+  'cbt.core'=>'access view attempt submit results_view results_release manual_grade manual_regrade',
   'cbt.candidates'=>'access view create edit deactivate import export groups_manage reset_password',
   'cbt.question_bank'=>'access view create edit delete export lock availability purge',
   'cbt.question_import'=>'access import',
@@ -49,7 +50,7 @@ return [
   'analytics.advanced'=>'access view generate export',
  ],
  // Explicitly list implemented feature actions here as they are delivered.
- 'implemented_feature_permissions'=>['cbt.exam_monitoring.access','cbt.exam_monitoring.monitor','cbt.exam_monitoring.flag','cbt.exam_monitoring.terminate_attempt','cbt.exam_monitoring.configure','cbt.exam_monitoring.grant_extra_time','cbt.exam_monitoring.export','cbt.core.results_view','cbt.core.results_release','cbt.advanced_results.export','cbt.practice_tests.view','cbt.practice_tests.create','cbt.practice_tests.edit','cbt.practice_tests.publish','cbt.practice_tests.delete','cbt.candidates.view','cbt.candidates.create','cbt.candidates.edit','cbt.candidates.deactivate','cbt.candidates.export','cbt.candidates.groups_manage','cbt.candidates.import','cbt.candidates.reset_password','cbt.question_bank.view','cbt.question_bank.create','cbt.question_bank.edit','cbt.question_bank.delete','cbt.question_bank.export','cbt.question_bank.lock','cbt.question_bank.availability','cbt.question_bank.purge','cbt.question_import.import','cbt.scheduled_exams.view','cbt.scheduled_exams.create','cbt.scheduled_exams.edit','cbt.scheduled_exams.delete','cbt.scheduled_exams.publish','cbt.scheduled_exams.schedule','cbt.scheduled_exams.cancel','cbt.scheduled_exams.assign'],
+ 'implemented_feature_permissions'=>['cbt.ai_grading.suggest','cbt.core.manual_grade','cbt.core.manual_regrade','cbt.advanced_results.generate','cbt.exam_monitoring.access','cbt.exam_monitoring.monitor','cbt.exam_monitoring.flag','cbt.exam_monitoring.terminate_attempt','cbt.exam_monitoring.configure','cbt.exam_monitoring.grant_extra_time','cbt.exam_monitoring.export','cbt.core.results_view','cbt.core.results_release','cbt.advanced_results.export','cbt.practice_tests.view','cbt.practice_tests.create','cbt.practice_tests.edit','cbt.practice_tests.publish','cbt.practice_tests.delete','cbt.candidates.view','cbt.candidates.create','cbt.candidates.edit','cbt.candidates.deactivate','cbt.candidates.export','cbt.candidates.groups_manage','cbt.candidates.import','cbt.candidates.reset_password','cbt.question_bank.view','cbt.question_bank.create','cbt.question_bank.edit','cbt.question_bank.delete','cbt.question_bank.export','cbt.question_bank.lock','cbt.question_bank.availability','cbt.question_bank.purge','cbt.question_import.import','cbt.scheduled_exams.view','cbt.scheduled_exams.create','cbt.scheduled_exams.edit','cbt.scheduled_exams.delete','cbt.scheduled_exams.publish','cbt.scheduled_exams.schedule','cbt.scheduled_exams.cancel','cbt.scheduled_exams.assign'],
  'role_templates'=>[
   'examination_officer'=>['admin.dashboard','cbt.candidates.*','cbt.question_bank.*','cbt.scheduled_exams.*'],
   'question_bank_manager'=>['admin.dashboard','cbt.question_bank.*','cbt.question_import.*'],

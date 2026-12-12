@@ -1,5 +1,5 @@
 <?php
-require __DIR__.'/../app/Services/Cbt/AttemptFinalizer.php';require __DIR__.'/../app/Services/Cbt/ResultVisibility.php';require __DIR__.'/../app/Services/Cbt/AttemptReview.php';
+require_once __DIR__.'/../app/Services/Cbt/FlexibleGrading.php';require __DIR__.'/../app/Services/Cbt/AttemptFinalizer.php';require __DIR__.'/../app/Services/Cbt/ResultVisibility.php';require __DIR__.'/../app/Services/Cbt/AttemptReview.php';
 use App\Services\Cbt\AttemptReview;
 $q=(object)['id'=>1,'position'=>2,'marks'=>2,'score'=>0,'question_snapshot'=>json_encode(['type'=>'single_choice','body'=>'Test','options'=>[['id'=>4,'body'=>'Wrong'],['id'=>3,'body'=>'Right']],'attachments'=>[9]]),'grading_snapshot'=>json_encode(['correct'=>[3],'explanation'=>'Reason']),'response'=>json_encode(['value'=>[4]])];
 $checks=0;$check=function($ok,$name)use(&$checks){if(!$ok)throw new RuntimeException($name);$checks++;};

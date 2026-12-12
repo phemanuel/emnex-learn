@@ -8,6 +8,12 @@
     <script src="{{ asset('js/eduvelis-admin.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('css/eduvelis-operational.css') }}">
     @stack('styles')
+
+<!-- eduvelis-compact-interface:start -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-compact.css') }}?v=481">
+<meta name="ev-compact-errors" content="{{ isset($errors)&&$errors->any()?'1':'0' }}">
+<script defer src="{{ asset('js/eduvelis-compact.js') }}?v=481"></script>
+<!-- eduvelis-compact-interface:end -->
 </head>
 <body>
 <?php

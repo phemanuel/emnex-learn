@@ -1,5 +1,5 @@
 <?php
-require __DIR__.'/../app/Services/Cbt/AttemptFinalizer.php';
+require_once __DIR__.'/../app/Services/Cbt/FlexibleGrading.php';require __DIR__.'/../app/Services/Cbt/AttemptFinalizer.php';
 require __DIR__.'/../app/Services/Cbt/ResultVisibility.php';
 use App\Services\Cbt\ResultVisibility as R;
 $n=0;$check=function($condition,$name)use(&$n){if(!$condition)throw new RuntimeException('FAIL: '.$name);$n++;echo "PASS: $name\n";};

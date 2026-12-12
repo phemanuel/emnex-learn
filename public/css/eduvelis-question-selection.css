@@ -1,0 +1,16 @@
+.ev-question-type-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 6px;line-height:1.35;font-size:14px}
+.ev-question-type{display:inline-block;padding:3px 8px;border-radius:5px;font-weight:650;font-size:14px;line-height:1.35;color:#334155;background:#f1f5f9;border:1px solid #cbd5e1}
+.ev-question-type--automatic{background:#eef2ff;color:#312e81;border-color:#c7d2fe}
+.ev-question-type--manual{background:#fff7ed;color:#9a3412;border-color:#fed7aa}
+.ev-question-grading{font-size:14px;color:#475569;font-weight:500}
+#manual-question-browser .ev-question-selection-table table{table-layout:fixed;width:100%;min-width:660px}
+#manual-question-browser .ev-question-select-col{width:64px}
+#manual-question-browser .ev-question-action-col{width: min(34%, 360px)}
+#manual-question-browser .ev-question-selection-table th,#manual-question-browser .ev-question-selection-table td{padding:10px 8px;vertical-align:top;overflow-wrap:anywhere}
+#manual-question-browser .ev-question-selection-table .ex-form{margin:0;display:grid;gap:6px}
+#manual-question-browser .ev-question-selection-table .ex-form label{margin:0;gap:3px}
+#manual-question-browser .ev-question-selection-table .ex-form input,#manual-question-browser .ev-question-selection-table .ex-form select{padding:7px 9px}
+#manual-question-browser .ev-question-selection-table .ex-check{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;font-size:13px;line-height:1.3}
+#manual-question-browser .ev-question-selection-table .ex-math{font-size:15px;color:#0f172a;line-height:1.5}
+#manual-question-browser .ev-question-selection-table td small{font-size:14px;color:#475569;line-height:1.4}
+#manual-question-browser .ev-question-selection-table td small.ex-restriction{color:#991b1b}

@@ -8,9 +8,10 @@
 <div class="cp-card er-result-panel">@include('candidate.result-summary',['item'=>$item])<div class="er-actions"><a class="cp-button" href="{{ route('candidate.results.index',['tenantSlug'=>$slug,'mode'=>$mode]) }}">View all my attempts</a><a class="cp-button cp-secondary" href="{{ route('candidate.cbt',['tenantSlug'=>$slug]) }}">Return to CBT workspace</a></div></div>
 <?php if($reviewAllowed) { ?>
 <link rel="stylesheet" href="{{ asset('css/eduvelis-review.css') }}">
-<div class="cp-card" id="cp-math"><h2>Review your answers</h2><p>See the original questions, your responses and accepted answers. Use the filter to focus on questions you missed.</p>
+<div class="cp-card" id="cp-math"><h2>Review your answers</h2><p>See the original questions, your responses and accepted answers. Use the filter to focus on questions you missed. Open a question to see its full review.</p>
 <label>Show questions <select data-review-filter><option value="all">All questions</option><option value="correct">Correct</option><option value="incorrect">Incorrect</option><option value="unanswered">Unanswered</option><option value="partial">Partial</option></select></label>
 <?php $student=true;$imageUrl=fn($q,$m)=>route('candidate.results.image',['tenantSlug'=>$slug,'mode'=>$mode,'attempt'=>$item['id'],'question'=>$q,'media'=>$m]); ?>
+<div class="ev-compact-actions" hidden><button type="button" class="cp-secondary" data-ev-expand="#cp-math .ev-review-disclosure">Expand all questions</button><button type="button" class="cp-secondary" data-ev-collapse="#cp-math .ev-review-disclosure">Collapse all questions</button></div>
 @include('components.eduvelis.attempt-review')
 <p data-review-empty hidden>No questions match this filter.</p></div><script defer src="{{ asset('js/eduvelis-review.js') }}"></script>
 <?php } elseif($item['visible']) { ?><div class="cp-card"><h2>Answer review unavailable</h2><p>Your score is released, but your institution has not enabled answer review or examination windows are still open. Contact your institution if you need to review your answers.</p></div><?php } ?>
