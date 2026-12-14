@@ -1,0 +1,24 @@
+<?php
+$root=dirname(__DIR__);require $root.'/app/Services/Cbt/LiveMonitoring.php';require $root.'/app/Services/Cbt/DutyMonitoring.php';
+use App\Services\Cbt\{DutyMonitoring as D,LiveMonitoring as L};
+$n=0;$check=function($condition,$label)use(&$n){if(!$condition)throw new RuntimeException('FAIL '.$label);echo 'PASS '.$label.PHP_EOL;$n++;};
+$check(D::ACTION_PERMISSIONS===['flag'=>'duty_flag','warn'=>'duty_flag','extra'=>'duty_extra_time','submit'=>'duty_submit'],'separate intervention permissions');
+$check(L::extendedDeadline('2026-12-15 10:10:00','2026-12-15 11:00:00',5)==='2026-12-15 10:15:00','extra time within close');
+$check(L::extendedDeadline('2026-12-15 10:55:00','2026-12-15 11:00:00',6)===null,'extra time beyond close rejected');
+$check(L::extendedDeadline('2026-12-15 10:10:00','2026-12-15 11:00:00',31)===null,'maximum extension');
+$check(L::state(null,null,null,time())==='Not started','unstarted state');
+$check(L::state('submitted',null,null,time())==='Submitted','submitted state');
+$check(L::state('in_progress',gmdate('Y-m-d H:i:s',time()+600),gmdate('Y-m-d H:i:s'),time())==='Recently active','recent contact state');
+$check(L::state('in_progress',gmdate('Y-m-d H:i:s',time()+600),gmdate('Y-m-d H:i:s',time()-120),time())==='No recent contact','stale contact state');
+$read=fn($p)=>file_get_contents($root.'/'.$p);$s=$read('app/Services/Cbt/DutyMonitoring.php');$m=$read('app/Services/Cbt/LiveMonitoring.php');$c=$read('app/Services/Cbt/CentreManagement.php');$r=$read('routes/eduvelis-duty-monitoring.php');$js=$read('public/js/eduvelis-duty-monitoring.js');
+foreach(['ownDuties()','ownRoster(','cbt.exam_monitoring','cbt.scheduled_exams',"where('exam_schedule_id',\$s->id)","where('x.examination_id',\$exam)",'$assignment->latest_id','firstOrFail()','ACTION_PERMISSIONS[$action]','fromSub($base','orderByDesc(\'attempt_number\')','actionable'] as $p)$check(str_contains($s,$p),'scope structure: '.$p);
+$check(str_contains($c,"where('membership_id',\$this->ctx->membership()->id)"),'membership scope');$check(str_contains($c,"where('exam_hall_id',\$d->exam_hall_id)"),'hall scope');
+$check(str_contains($m,'stage492-scoped-duty')&&strpos($m,'authorizeIntervention(')>strpos($m,'public function intervene('),'shared intervention path installed');
+$check(preg_match('/public function intervene[\s\S]*?lockForUpdate\(\)[\s\S]*?authorizeIntervention\(/',$m)===1,'tenant lock before duty check');
+$check(str_contains($r,'ev-duty-snapshot:')&&str_contains($r,'ev-duty-action:'),'isolated rate limits');
+$check(str_contains($r,'cbt.exam_centres.duty_view'),'route duty permission');
+$check(str_contains($js,'15000')&&str_contains($js,'if(fetching||acting||revoked)return'),'nonoverlapping polling');
+$check(str_contains($js,'EduvelisDialog.confirm')&&str_contains($js,'X-CSRF-TOKEN'),'custom confirmation and CSRF');
+$check(str_contains($js,'clearRows()')&&str_contains($js,'[401,403,404,419]'),'revoked access clears rows');
+$check(!str_contains($s,"'response'=>")&&!str_contains($s,"'marks'=>"),'no answer content or marks in snapshot');
+echo "$n checks passed (pure logic and structural checks only).\n";

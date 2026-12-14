@@ -6,7 +6,7 @@
 @section('title', 'Feature pricing')
 @section('content')
 @include('super-admin.catalog.feedback')
-<div class="ev-page-heading"><div><span class="ev-eyebrow">FEATURE PRICING</span><h1>{{ $feature->name }}</h1><p>{{ $feature->code }} · Revise prices without changing existing subscriptions.</p></div><a class="cat-secondary" href="{{ route('super-admin.features.index') }}">Back to features</a></div>
+<div class="ev-page-heading"><div><span class="ev-eyebrow">FEATURE PRICING</span><h1>{{ $feature->name }}</h1><p>{{ $feature->code }} · Revise prices without changing existing subscriptions.</p></div><a class="ev-return-link cat-secondary" href="{{ route('super-admin.features.index') }}">← Back to features</a></div>
 <p class="price-note">Monthly and annual prices are independent. New quotations use the effective price. Retiring a price without a replacement prevents new quotations for that billing cycle. Existing agreed subscription amounts remain unchanged.</p>
 <div class="price-grid">
 @foreach($cycles as $cycle=>$state)

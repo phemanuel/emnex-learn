@@ -15,7 +15,7 @@ $import=$can('create')&&$access->allows('cbt.question_import.import');
 
 @include('super-admin.catalog.feedback')
 <?php $value=fn($key,$default='')=>old($key,$data[$key]??$default); ?>
-<div class="ev-page-heading"><div><h1>{{ $question?'Edit question':'Add question' }}</h1><p>Every saved edit creates a new version. Existing examination versions remain unchanged.</p></div><a class="cat-secondary" href="{{ $url('index') }}">Back to questions</a></div>
+<div class="ev-page-heading"><div><h1>{{ $question?'Edit question':'Add question' }}</h1><p>Every saved edit creates a new version. Existing examination versions remain unchanged.</p></div><a class="ev-return-link cat-secondary" href="{{ $url('index') }}">← Back to questions</a></div>
 <form method="POST" enctype="multipart/form-data" class="qb-panel" action="{{ $question?$url('update',['question'=>$question->id]):$url('store') }}" id="qb-editor">
 @csrf
 <?php if($question) { ?>
@@ -36,7 +36,7 @@ $import=$can('create')&&$access->allows('cbt.question_import.import');
 2 | processor | CPU">{{ $value('criteria_text') }}</textarea></label><p>Use weight | accepted answer | alternative. Weights are relative to the examination marks. Ask candidates to separate answer points with commas, semicolons or new lines. Automatic criteria use exact item matching, not essay comprehension. Use hybrid for free prose.</p></div></details>
 <label id="qb-accepted">Accepted answers (one per line)<textarea name="accepted" rows="3">{{ $value('accepted') }}</textarea></label>
 <label>Explanation / model answer / marking notes<textarea name="explanation" rows="4">{{ $value('explanation') }}</textarea></label>
-<div class="qb-actions"><button class="cat-primary">Save question</button><a class="cat-secondary" href="{{ $url('index') }}">Cancel</a></div></form>
+<div class="qb-actions"><button class="cat-primary">Save question</button><a class="ev-return-link cat-secondary" href="{{ $url('index') }}">← Cancel</a></div></form>
 @endsection
 @push('scripts')
 <script src="{{ asset('js/eduvelis-questions.js').'?v=483' }}" defer></script>

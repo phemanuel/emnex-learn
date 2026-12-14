@@ -15,7 +15,7 @@ $import=$can('create')&&$access->allows('cbt.question_import.import');
 
 @include('super-admin.catalog.feedback')
 <div class="ev-page-heading"><div><span class="ev-eyebrow">COMPUTER-BASED TESTING</span><h1>{{ $group->name }}</h1><p>Questions in the selected classification.</p></div><div class="qb-actions">
-<a class="cat-secondary" href="{{ $url('index',['kind'=>$kind]) }}">Back to repository</a>
+<a class="ev-return-link cat-secondary" href="{{ $url('index',['kind'=>$kind]) }}">← Back to repository</a>
 <?php if($can('export')) { ?><a class="cat-secondary" href="{{ $url('export',$filters) }}">Export index</a><?php } ?>
 <?php if($import) { ?><a class="cat-secondary" href="{{ $url('import',['kind'=>$kind,'item'=>$item]) }}">Import questions</a><?php } ?>
 <?php if($can('create')) { ?><a class="cat-primary" href="{{ $url('create',[match($kind){'subjects'=>'subject_id','topics'=>'topic_id','banks'=>'bank_id'}=>$item]) }}">Add question</a><?php } ?>

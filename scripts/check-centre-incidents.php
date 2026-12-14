@@ -1,0 +1,21 @@
+<?php
+require __DIR__.'/../app/Services/Cbt/CentreIncidents.php';
+use App\Services\Cbt\CentreIncidents as I;
+$n=0;$check=function($ok,$label)use(&$n){if(!$ok)throw new RuntimeException('FAIL: '.$label);echo "PASS: $label\n";$n++;};
+$s=(object)['status'=>'scheduled','exam_status'=>'published','opens_at'=>'2026-12-15 09:00:00','closes_at'=>'2026-12-16 11:01:00'];
+$check(!I::canRecord($s,'2026-12-15 08:59:59',true),'Before opening');
+$check(I::canRecord($s,'2026-12-15 09:00:00',true),'At opening');
+$check(!I::canRecord($s,'2026-12-16 11:01:00',true),'Duty closed');
+$check(I::canRecord($s,'2026-12-16 11:01:00',false),'Admin retrospective report');
+$s->status='cancelled';$check(!I::canRecord($s,'2026-12-15 09:00:00',false),'Cancelled schedule');$s->status='scheduled';$s->exam_status='draft';$check(!I::canRecord($s,'2026-12-15 09:00:00',false),'Draft exam');
+$check(I::canReview('open','reviewing'),'Review');$check(I::canReview('reviewing','resolved'),'Resolve');$check(I::canReview('resolved','open'),'Reopen');$check(!I::canReview('open','open'),'No duplicate transition');$check(!I::canReview('open','invalid'),'Unknown status');
+$check(I::target((object)['candidate_label'=>'Candidate','hall_label'=>'Hall A'])==='Candidate','Candidate target');$check(I::target((object)['candidate_label'=>null,'hall_label'=>'Hall A'])==='Hall A','Hall target');$check(I::target((object)['candidate_label'=>null,'hall_label'=>null])==='Entire schedule','Schedule target');
+$check(count(I::EVENTS)===4,'Existing intervention event types');
+$service=file_get_contents(__DIR__.'/../app/Services/Cbt/CentreIncidents.php');$routes=file_get_contents(__DIR__.'/../routes/eduvelis-incidents.php');$controller=file_get_contents(__DIR__.'/../app/Http/Controllers/ClientAdmin/CentreIncidentController.php');
+foreach(['ownDuties()','ownRoster(','lockForUpdate()','incident_reported','incident_reviewed','exam_incidents as i','attempt_events as e','i.exam_hall_id','exam_schedule_id'] as $needle)$check(str_contains($service,$needle),'Service includes '.$needle);
+foreach(['admin.cbt.duties.incidents.','admin.cbt.centres.incidents.','super-admin.operational.cbt.centres.incidents.'] as $needle)$check(str_contains($routes,$needle),'Route scope '.$needle);
+$check(substr_count($controller,"abort_unless(\$d['permissions']['export'],403)")===2,'Both exports permission guarded');$check(str_contains($controller,'ExamAttendance::class,\'csvText\''),'CSV formula protection');
+$check(I::eventActor((object)['metadata'=>'{"actor_id":27}'])==='User #27','Recorded actor');
+$check(I::eventReason((object)['metadata'=>'{"reason":"Restart","minutes":5}','event_type'=>'invigilator_extra_time'])==='Restart · Extra time: 5 minutes','Extra time detail');
+$check(I::eventReason((object)['metadata'=>null,'event_type'=>'invigilator_flag'])==='','Missing metadata tolerated');
+echo "$n checks passed (pure logic and structural checks only).\n";

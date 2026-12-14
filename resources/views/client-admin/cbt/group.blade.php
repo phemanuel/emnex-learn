@@ -10,7 +10,7 @@
 @section('content')
 @include('super-admin.catalog.feedback')
 <?php $slug=app(\App\Services\Tenancy\TenantContext::class)->tenant()->slug; ?>
-<div class="ev-page-heading"><div><h1>{{ $model->name }}</h1><p>Manage group details and candidate membership.</p></div><a class="cat-secondary" href="{{ route(app(\App\Services\Tenancy\TenantContext::class)->routeName('admin.cbt.groups.index'),[$slug]) }}">Back</a></div>
+<div class="ev-page-heading"><div><h1>{{ $model->name }}</h1><p>Manage group details and candidate membership.</p></div><a class="ev-return-link cat-secondary" href="{{ route(app(\App\Services\Tenancy\TenantContext::class)->routeName('admin.cbt.groups.index'),[$slug]) }}">← Back</a></div>
 <form class="ev-card client-panel cat-form" method="POST" action="{{ route(app(\App\Services\Tenancy\TenantContext::class)->routeName('admin.cbt.groups.update'),[$slug,$model->id]) }}">
 @csrf
 @method('PUT')

@@ -3,7 +3,7 @@
 @section('content')
 @include('super-admin.catalog.feedback')
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$slug=$ctx->tenant()->slug;$access=app(\App\Services\Authorization\AccessService::class);$owner=$access->owner($ctx->membership()); ?>
-<div class="ev-page-heading"><div><h1>{{ $target?'Manage membership':'Add organisation user' }}</h1><p>Changes apply only within this organisation.</p></div><a class="cat-secondary" href="{{ route('admin.users.index',[$slug]) }}">Back</a></div><form class="ev-card client-panel cat-form" method="POST" action="{{ $target?route('admin.users.update',[$slug,$target->id]):route('admin.users.store',[$slug]) }}">
+<div class="ev-page-heading"><div><h1>{{ $target?'Manage membership':'Add organisation user' }}</h1><p>Changes apply only within this organisation.</p></div><a class="ev-return-link cat-secondary" href="{{ route('admin.users.index',[$slug]) }}">← Staff users</a></div><form class="ev-card client-panel cat-form" method="POST" action="{{ $target?route('admin.users.update',[$slug,$target->id]):route('admin.users.store',[$slug]) }}">
 @csrf
 <?php if($target){ ?>
 @method('PUT')

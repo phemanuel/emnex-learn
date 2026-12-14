@@ -9,6 +9,7 @@
         const ac=new AbortController(), deadline=setTimeout(()=>ac.abort(),timeout);
         try {
             const r=await fetch(sameOrigin(url),{method:body===undefined?'GET':'POST',body,headers:{Accept:'application/json','X-CSRF-TOKEN':csrf(),...(typeof body==='string'?{'Content-Type':'application/json'}:{})},credentials:'same-origin',cache:'no-store',redirect:'error',signal:ac.signal});
+            if(r.status===429){const raw=r.headers.get('Retry-After');const seconds=raw!==null&&/^\d+$/.test(raw)?Number(raw):raw?Math.ceil((Date.parse(raw)-Date.now())/1000):60;const retryAfter=Number.isFinite(seconds)?Math.max(1,seconds):60;throw Object.assign(Error('The server is limiting requests. Try again in '+retryAfter+' seconds.'),{status:429,retryAfter});}
             let data;try{data=await r.json();}catch(_){throw Object.assign(Error('The server returned an unexpected response. Check your session and connection.'),{status:r.status});}
             if(!r.ok)throw Object.assign(Error(r.status===419?'Your session has expired. Sign in again and reopen this assessment.':Object.values(data.errors||{}).flat()[0]||data.message||`Request failed (${r.status}).`),{status:r.status});
             return data;
@@ -52,21 +53,38 @@
     });
     document.addEventListener('fullscreenchange',()=>syncGate());
     window.addEventListener('pageshow',()=>syncGate());
+    // eduvelis-timer-warning: presentation only; use the authoritative attempt window.
+    function timerWarningLevel(seconds, expiry, started){
+        if(seconds===null)return 'normal';
+        if(seconds<=0)return 'expired';
+        const duration=Number(expiry)-Number(started);
+        if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(started)||started<=0)return 'normal';
+        const warning=Math.min(duration,300,Math.max(15,Math.ceil(duration*.10)));
+        const critical=Math.min(60,Math.max(1,Math.ceil(warning/3)));
+        return seconds<=critical?'critical':seconds<=warning?'warning':'normal';
+    }
     function initAttempt(){
         if(session||!$('cp-answer')||!$('cp-timer'))return;
         const timer=$('cp-timer'), attemptUrl=timer.dataset.attemptUrl, events=new Map();
         let policy={tracking:$('cp-monitor-notice')?.dataset.tracking==='1'}, serial=0, pending=null, retryOp=null, dirty=false, version=0, busy=false, expired=false, blocked=false, stopped=false, retryTask=null, debounce=null, heartbeatBusy=false;
-        let remain=null, base=performance.now(), clockExpiry=null, lastServer=-1;
+        let remain=null, base=performance.now(), clockExpiry=null, lastServer=-1, submitRetryAt=0, submitRetryTimer=null;
         const form=()=>$('cp-answer'), grid=()=>$('cp-monitor-content');
-        const note=(message,error=false,state=error?'error':'idle')=>{const el=$('cp-save-status');if(el){if(el.textContent!==message)el.textContent=message;el.dataset.error=String(error);el.dataset.state=state;if(error)window.EduvelisToast?.error(message,{key:'assessment-save'});else window.EduvelisToast?.clear('assessment-save');}};
+        const note=(message,error=false,state=error?'error':'idle',notify=true)=>{const el=$('cp-save-status');if(el){if(el.textContent!==message)el.textContent=message;el.dataset.error=String(error);el.dataset.state=state;if(error&&notify)window.EduvelisToast?.error(message,{key:'assessment-save'});else window.EduvelisToast?.clear('assessment-save');}};
         const questionStatus=()=>{if(expired)return;note(document.querySelector('.cp-num.current.answered')?'Answer saved':'No answer yet — autosave is on',false,document.querySelector('.cp-num.current.answered')?'saved':'idle');};
-        function notice(message='',retry=null,recover=false,error=true){retryTask=retry;const box=$('cp-request-notice');if(!box)return;box.hidden=!message;box.dataset.error=String(error);$('cp-request-message').textContent=message;$('cp-retry').hidden=!retry;$('cp-recover').hidden=!recover;if(message)window.EduvelisToast?.show(error?'error':'info',message,{key:'assessment-request'});else window.EduvelisToast?.clear('assessment-request');}
+        function notice(message='',retry=null,recover=false,error=true){clearTimeout(submitRetryTimer);submitRetryTimer=null;if($('cp-retry'))$('cp-retry').disabled=false;retryTask=retry;const box=$('cp-request-notice');if(!box)return;box.hidden=!message;box.dataset.error=String(error);$('cp-request-message').textContent=message;$('cp-retry').hidden=!retry;$('cp-recover').hidden=!recover;if(message)window.EduvelisToast?.show(error?'error':'info',message,{key:'assessment-request'});else window.EduvelisToast?.clear('assessment-request');}
         function applyLock(){if(grid()){grid().inert=busy||blocked||expired||!document.fullscreenElement;grid().setAttribute('aria-busy',String(busy));}}
         function setClock(expiry,server){server=Number(server);expiry=expiry===null||expiry===''?null:Number(expiry);if(server<lastServer||(server===lastServer&&clockExpiry!==null&&expiry!==null&&expiry<clockExpiry))return;const now=performance.now();let next=expiry===null?null:Math.max(0,(expiry-server)*1000);if(next!==null&&remain!==null&&expiry===clockExpiry)next=Math.min(next,Math.max(0,remain-(now-base)));remain=next;clockExpiry=expiry;lastServer=server;base=now;expired=remain!==null&&remain<=0;applyLock();tick();}
-        function tick(){if(stopped)return;if(remain===null){timer.textContent='Untimed';return;}const seconds=Math.max(0,Math.ceil((remain-(performance.now()-base))/1000));timer.textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;if(!seconds&&!expired){expired=true;clearTimeout(debounce);applyLock();note('Time expired. Finalizing server-saved answers…',false,'waiting');void heartbeat();}}
+        function renderTimerWarning(seconds){
+            const level=timerWarningLevel(seconds,clockExpiry,Number(timer.dataset.started));
+            if(timer.dataset.timeLevel===level)return;
+            timer.dataset.timeLevel=level;
+            const label=$('cp-time-warning');
+            if(label)label.textContent=level==='critical'?'Time almost up':level==='warning'?'Time running low':level==='expired'?'Time expired':'';
+        }
+        function tick(){if(stopped)return;if(remain===null){timer.textContent='Untimed';renderTimerWarning(null);return;}const seconds=Math.max(0,Math.ceil((remain-(performance.now()-base))/1000));timer.textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;renderTimerWarning(seconds);if(!seconds&&!expired){expired=true;clearTimeout(debounce);applyLock();note('Time expired. Finalizing server-saved answers…',false,'waiting');void heartbeat();}}
         function finish(){closeSession(attemptUrl);}
         function applyState(s){if(!s||stopped)return false;if(s.status!=='in_progress'||!s.available){finish();return false;}policy=s.monitoring||{};const w=$('cp-monitor-warning');if(w){w.textContent=(s.warnings||[]).map(v=>v.text).join(' • ');$('cp-monitor-notice').hidden=!w.textContent;if(w.textContent)window.EduvelisToast?.warning(w.textContent,{key:'assessment-monitor-warning'});else window.EduvelisToast?.clear('assessment-monitor-warning');}const wasExpired=expired;setClock(s.expires_at,s.server_now);if(wasExpired&&!expired)note('Deadline extended. You may continue.');return true;}
-        async function heartbeat(){if(heartbeatBusy||stopped)return;heartbeatBusy=true;const batch=[...events];try{const s=await request(timer.dataset.heartbeat,JSON.stringify({events:batch.map(([name])=>name)}));for(const [name,seq] of batch)if(events.get(name)===seq)events.delete(name);if(applyState(s)&&$('cp-save-status')?.dataset.state==='connection'&&!dirty&&!pending&&!blocked&&!expired)questionStatus();}catch(e){if(!stopped&&!dirty&&!pending&&!blocked&&!expired)note('Connection unavailable — check your internet. Timer continues.',true,'connection');}finally{heartbeatBusy=false;}}
+        async function heartbeat(){if(heartbeatBusy||stopped)return;heartbeatBusy=true;const batch=[...events];try{const s=await request(timer.dataset.heartbeat,JSON.stringify({events:batch.map(([name])=>name)}));for(const [name,seq] of batch)if(events.get(name)===seq)events.delete(name);if(applyState(s)&&$('cp-save-status')?.dataset.state==='connection'&&!dirty&&!pending&&!blocked&&!expired)questionStatus();}catch(e){if(!stopped&&!dirty&&!pending&&!blocked&&!expired)note(e.status===429?'Server request limit reached. Monitoring will retry automatically; timer continues.':'Connection unavailable — check your internet. Timer continues.',true,'connection');}finally{heartbeatBusy=false;}}
         function record(name){if(policy.tracking&&!stopped)events.set(name,++serial);}
         const onVisibility=()=>{if(document.hidden)record('tab_hidden');};const onFullscreen=()=>{if(!document.fullscreenElement)record('fullscreen_exit');applyLock();};const onBlur=()=>record('window_blur');
         function updateNavigator(fd){const current=document.querySelector('.cp-num.current');if(!current)return;const text=fd.get('response'), values=fd.getAll('response[]');if(form().dataset.checked!=='1'||values.length||(typeof text==='string'&&text.trim()!==''))current.classList.toggle('answered',values.length>0||(typeof text==='string'&&text.trim()!==''));current.classList.toggle('flagged',fd.has('flag'));$('cp-answered-count').textContent=`${document.querySelectorAll('.cp-num.answered').length} of ${document.querySelectorAll('.cp-num').length} answered`;}
@@ -102,11 +120,15 @@
                 if(action==='submit'){
                     note('Submitting assessment…',false,'waiting');
                     try{const result=await request($('cp-submit').getAttribute('action'),new FormData($('cp-submit')));if(result.status!=='submitted')throw Error('Submission not confirmed.');closeSession(result.url||attemptUrl);}
-                    catch(e){blocked=true;note('Submission not confirmed — retry',true);notice('Submission not confirmed. Retry safely; if already submitted, the server will return your existing result.',()=>retrySubmit(),true);}
+                    catch(e){blocked=true;
+                        if(e.status===429){submitRetryAt=Date.now()+e.retryAfter*1000;note('Server request limit reached',true,'error',false);notice('Submission temporarily rate-limited by the server. Retry will become available in '+e.retryAfter+' seconds. Your confirmed answers are retained; the exam timer continues.',()=>retrySubmit(),false);const retry=$('cp-retry');if(retry)retry.disabled=true;submitRetryTimer=setTimeout(()=>{if(!stopped&&$('cp-retry'))$('cp-retry').disabled=false;},e.retryAfter*1000);}
+                        else if([401,403,419,422].includes(e.status)){note('Submission rejected by the server',true,'error',false);notice(e.status===419||e.status===401?'Session expired. Sign in again and reopen this assessment. Your confirmed answers are retained.':e.status===403?'Submission not authorised. Contact your invigilator.':'Submission validation failed. Reload the saved question or contact your invigilator.',null,true);}
+                        else {note('Submission not confirmed — retry',true,'error',false);notice('Submission not confirmed. Retry safely; if already submitted, the server will return your existing result.',()=>retrySubmit(),true);}
+                    }
                 }
             }finally{busy=false;applyLock();}
         }
-        async function retrySubmit(){blocked=false;await run('submit');}
+        async function retrySubmit(){if(busy||stopped||expired||Date.now()<submitRetryAt||!document.fullscreenElement)return;blocked=false;await run('submit');}
         async function recover(){if(busy||stopped||expired)return;if(!await EduvelisDialog.confirm('Reload the server-saved question? Unconfirmed local changes will be discarded.',{title:'Reload saved question',confirmLabel:'Reload question',danger:true}))return;if(busy||stopped||expired||!document.fullscreenElement)return;busy=true;applyLock();try{await move(attemptUrl);}finally{busy=false;applyLock();}}
         const onChange=e=>{if(form()?.contains(e.target)&&e.target.matches('input[type=radio],input[type=checkbox]'))changed(true);};
         const onInput=e=>{if(form()?.contains(e.target)&&e.target.matches('textarea'))changed();};
@@ -114,7 +136,7 @@
         const onSubmit=async e=>{if(e.target.id==='cp-answer'){e.preventDefault();if(!blocked)void run(e.submitter?.dataset.action||'next');}else if(e.target.id==='cp-submit'){e.preventDefault();if(!blocked&&!busy&&!expired&&!stopped&&await EduvelisDialog.confirm('Submit this assessment? You cannot change your answers afterwards.',{title:'Submit assessment',confirmLabel:'Submit assessment',danger:true})&&!blocked&&!busy&&!expired&&!stopped&&document.fullscreenElement)void run('submit');}};
         const beforeUnload=e=>{if(!stopped&&(dirty||pending||retryOp)){e.preventDefault();e.returnValue='';}};
         const retryTimer=setInterval(()=>{if(dirty&&!pending&&!busy&&!blocked&&!expired&&!stopped)void save();},1500), beatTimer=setInterval(heartbeat,15000), clockTimer=setInterval(tick,250);
-        session={applyLock,stop(){stopped=true;clearInterval(retryTimer);clearInterval(beatTimer);clearInterval(clockTimer);clearTimeout(debounce);document.removeEventListener('visibilitychange',onVisibility);document.removeEventListener('fullscreenchange',onFullscreen);window.removeEventListener('blur',onBlur);document.removeEventListener('change',onChange);document.removeEventListener('input',onInput);document.removeEventListener('click',onClick);document.removeEventListener('submit',onSubmit);window.removeEventListener('beforeunload',beforeUnload);}};
+        session={applyLock,stop(){stopped=true;clearTimeout(submitRetryTimer);clearInterval(retryTimer);clearInterval(beatTimer);clearInterval(clockTimer);clearTimeout(debounce);document.removeEventListener('visibilitychange',onVisibility);document.removeEventListener('fullscreenchange',onFullscreen);window.removeEventListener('blur',onBlur);document.removeEventListener('change',onChange);document.removeEventListener('input',onInput);document.removeEventListener('click',onClick);document.removeEventListener('submit',onSubmit);window.removeEventListener('beforeunload',beforeUnload);}};
         document.body.classList.add('cp-active-assessment');document.addEventListener('visibilitychange',onVisibility);document.addEventListener('fullscreenchange',onFullscreen);window.addEventListener('blur',onBlur);document.addEventListener('change',onChange);document.addEventListener('input',onInput);document.addEventListener('click',onClick);document.addEventListener('submit',onSubmit);window.addEventListener('beforeunload',beforeUnload);
         setClock(timer.dataset.untimed==='1'?null:timer.dataset.expiry,timer.dataset.server);if(!expired)questionStatus();math($('cp-math'));syncGate();void heartbeat();
     }

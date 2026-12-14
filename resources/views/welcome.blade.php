@@ -28,7 +28,7 @@
 <!-- eduvelis-toast:assets -->
 <link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
 <script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
-</head>
+<link rel="stylesheet" href="{{ asset('css/eduvelis-navigation-metrics.css') }}?v=4941"></head>
     <body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] flex p-6 lg:p-8 items-center lg:justify-center min-h-screen flex-col">
         <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 not-has-[nav]:hidden">
             @if (Route::has('login'))

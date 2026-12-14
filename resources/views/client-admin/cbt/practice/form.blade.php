@@ -11,7 +11,7 @@ $s=json_decode($test->settings??'{}',true)??[];$editing=$test&&!$duplicate;
 $local=fn($v)=>$v?\Carbon\CarbonImmutable::parse($v,'UTC')->setTimezone($timezone)->format('Y-m-d\TH:i'):'';
 ?>
 @include('client-admin.cbt.exams.feedback')
-<div class="ex-heading"><div><h1>{{ $editing?'Edit practice test':($duplicate?'Duplicate practice test':'Create practice test') }}</h1><p>Configure one random pool and a candidate audience.</p></div><a href="{{ $url('index') }}">Back to tests</a></div>
+<div class="ex-heading"><div><h1>{{ $editing?'Edit practice test':($duplicate?'Duplicate practice test':'Create practice test') }}</h1><p>Configure one random pool and a candidate audience.</p></div><a class="ev-return-link" href="{{ $url('index') }}">← Back to tests</a></div>
 <form data-pool-url="{{ $url('availability') }}" data-pool-draft="1" method="POST" action="{{ $editing?$url('update',['test'=>$test->id]):$url('store') }}">
 @csrf
 <?php if($editing) { ?><input type="hidden" name="_method" value="PUT"><?php } ?>

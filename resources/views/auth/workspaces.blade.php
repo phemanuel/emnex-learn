@@ -17,7 +17,7 @@
 <!-- eduvelis-toast:assets -->
 <link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
 <script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
-</head>
+<link rel="stylesheet" href="{{ asset('css/eduvelis-navigation-metrics.css') }}?v=4941"></head>
 <body class="ws-body">
 <header class="ws-header"><div class="ws-header-inner"><div class="ws-brand"><span class="ws-brand-icon"><x-eduvelis.icon name="brand" /></span>{{ config('app.name') }}</div><div class="ws-account"><span class="ws-avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name,0,1)) }}</span><span class="ws-user">{{ auth()->user()->name }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="ws-signout" type="submit"><x-eduvelis.icon name="logout" /> Sign out</button></form></div></div></header>
 <main class="ws-main">

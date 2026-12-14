@@ -14,7 +14,7 @@ $import=$can('create')&&$access->allows('cbt.question_import.import');
 ?>
 
 @include('super-admin.catalog.feedback')
-<div class="ev-page-heading"><div><h1>Bulk question import</h1><p>Upload, validate, preview and confirm questions.</p></div><a class="cat-secondary" href="{{ $scope?$url('directory',$scope):$url('index') }}">Back</a></div>
+<div class="ev-page-heading"><div><h1>Bulk question import</h1><p>Upload, validate, preview and confirm questions.</p></div><a class="ev-return-link cat-secondary" href="{{ $scope?$url('directory',$scope):$url('index') }}">← Question directory</a></div>
 <div class="qb-stats"><article><h2>1. Template</h2><div class="qb-actions"><a class="cat-primary" href="{{ $url('import.template',['format'=>'xlsx']+$scope) }}">Excel</a><a class="cat-secondary" href="{{ $url('import.template',['format'=>'csv']+$scope) }}">CSV</a></div></article><article><h2>2. Upload</h2><form method="POST" action="{{ $url('import.preview',$scope) }}" enctype="multipart/form-data">
 @csrf
 <label>File<input type="file" name="file" accept=".xlsx,.csv" required></label><button class="cat-primary">Validate &amp; preview</button></form></article><article><h2>{{ $remaining??'Unlimited' }}</h2><span>Remaining question capacity</span></article></div>

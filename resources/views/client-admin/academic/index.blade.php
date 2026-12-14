@@ -50,7 +50,7 @@ $optionLabel=function($table,$v)use($name){if(!$v)return '—';return match($tab
 <div class="qb-actions"><?php foreach($labels as $key=>$label) { ?><a class="{{ $kind===$key?'cat-primary':'cat-secondary' }}" href="{{ $url('index',['kind'=>$key]) }}">{{ $label }}</a><?php } ?></div>
 <?php if($can) { ?>
 <form class="qb-panel qb-grid" method="POST" action="{{ $editing?$url('update',['kind'=>$kind,'item'=>$editing->id]):$url('save',['kind'=>$kind]) }}">
-<div><h2>{{ $editing?'Edit record #'.$editing->id:'Add record' }}</h2><?php if($editing) { ?><a class="cat-secondary" href="{{ $url('index',['kind'=>$kind]) }}">Cancel edit</a><?php } ?></div>
+<div><h2>{{ $editing?'Edit record #'.$editing->id:'Add record' }}</h2><?php if($editing) { ?><a class="ev-return-link cat-secondary" href="{{ $url('index',['kind'=>$kind]) }}">← Cancel edit</a><?php } ?></div>
 @csrf
 <?php if($editing) { ?>
 @method('PUT')

@@ -17,3 +17,8 @@ require __DIR__.'/eduvelis-results.php';
 require __DIR__.'/eduvelis-branding.php';
 require __DIR__.'/eduvelis-monitoring.php';
 require __DIR__.'/eduvelis-centres.php';
+require __DIR__.'/eduvelis-duty-monitoring.php';
+
+require __DIR__.'/eduvelis-attendance.php';
+
+require __DIR__.'/eduvelis-incidents.php';

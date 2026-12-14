@@ -15,6 +15,7 @@
 <!-- eduvelis-toast:assets -->
 <link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
 <script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
+<link rel="stylesheet" href="{{ asset('css/eduvelis-navigation-metrics.css') }}?v=4941">
 </head>
 <body class="recovery-body"><main class="recovery-shell"><aside class="recovery-aside"><div class="recovery-brand"><x-eduvelis.icon name="brand" /> {{ config('app.name') }}</div><div><h2>Secure access.<br><span>Connected learning.</span></h2><p>Get back to your education workspace securely.</p></div><small>Learn. Assess. Advance.</small></aside><section class="recovery-main"><div class="recovery-form"><div class="recovery-mobile">{{ config('app.name') }}</div>@if(session('status'))<p class="notice" role="status">{{ session('status') }}</p>@endif @if($errors->any())<div class="error" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif @yield('content')</div></section></main>
 <!-- eduvelis-toast:feed -->

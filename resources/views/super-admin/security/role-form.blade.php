@@ -22,7 +22,7 @@
 <?php } ?>
 </div></div></details>
 <?php } ?>
-<div class="cat-actions"><button class="cat-primary">Save role</button><a class="cat-secondary" href="{{ route('super-admin.roles.index') }}">Cancel</a><a class="cat-secondary" href="{{ route('super-admin.permissions.index',['scope'=>'tenant']) }}">View client permission catalogue</a></div></form>
+<div class="cat-actions"><button class="cat-primary">Save role</button><a class="ev-return-link cat-secondary" href="{{ route('super-admin.roles.index') }}">← Cancel</a><a class="cat-secondary" href="{{ route('super-admin.permissions.index',['scope'=>'tenant']) }}">View client permission catalogue</a></div></form>
 <script src="{{ asset('js/eduvelis-permissions.js') }}" defer></script>
 <script defer src="{{ asset('js/eduvelis-role-code.js') }}"></script>
 @endsection

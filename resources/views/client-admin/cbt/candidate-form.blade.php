@@ -10,7 +10,7 @@
 @section('content')
 @include('super-admin.catalog.feedback')
 <?php $slug=app(\App\Services\Tenancy\TenantContext::class)->tenant()->slug; ?>
-<div class="ev-page-heading"><div><h1>{{ $candidate?'Edit candidate':'Register candidate' }}</h1><p>Candidate numbers are unique within your organisation.</p></div><a class="cat-secondary" href="{{ route(app(\App\Services\Tenancy\TenantContext::class)->routeName('admin.cbt.candidates.index'),[$slug]) }}">Back</a></div>
+<div class="ev-page-heading"><div><h1>{{ $candidate?'Edit candidate':'Register candidate' }}</h1><p>Candidate numbers are unique within your organisation.</p></div><a class="ev-return-link cat-secondary" href="{{ route(app(\App\Services\Tenancy\TenantContext::class)->routeName('admin.cbt.candidates.index'),[$slug]) }}">← Candidates</a></div>
 <form class="ev-card client-panel cat-form" method="POST" action="{{ $candidate?route(app(\App\Services\Tenancy\TenantContext::class)->routeName('admin.cbt.candidates.update'),[$slug,$candidate->id]):route(app(\App\Services\Tenancy\TenantContext::class)->routeName('admin.cbt.candidates.store'),[$slug]) }}">
 @csrf
 <?php if($candidate){ ?>

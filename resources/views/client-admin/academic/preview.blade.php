@@ -7,7 +7,7 @@
 @section('content')
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($n,$p=[])=>route($ctx->routeName('admin.academic.'.$n),['tenantSlug'=>$ctx->tenant()->slug]+$p); ?>
 @include('super-admin.catalog.feedback')
-<div class="ev-page-heading"><div><h1>Academic import preview</h1><p>{{ count($rows) }} rows. All must be valid before confirmation.</p></div><a class="cat-secondary" href="{{ $url('index',['kind'=>'candidate_academic_enrolments']) }}">Back</a></div>
+<div class="ev-page-heading"><div><h1>Academic import preview</h1><dl class="ev-metric-grid ev-metric-compact"><div><dt>Rows to validate</dt><dd>{{ count($rows) }}</dd></div></dl><p>All must be valid before confirmation.</p></div><a class="ev-return-link cat-secondary" href="{{ $url('index',['kind'=>'candidate_academic_enrolments']) }}">← Academic setup</a></div>
 <?php if (count($importErrors) > 0) { ?><div class="cat-error" role="alert"><strong>Import validation failed. Correct the following rows and upload again:</strong><ul><?php foreach ($importErrors as $error) { ?><li>{{ $error }}</li><?php } ?></ul></div><?php } ?>
 <div class="qb-panel qb-table"><table class="client-table"><thead><tr><th>Row</th><th>Candidate</th><th>Programme</th><th>Level</th><th>Session</th><th>Period</th><th>Subject</th></tr></thead><tbody><?php foreach($rows as $row) { ?><tr><td>{{ $row['line'] }}</td><?php foreach($row['values'] as $value) { ?><td>{{ $value }}</td><?php } ?></tr><?php } ?></tbody></table></div>
 <?php if(!$importErrors) { ?><form method="POST" action="{{ $url('confirm') }}">

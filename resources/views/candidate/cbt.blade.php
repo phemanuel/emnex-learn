@@ -1,7 +1,7 @@
 @extends('layouts.eduvelis-candidate')
 @section('content')
 <?php $slug=request()->route('tenantSlug'); $ctx=app(\App\Services\Tenancy\TenantContext::class); ?>
-<a class="cp-back" href="{{ route('candidate.home',['tenantSlug'=>$slug]) }}">← Student home</a><div class="cp-heading"><div><p class="cp-kicker">{{ $ctx->tenant()->name }} · {{ $profile->candidate_number }}</p><h1>Computer-based testing</h1><p>View your assigned examinations, practice tests and examination history.</p></div></div>
+<a class="ev-return-link cp-back" href="{{ route('candidate.home',['tenantSlug'=>$slug]) }}">← Student home</a><div class="cp-heading"><div><p class="cp-kicker">{{ $ctx->tenant()->name }} · {{ $profile->candidate_number }}</p><h1>Computer-based testing</h1><p>View your assigned examinations, practice tests and examination history.</p></div></div>
 @include('components.eduvelis.module-guide')
 <div class="cp-grid cp-stats"><article><small>Assigned examinations</small><strong>{{ count(array_filter($assessments,fn($r)=>$r['exam']->mode==='scheduled')) }}</strong></article><article><small>Assigned practice tests</small><strong>{{ count(array_filter($assessments,fn($r)=>$r['exam']->mode==='practice')) }}</strong></article><article><small>Recent submitted attempts</small><strong>{{ $attempts->where('status','submitted')->count() }}</strong></article></div>
 <?php foreach(['scheduled'=>'Examinations','practice'=>'Practice tests'] as $mode=>$title) { ?><h2>{{ $title }}</h2><?php if($mode==='practice') { ?><p class="cp-muted">Choose a practice test, read its feedback and timing rules, then start when ready.</p><?php } ?><div class="cp-grid">

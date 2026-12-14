@@ -24,6 +24,7 @@
 <!-- eduvelis-toast:assets -->
 <link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
 <script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
+<link rel="stylesheet" href="{{ asset('css/eduvelis-navigation-metrics.css') }}?v=4941">
 </head>
 <body>
 <?php
@@ -115,7 +116,7 @@
         <header class="ev-header">
             <div class="ev-header-left">
                 <button type="button" class="ev-icon-btn" id="sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Toggle navigation"><x-eduvelis.icon name="menu"/></button>
-                <span class="ev-breadcrumb">Platform <x-eduvelis.icon name="chevron"/> <strong>@yield('title','Dashboard')</strong></span>
+                <nav class="ev-breadcrumb ev-workspace-trail" aria-label="Breadcrumb"><a href="{{ route('super-admin.dashboard') }}">Platform dashboard</a> <x-eduvelis.icon name="chevron"/> <strong aria-current="page">@yield('title','Dashboard')</strong></nav>
             </div>
             <?php if ($evCanOperate && \Illuminate\Support\Facades\Route::has('super-admin.operational.select')) { ?>
             <form method="GET" action="{{ route('super-admin.operational.select') }}" class="ev-org-selector">

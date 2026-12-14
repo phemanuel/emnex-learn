@@ -35,6 +35,7 @@
 <!-- eduvelis-toast:assets -->
 <link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
 <script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
+<link rel="stylesheet" href="{{ asset('css/eduvelis-navigation-metrics.css') }}?v=4941">
 </head>
 
 <body>
@@ -186,17 +187,17 @@
 
                 </button>
 
-                <span class="ev-breadcrumb">
+                <nav class="ev-breadcrumb ev-workspace-trail" aria-label="Breadcrumb">
 
-                    {{ $workspace->name }}
+                    <a href="{{ route('admin.dashboard',['tenantSlug'=>$slug]) }}">{{ $workspace->name }}</a>
 
                     <x-eduvelis.icon name="chevron"/>
 
-                    <strong>
+                    <strong aria-current="page">
                         @yield('title', 'Dashboard')
                     </strong>
 
-                </span>
+                </nav>
 
             </div>
 

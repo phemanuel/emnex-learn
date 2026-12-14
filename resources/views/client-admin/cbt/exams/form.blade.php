@@ -11,7 +11,7 @@ $can=fn($action)=>app(\App\Services\Authorization\ModuleAccess::class)->allows('
 ?>
 @include('client-admin.cbt.exams.feedback')
 <?php $settings=json_decode($exam?->settings??'{}',true)?:[]; ?>
-<div class="ex-heading"><h1>{{ $exam?'Edit examination':'Create examination' }}</h1><a href="{{ $url('index') }}">Back to examinations</a></div>
+<div class="ex-heading"><h1>{{ $exam?'Edit examination':'Create examination' }}</h1><a class="ev-return-link" href="{{ $url('index') }}">← Back to examinations</a></div>
 <form class="ex-card" method="POST" action="{{ $exam?$url('update',['exam'=>$exam->id]):$url('store') }}">
 @csrf
 <?php if($exam) { ?>

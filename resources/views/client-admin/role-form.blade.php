@@ -3,7 +3,7 @@
 @section('content')
 @include('super-admin.catalog.feedback')
 <?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$slug=$ctx->tenant()->slug;$access=app(\App\Services\Authorization\AccessService::class);$owner=$access->owner($ctx->membership()); ?>
-<div class="ev-page-heading"><div><h1>{{ $model?'Edit role':'Create role' }}</h1><p>Only implemented, entitled and delegable tenant permissions are selectable.</p></div><a class="cat-secondary" href="{{ route('admin.roles.index',[$slug]) }}">Back</a></div><form class="ev-card client-panel cat-form" method="POST" action="{{ $model?route('admin.roles.update',[$slug,$model->id]):route('admin.roles.store',[$slug]) }}" id="tenant-role-form">
+<div class="ev-page-heading"><div><h1>{{ $model?'Edit role':'Create role' }}</h1><p>Only implemented, entitled and delegable tenant permissions are selectable.</p></div><a class="ev-return-link cat-secondary" href="{{ route('admin.roles.index',[$slug]) }}">← Roles &amp; permissions</a></div><form class="ev-card client-panel cat-form" method="POST" action="{{ $model?route('admin.roles.update',[$slug,$model->id]):route('admin.roles.store',[$slug]) }}" id="tenant-role-form">
 @csrf
 <?php if($model){ ?>
 @method('PUT')

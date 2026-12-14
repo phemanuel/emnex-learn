@@ -65,6 +65,8 @@ final class ExaminationService {
   if(trim($d['reason']??'')==='')$this->fail('Explain why the schedule needs to change.');
   // stage490-plan-guard: physical planning reserves the full schedule window.
   if($this->table('exam_batches')->where('exam_schedule_id',$schedule)->exists()||$this->table('invigilator_assignments')->where('exam_schedule_id',$schedule)->exists())$this->fail('This schedule has hall reservations or invigilator duties. Remove the plan before changing the window; for an already started schedule create an additional window instead.');
+  if($this->table('exam_centre_incidents')->where('exam_schedule_id',$schedule)->exists())$this->fail('Incidents have been recorded. Preserve this examination window.');
+  if($this->table('exam_attendance')->where('exam_schedule_id',$schedule)->exists())$this->fail('Attendance has already been recorded. Preserve this schedule and create a new window if required.');
   $data=$this->window($e,$d);$used=$this->table('exam_attempts')->where('examination_id',$id)->where('exam_schedule_id',$schedule)->exists();
   if($used&&(substr($data['opens_at'],0,16)!==substr($s->opens_at,0,16)||$data['closes_at']<=$s->closes_at))$this->fail('This schedule has recorded attempts. Keep its original opening time and extend the closing time only. Existing attempt deadlines are unchanged.');
   if($used)$data['opens_at']=$s->opens_at;

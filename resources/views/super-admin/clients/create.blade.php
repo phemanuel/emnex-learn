@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 @include('super-admin.catalog.feedback')
-<div class="ev-page-heading"><div><span class="ev-eyebrow">CLIENT MANAGEMENT</span><h1>Create client</h1><p>Configure the organisation, administrator and initial subscription.</p></div><a class="cat-secondary" href="{{ route('super-admin.clients.index') }}">Back to clients</a></div>
+<div class="ev-page-heading"><div><span class="ev-eyebrow">CLIENT MANAGEMENT</span><h1>Create client</h1><p>Configure the organisation, administrator and initial subscription.</p></div><a class="ev-return-link cat-secondary" href="{{ route('super-admin.clients.index') }}">← Back to clients</a></div>
 <form method="POST" action="{{ route('super-admin.clients.store') }}" id="client-create" class="cat-form client-create" data-quote-url="{{ route('super-admin.clients.quote') }}">
     @csrf
     <section class="ev-card client-panel">
