@@ -9,5 +9,13 @@ $guides=config('eduvelis-guides');
 foreach($map as $route=>$key)if($service->current($route)!==$guides[$key])throw new RuntimeException('Route mismatch: '.$route);
 if($service->current('admin.academic.index','candidate_academic_enrolments')!==$guides['academic.enrolment'])throw new RuntimeException('Enrolment mismatch');
 if($service->current('unknown.route')['title']!=='Workspace help')throw new RuntimeException('Fallback mismatch');
-foreach($guides as $key=>$g){if(!is_array($g['steps'])||count($g['steps'])<3)throw new RuntimeException('Missing steps: '.$key);foreach(array_merge([['file'=>$g['video']]],$g['extra_videos']??[]) as $v){if(!is_file($root.'/public/guides/videos/'.$v['file']))throw new RuntimeException('Missing video: '.$v['file']);}}
-echo count($map)." route checks plus enrolment and fallback passed; all referenced videos exist.\n";
+$writtenOnly=['cbt.centres.operations','cbt.duties.attendance','cbt.centres.attendance','cbt.duties.incidents','cbt.centres.incidents'];
+foreach($guides as $key=>$g){
+ if(!is_array($g['steps'])||count($g['steps'])<3)throw new RuntimeException('Missing steps: '.$key);
+ if(!array_key_exists('video',$g))throw new RuntimeException('Missing video declaration: '.$key);
+ $videos=$g['extra_videos']??[];
+ if($g['video']===null){if(!in_array($key,$writtenOnly,true))throw new RuntimeException('Unexpected missing primary video: '.$key);echo 'Written-only guide: '.$key.PHP_EOL;}
+ else array_unshift($videos,['file'=>$g['video']]);
+ foreach($videos as $v){$file=$v['file']??null;if(!is_string($file)||!preg_match('/^[a-zA-Z0-9_-]+\.mp4$/D',$file)||!is_file($root.'/public/guides/videos/'.$file))throw new RuntimeException('Missing or invalid video: '.$key.' / '.($file??''));}
+}
+echo count($map)." route checks plus enrolment and fallback passed; all declared video files exist; written-only guides explicitly listed.\n";

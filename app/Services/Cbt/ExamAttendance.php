@@ -29,7 +29,7 @@ final class ExamAttendance
     }
     public function summary($base,int $schedule):array {
         $counts=['assigned'=>0,'present'=>0,'absent'=>0,'pending'=>0];
-        $rows=DB::query()->fromSub($this->roster(clone $base,$schedule),'r')->selectRaw('attendance_status, count(*) as aggregate')->groupBy('attendance_status')->get();
+        $rows=(clone $base)->reorder()->leftJoin('exam_attendance as att',fn($j)=>$j->on('att.exam_assignment_id','=','x.id')->on('att.tenant_id','=','x.tenant_id')->where('att.exam_schedule_id',$schedule))->select('att.status as attendance_status')->selectRaw('count(*) as aggregate')->groupBy('att.status')->get();
         foreach($rows as $row){$count=(int)$row->aggregate;$counts['assigned']+=$count;$counts[$row->attendance_status??'pending']+=$count;}
         return $counts;
     }

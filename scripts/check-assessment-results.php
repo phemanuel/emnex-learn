@@ -3,8 +3,10 @@ require_once __DIR__.'/../app/Services/Cbt/FlexibleGrading.php';require __DIR__.
 require __DIR__.'/../app/Services/Cbt/ResultVisibility.php';
 use App\Services\Cbt\ResultVisibility as R;
 $n=0;$check=function($condition,$name)use(&$n){if(!$condition)throw new RuntimeException('FAIL: '.$name);$n++;echo "PASS: $name\n";};
-$check(R::policy(null)===['immediate'=>false,'breakdown'=>true,'review'=>false],'Safe defaults');
-$check(R::policy('{"result_visibility":{"immediate":true,"breakdown":false,"review":true}}')===['immediate'=>true,'breakdown'=>false,'review'=>true],'Explicit policy');
+$check(R::policy(null)===['immediate'=>false,'breakdown'=>true,'review'=>false,'responses'=>false],'Safe defaults');
+$check(R::policy('{"result_visibility":{"immediate":true,"breakdown":false,"review":true}}')===['immediate'=>true,'breakdown'=>false,'review'=>true,'responses'=>false],'Explicit policy');
+$check(R::policy('{"result_visibility":{"responses":true}}')['responses']===true,'Explicit response visibility');
+$check(R::policy('{"result_visibility":{"responses":"true"}}')['responses']===false,'Non-boolean response visibility denied');
 $check(!R::visible(null),'Missing result withheld');
 $check(!R::visible((object)['status'=>'pending','published_at'=>'2026-12-11 10:00:00']),'Pending cannot be visible');
 $check(!R::visible((object)['status'=>'graded','published_at'=>null]),'Graded but withheld');

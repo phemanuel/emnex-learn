@@ -17,7 +17,7 @@ $statusLabel=fn($v)=>$v?ucfirst(str_replace('_',' ',$v)):'Not started';
 ?>
 @include('client-admin.cbt.exams.feedback')
 <div class="ev-centres">
-<header><h1>Examination centre management</h1><p>Optional physical venue management. Examinations can run without centres, halls or invigilators.</p></header>
+<header><h1>Examination centre management</h1><p>Optional physical venue management. Examinations can run without centres, halls or invigilators.</p><div class="centre-row"><a class="centre-button" href="{{ $url('operations.index',$schedule?['schedule'=>$schedule->id]:[]) }}">Operational dashboard &amp; readiness</a></div></header>
 <nav class="centre-tabs" aria-label="Centre management sections"><?php foreach($tabs as $key=>$label){ ?><a href="{{ $tabUrl($key) }}" class="centre-tab {{ $tab===$key?'is-current':'' }}" <?php if($tab===$key){ ?>aria-current="page"<?php } ?>>{{ $label }}</a><?php } ?></nav>
 <div id="centre-workspace"></div>
 <?php if($tab==='centres'){ ?>

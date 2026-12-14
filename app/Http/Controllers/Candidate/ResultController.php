@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\Candidate;
 use App\Http\Controllers\Controller;
-use App\Services\Cbt\{AssessmentResults,ResultVisibility,AttemptFinalizer,AttemptReview};
+use App\Services\Cbt\{AssessmentResults,ResultVisibility,AttemptFinalizer,AttemptReview,StudentPerformance};
 use App\Services\Authorization\CandidateAccess;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Http\Request;
@@ -23,7 +23,7 @@ final class ResultController extends Controller
     public function index(Request $request,string $tenantSlug){
         $d=$request->validate(['mode'=>'nullable|in:scheduled,practice']);$modes=array_values(array_filter(['scheduled','practice'],fn($m)=>$this->access->modeEnabled($this->results->id(),$m)));abort_if(!$modes,403);$mode=$d['mode']??$modes[0];
         // Serialise visibility reads with finalisation and release actions; never give raw result rows to student templates.
-        return DB::transaction(function()use($mode,$modes){DB::table('tenants')->where('id',$this->results->id())->lockForUpdate()->firstOrFail();$rows=$this->query($mode)->orderByDesc('a.id')->paginate(15)->withQueryString();$visible=$rows->getCollection()->filter(fn($r)=>$r->attempt_status==='submitted'&&ResultVisibility::visible($r)&&ResultVisibility::policy($r->settings)['breakdown']);$counts=$this->results->counts($visible->pluck('id')->all());$rows->setCollection($rows->getCollection()->map(fn($r)=>$this->present($r,$counts[$r->id]??null)));return response()->view('candidate.results',compact('rows','mode','modes'))->header('Cache-Control','private, no-store');},3);
+        return DB::transaction(function()use($mode,$modes){DB::table('tenants')->where('id',$this->results->id())->lockForUpdate()->firstOrFail();$performance=StudentPerformance::forCandidate($this->query($mode));$rows=$this->query($mode)->orderByDesc('a.id')->paginate(15)->withQueryString();$visible=$rows->getCollection()->filter(fn($r)=>$r->attempt_status==='submitted'&&ResultVisibility::visible($r)&&ResultVisibility::policy($r->settings)['breakdown']);$counts=$this->results->counts($visible->pluck('id')->all());$rows->setCollection($rows->getCollection()->map(fn($r)=>$this->present($r,$counts[$r->id]??null)));return response()->view('candidate.results',compact('rows','mode','modes','performance'))->header('Cache-Control','private, no-store');},3);
     }
     public function show(string $tenantSlug,string $mode,int $attempt){
         return DB::transaction(function()use($mode,$attempt){DB::table('tenants')->where('id',$this->results->id())->lockForUpdate()->firstOrFail();$r=$this->query($mode)->where('a.id',$attempt)->firstOrFail();$exam=$this->results->exam($mode,$r->examination_id);$visible=$r->attempt_status==='submitted'&&ResultVisibility::visible($r);$counts=$visible&&ResultVisibility::policy($r->settings)['breakdown']?($this->results->counts([$attempt])[$attempt]??null):null;$item=$this->present($r,$counts);$review=[];

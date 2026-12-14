@@ -1,0 +1,5 @@
+# Stage 5.4 Student Performance Analytics
+
+My results includes all released scored attempts in the currently selected assessment category, not just the current history page. Retakes are counted individually, average is unweighted by maximum marks. Pending, withheld, active and unscored attempts do not contribute. No subject/topic or answer-level analytics are included; those require a separately verified question snapshot mapping and visibility policy. No new permissions, migration or routes.
+
+Acceptance: open My results as a candidate with released and withheld results; verify all five metrics against released attempts only; withdraw a released result as admin and refresh; release again and verify; compare separate exam/practice categories; test empty results, zero scores, retakes and >15 attempts; sign in as a different candidate and verify independent totals; check recent links, keyboard navigation, small screens and existing individual result visibility. Do not use production records for destructive testing.

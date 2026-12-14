@@ -959,6 +959,12 @@ return array (
       ),
     ),
   ),
+  'cbt.centres.operations' => [
+    'title'=>'Examination centre operational dashboard',
+    'scope'=>'Authorised organisation examination administrators and Super Admin',
+    'steps'=>['Choose Current schedules or All schedules and find the examination.','Open a schedule to inspect readiness, candidate allocations and invigilator coverage.','Expand the hall breakdown and use the management buttons to investigate warnings.','Review latest attempt, attendance and incident statistics where authorised. Refresh to retrieve a new snapshot.'],
+    'notes'=>'This read-only dashboard does not approve, block or start examinations. Physical venues are optional. Staff coverage counts active staff with duty access; a duty is not proof of physical presence. Historical readiness reflects current records, not a preserved historical snapshot.','troubleshooting'=>'Check examination centre permissions and feature access. Attendance and incidents require their separate management permissions.','video'=>null,
+  ],
   'cbt.centres' => 
   array (
     'title' => 'Examination centre management',

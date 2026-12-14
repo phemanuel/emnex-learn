@@ -1,0 +1,26 @@
+{
+  "app/Http/Controllers/Candidate/ResultController.php": {
+    "before": "1513879813bf5a226ffd1ed1857d7aa3ee0607741197c1ffe6d11606446bf270",
+    "after": "bb3784cc3c320d95ecc0c2cb726db0ba238a2b47bce485c19857e921c26fe5ea"
+  },
+  "app/Services/Cbt/StudentPerformance.php": {
+    "before": null,
+    "after": "3560fee50cfac54847d2d6bbc1d54a40ad285842d261ad976e193b9d0a308c4a"
+  },
+  "resources/views/candidate/results.blade.php": {
+    "before": "d046e4336d21e20f3db91dd0e75a2b7ed98cb770e9305f359532556b17b6738f",
+    "after": "3a66acdd38e5bf7fdbd69657da18efe13a10cc14c11827c5abda2a830735e76c"
+  },
+  "resources/views/candidate/performance.blade.php": {
+    "before": null,
+    "after": "1b36e775716811122f60c15e48fdc4c6fe5ff5b20b5f21eb9dd207457270d17d"
+  },
+  "scripts/check-student-performance.php": {
+    "before": null,
+    "after": "7ee73f476d829c45f819cc344b646c2751ae8ad99beae5de29b6e11744c44dad"
+  },
+  "docs/stage-5.4-student-performance.md": {
+    "before": null,
+    "after": "a77bc2ed66ed2617f4d40e8e4fa58a756d225c6f1abebe23ad3a050bdb4dbc36"
+  }
+}

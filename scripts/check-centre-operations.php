@@ -1,0 +1,24 @@
+<?php
+require __DIR__.'/../app/Services/Cbt/CentreReadiness.php';
+use App\Services\Cbt\CentreReadiness as R;
+$n=0;
+$check=function($condition,$label)use(&$n){if(!$condition){fwrite(STDERR,"FAIL: $label\n");exit(1);}echo "PASS: $label\n";$n++;};
+$now='2026-12-14 12:00:00';$s=(object)['status'=>'scheduled','exam_status'=>'published','opens_at'=>'2026-12-14 13:00:00','closes_at'=>'2026-12-14 15:00:00'];
+$check(R::phase($s,$now)==='Upcoming','Upcoming phase');$check(R::phase($s,'2026-12-14 13:00:00')==='Open','Opening boundary');$check(R::phase($s,'2026-12-14 15:00:00')==='Closed','Closing boundary');
+$check(R::phase((object)array_replace((array)$s,['status'=>'cancelled']),$now)==='Unavailable','Cancelled phase');$check(R::phase((object)array_replace((array)$s,['exam_status'=>'draft']),$now)==='Not available','Draft phase');
+$m=['assigned'=>3,'halls'=>1,'unallocated'=>0,'over_capacity'=>0,'inactive_centres'=>0,'uncovered'=>0,'invalid_duties'=>0];
+$check(R::checks($s,$now,$m)===[],'No detected issues');
+$warnings=fn($changes)=>R::checks($s,$now,array_replace($m,$changes));
+$check($warnings(['halls'=>0,'unallocated'=>3])[0]['level']==='Advisory','Physical planning optional');
+foreach(['over_capacity','inactive_centres','uncovered','invalid_duties','unallocated'] as $key)$check(count($warnings([$key=>1]))===1,$key.' detected');
+$check($warnings(['assigned'=>0])[0]['level']==='Attention','Empty schedule detected');
+$check($warnings(['sections'=>0])[0]['level']==='Attention','No exam sections detected');
+$check($warnings(['sections'=>1,'empty_sections'=>1])[0]['level']==='Attention','Empty exam section detected');
+$check($warnings(['conflicts'=>1])[0]['level']==='Attention','Overlapping reservation detected');
+$counts=R::attemptCounts([(object)['latest_status'=>null,'aggregate'=>3],(object)['latest_status'=>'submitted','aggregate'=>2],(object)['latest_status'=>'expired','aggregate'=>1]]);
+$check($counts===['Not started'=>3,'In progress'=>0,'Submitted'=>2,'Other'=>1],'Latest status counts include zeros and other');
+$root=dirname(__DIR__);$c=file_get_contents($root.'/app/Http/Controllers/ClientAdmin/CentreOperationsController.php');$v=file_get_contents($root.'/resources/views/client-admin/cbt/centres/operations.blade.php');$routes=file_get_contents($root.'/routes/eduvelis-centres.php');
+foreach(['tenant','where(\'s.id\',$input[\'schedule\'])','where(\'exam_schedule_id\',$schedule->id)','orderByDesc(\'attempt_number\')','if ($canAttendance)','if ($canIncidents)','private, no-store','cbt.exam_centres.duty_view','paginate(20)'] as $fragment)$check(str_contains($c,$fragment),'Controller: '.$fragment);
+$check(str_contains($routes,"Route::get('/operations'")&&str_contains($routes,'...$centrePermissions'),'GET route shares centre permissions');
+foreach(['ev-metric-grid','ev-return-link','Refresh dashboard','<details','Live Monitoring (whole exam)','Historical summary'] as $fragment)$check(str_contains($v,$fragment),'View: '.$fragment);
+echo "$n checks passed (pure logic and structural checks only).\n";

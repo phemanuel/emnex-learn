@@ -12,7 +12,7 @@ check(str_contains($grade,'ev-grade-disclosure')&&str_contains($grade,'name="gra
 check(str_contains($review,'if($student)')&&str_contains($review,'<section class="ev-review-question"'),'Student disclosure and fully expanded print markup are separate');
 check(str_contains($js,'#monitor-data')&&str_contains($js,"root.querySelector('#cp-timer,#cp-answer,#cp-monitor-content')"),'Active assessment and dynamic monitor controls excluded');
 check(str_contains($js,"addEventListener('invalid'")&&str_contains($js,'hashchange'),'Validation and deep links reveal controls');
-check(str_contains($css,'@media screen')&&str_contains($css,'#475569')&&str_contains($css,'font-size:15px'),'Screen-only readable shared styles');
+check(str_contains($css,'@media screen')&&str_contains($css,'--ev-muted:#000')&&str_contains($css,'--ev-secondary:#000')&&str_contains($css,'color:#000')&&str_contains($css,'font-size:15px'),'Screen-only readable shared styles');
 check(is_file($root.'/public/guides/videos/cbt-compact-sections.mp4'),'Compact interface illustrated video present');
 foreach(['layouts/eduvelis-admin.blade.php','layouts/eduvelis-client.blade.php','layouts/eduvelis-candidate.blade.php','layouts/emnex-auth.blade.php','layouts/emnex-login.blade.php','auth/workspaces.blade.php'] as $layout){$s=source('resources/views/'.$layout);check(substr_count($s,'<!-- eduvelis-compact-interface:start -->')===1&&substr_count($s,'<!-- eduvelis-compact-interface:end -->')===1,'Shared assets registered once: '.$layout);}
 echo $n.' compact interface checks passed.'.PHP_EOL;
