@@ -38,7 +38,9 @@ final class CandidateAttemptService {
   if($active)return $out('Another attempt active','Finish your existing assessment before starting another.');
   if(!$a)return $out('Not assigned','Contact your institution to confirm your examination assignment.');
   if($e->programme_subject_id&&!$this->academic->eligibleCandidates($e->programme_subject_id)->where('id',$this->access->profile()->id)->exists())return $out('Course registration required','Contact your institution to verify your course registration.');
-  if($a->exam_batch_id||$this->table('exam_access_codes')->where('exam_assignment_id',$a->id)->exists())return $out('Special access required','This assignment requires a centre or access-code workflow. Contact your administrator.');
+  // stage490-logistical-batch: a hall reservation is not an access credential.
+  $restrictedBatch=$a->exam_batch_id&&(!$s||$e->mode!=='scheduled'||!$this->table('exam_batches')->where('id',$a->exam_batch_id)->where('exam_schedule_id',$s->id)->where('is_logistical',true)->whereNotNull('exam_hall_id')->exists());
+  if($restrictedBatch||$this->table('exam_access_codes')->where('exam_assignment_id',$a->id)->exists())return $out('Special access required','This assignment requires a centre or access-code workflow. Contact your administrator.');
   if($e->mode==='practice'){
    $p=AttemptFinalizer::json($e->settings);if(!empty($p['opens_at'])&&$p['opens_at']>$now)return $out('Upcoming','Practice opens at the displayed opening time.');if(!empty($p['closes_at'])&&$p['closes_at']<=$now)return $out('Practice window closed','Contact your institution to request another practice window.');if($remaining===0)return $out('Attempts exhausted','You have used all permitted practice attempts. Contact your institution.');return $out('Available now',$e->duration_seconds?'Start when ready. The timer cannot be paused.':'Start when ready. This practice has no duration limit; any closing time still applies.');
   }

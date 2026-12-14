@@ -51,8 +51,8 @@
         try {
           const response=await fetch(url,{headers:{Accept:'application/json'},signal:pending.signal,cache:'no-store'});
           if(!response.ok)throw Error('Availability request failed');
-          const result=await response.json();if(request!==seq)return;latest=result;draw();
-        }catch(e){if(request!==seq||e.name==='AbortError')return;report.textContent='Unable to check availability. Verify the bank/topic selection or refresh the page. Server validation still applies.';if(button)button.disabled=false;}
+          const result=await response.json();if(request!==seq)return;latest=result;draw();window.EduvelisToast?.clear(root);
+        }catch(e){if(request!==seq||e.name==='AbortError')return;report.textContent='Unable to check availability. Verify the bank/topic selection or refresh the page. Server validation still applies.';window.EduvelisToast?.error(report.textContent,{key:root});if(button)button.disabled=false;}
       };
       [bank,topic,difficulty].forEach(el=>el?.addEventListener('change',()=>{++seq;pending?.abort();latest=null;filterTopics();if(button)button.disabled=true;clearTimeout(timer);timer=setTimeout(refresh,200);}));
       count?.addEventListener('input',draw);refresh();

@@ -1,0 +1,16 @@
+/* Assessment-only branding; never changes the portal or AJAX question fragment. */
+.ev-assessment-brand-header,.ev-assessment-brand-footer{display:none}
+body.cp-active-assessment{display:flex;flex-direction:column;min-height:100vh}
+body.cp-active-assessment .ev-assessment-brand-header{display:block;background:#fff;color:#000;border-bottom:3px solid #3730a3;flex:none}
+.ev-assessment-brand-inner{max-width:1320px;margin:0 auto;padding:9px clamp(12px,3vw,36px);display:flex;align-items:center;gap:12px;min-width:0}
+.ev-assessment-institution-logo,.ev-assessment-institution-fallback{width:54px;height:54px;flex:none;object-fit:contain}
+.ev-assessment-institution-fallback{display:grid;place-items:center;background:#eef2ff;color:#3730a3;border-radius:10px;font-size:25px;font-weight:800}
+.ev-assessment-institution-text{min-width:0;color:#000;overflow-wrap:anywhere}
+.ev-assessment-institution-name{font-size:clamp(18px,2.4vw,27px);font-weight:800;line-height:1.2;color:#000}
+.ev-assessment-institution-caption{font-size:13px;color:#000;line-height:1.4;margin-top:3px}
+body.cp-active-assessment .cp-main{flex:1 0 auto;width:100%;margin:0 auto;max-width:1320px;min-width:0}
+body.cp-active-assessment .ev-assessment-brand-footer{display:flex;align-items:center;justify-content:flex-end;gap:7px;padding:9px clamp(12px,3vw,36px);border-top:1px solid #e2e8f0;background:#fff;color:#000;font-size:13px;flex:none}
+.ev-assessment-platform-mark{display:grid;place-items:center;width:27px;height:27px;border-radius:7px;background:#3730a3;color:#fff}
+.ev-assessment-platform-mark svg{width:17px;height:17px}
+.ev-assessment-brand-footer strong{font-size:15px;color:#000}
+@media(max-width:480px){.ev-assessment-institution-logo,.ev-assessment-institution-fallback{width:44px;height:44px}.ev-assessment-brand-inner{gap:9px;padding-block:8px}.ev-assessment-institution-name{font-size:18px}}

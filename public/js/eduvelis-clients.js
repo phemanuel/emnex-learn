@@ -42,11 +42,11 @@
             }
             totals[0].textContent=money(data.recurring_minor)+(cycle==='monthly'?' / month':' / year');
             totals[1].textContent=money(data.setup_minor); totals[2].textContent=money(data.total_minor);
-            token.value=data.token; submit.disabled=false;
+            token.value=data.token; submit.disabled=false;window.EduvelisToast?.clear('quote-error');
             message.textContent=data.items.length+' features included. Review before confirming.';
         } catch(error) {
             if (id !== sequence || error.name==='AbortError') return;
-            reset(); message.textContent=error.message || 'Quote unavailable.';
+            reset(); message.textContent=error.message || 'Quote unavailable.';window.EduvelisToast?.error(message.textContent,{key:'quote-error'});
         }
     }
     form.addEventListener('change', e => { if (e.target.name==='cycle' || e.target.name==='features[]') refresh(); });

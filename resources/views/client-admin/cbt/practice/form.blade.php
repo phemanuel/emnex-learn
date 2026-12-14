@@ -35,5 +35,5 @@ $local=fn($v)=>$v?\Carbon\CarbonImmutable::parse($v,'UTC')->setTimezone($timezon
 <label>Candidate numbers (individual audience)<textarea name="numbers">{{ old('numbers',$numbers) }}</textarea></label><label>Candidate group (group audience)<select name="group_id"><option value="">Select group</option><?php foreach($lists['candidate_groups'] as $g) { ?><option value="{{ $g->id }}" {{ (string)old('group_id')===(string)$g->id?'selected':'' }}>{{ $g->name }}</option><?php } ?></select></label>
 <?php foreach(['programme_id'=>['Programme','programmes'],'level_id'=>['Level','academic_levels'],'session_id'=>['Session','academic_sessions']] as $key=>[$label,$table]) { if(!in_array($table,$components,true))continue; ?><label>{{ $label }} (academic audience)<select name="{{ $key }}"><option value="">Select {{ strtolower($label) }}</option><?php foreach($lists[$table] as $item) { ?><option value="{{ $item->id }}" {{ (string)old($key)===(string)$item->id?'selected':'' }}>{{ $item->name }}</option><?php } ?></select></label><?php } ?>
 </div><button class="ex-btn">Save draft</button></div></form>
-<script src="{{ asset('js/eduvelis-pool-availability.js') }}" defer></script>
+<script src="{{ asset('js/eduvelis-pool-availability.js') }}?v=4912" defer></script>
 @endsection

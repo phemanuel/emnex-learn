@@ -17,5 +17,5 @@ $ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($n,$p=[])=>route($c
 <?php if($can('create')) { ?><a class="ex-btn" href="{{ $url('duplicate',['test'=>$e->id]) }}">Duplicate</a><?php } ?>
 <?php if($can('publish')) { foreach(match($e->status){'draft'=>['publish','archive'],'published'=>['disable'],'suspended'=>['enable','archive'],default=>[]} as $a) { ?><form method="POST" action="{{ $url('action',['test'=>$e->id]) }}">@csrf<input type="hidden" name="action" value="{{ $a }}"><button class="ex-btn">{{ ucfirst($a) }}</button></form><?php } } ?>
 </div><?php if($e->status==='draft'&&$can('delete')) { ?><form method="POST" action="{{ $url('action',['test'=>$e->id]) }}" style="margin-top:16px">@csrf<input type="hidden" name="action" value="delete"><label>Type DELETE to permanently remove this unused draft<input name="confirm" required></label><button class="ex-btn">Delete draft</button></form><?php } ?></div>
-<script src="{{ asset('js/eduvelis-pool-availability.js') }}" defer></script>
+<script src="{{ asset('js/eduvelis-pool-availability.js') }}?v=4912" defer></script>
 @endsection

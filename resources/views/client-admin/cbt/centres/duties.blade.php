@@ -1,0 +1,10 @@
+@extends(app(\App\Services\Tenancy\TenantContext::class)->layout())
+@section('title','My invigilation duties')
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/eduvelis-centres.css') }}?v=490">
+@endpush
+@section('content')
+<?php $ctx=app(\App\Services\Tenancy\TenantContext::class);$url=fn($p=[])=>route('admin.cbt.duties.index',['tenantSlug'=>$ctx->tenant()->slug]+$p);$local=fn($v)=>\Carbon\CarbonImmutable::parse($v,'UTC')->setTimezone($ctx->tenant()->timezone??'UTC')->format('d M Y H:i T'); ?>
+<div class="ev-centres"><header><h1>My invigilation duties</h1><p>Read-only access to your assigned examination rosters and latest attempt status. Refresh for current information.</p></header><section class="centre-panel"><h2>Assigned duties</h2><div class="centre-scroll"><table><thead><tr><th>Examination</th><th>Window</th><th>Coverage</th><th>Action</th></tr></thead><tbody><?php foreach($duties as $i){$s=$labels[$i->exam_schedule_id]??null;if(!$s)continue; ?><tr><td>{{ $s->code }} — {{ $s->title }}</td><td>{{ $local($s->opens_at) }} to {{ $local($s->closes_at) }}</td><td>{{ ($hallLabels[$i->exam_hall_id]??null)?->name??'Entire schedule' }}</td><td><a class="centre-button" href="{{ $url(['duty'=>$i->id]) }}#duty-roster">View roster</a></td></tr><?php } ?></tbody></table></div><?php if($duties->isEmpty()){ ?><p>No duties have been assigned to you.</p><?php } ?>{{ $duties->links() }}</section>
+<?php if($selected){ ?><section class="centre-panel" id="duty-roster"><h2>{{ $schedule->title }} — {{ $hall?->name??'Entire schedule' }}</h2><p>{{ $roster->total() }} candidates · {{ $local($schedule->opens_at) }} to {{ $local($schedule->closes_at) }}</p><a class="centre-button" href="{{ $url(['duty'=>$selected->id]) }}#duty-roster">Refresh roster</a><div class="centre-scroll"><table><thead><tr><th>Candidate</th><th>Number</th><th>Latest attempt status</th></tr></thead><tbody><?php foreach($roster as $r){ ?><tr><td>{{ $r->name }}</td><td>{{ $r->candidate_number }}</td><td>{{ $r->attempt_status??'Not started' }}</td></tr><?php } ?></tbody></table></div>{{ $roster->links() }}</section><?php } ?></div>
+@endsection

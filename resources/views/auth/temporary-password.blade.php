@@ -4,4 +4,11 @@
 <link rel="stylesheet" href="{{ asset('css/eduvelis-dialog.css') }}?v=4811">
 <script src="{{ asset('js/eduvelis-dialog.js') }}?v=4811"></script>
 <!-- eduvelis-interface-accessibility:end -->
-</head><body><main class="pw-card"><div class="pw-brand">Eduvelis <small>ACCOUNT SECURITY</small></div><h1>Temporary password</h1><p>Account: <strong>{{ $target->name }}</strong><br>{{ $target->email ?? 'No email registered — student login ID sign-in' }}</p><?php if($target->student_login_id!==null) { ?><p>Student login ID: <strong>{{ $target->student_login_id }}</strong>. Sign in at <a href="{{ route('login.student') }}">Student sign in</a>. No institution code is needed.</p><?php } ?><label>Copy this password now<input id="temporary" type="text" readonly value="{{ $temporary }}" autocomplete="off" spellcheck="false"></label><button type="button" id="copy">Copy password</button><p id="copy-status" role="status"></p><p>This password is shown only in this response. Share it securely. The account holder must change it on their next login.</p><a href="{{ $back }}">Done</a><script src="{{ asset('js/eduvelis-passwords.js') }}" defer></script></main></body></html>
+
+<!-- eduvelis-toast:assets -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
+<script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
+</head><body><main class="pw-card"><div class="pw-brand">Eduvelis <small>ACCOUNT SECURITY</small></div><h1>Temporary password</h1><p>Account: <strong>{{ $target->name }}</strong><br>{{ $target->email ?? 'No email registered — student login ID sign-in' }}</p><?php if($target->student_login_id!==null) { ?><p>Student login ID: <strong>{{ $target->student_login_id }}</strong>. Sign in at <a href="{{ route('login.student') }}">Student sign in</a>. No institution code is needed.</p><?php } ?><label>Copy this password now<input id="temporary" type="text" readonly value="{{ $temporary }}" autocomplete="off" spellcheck="false"></label><button type="button" id="copy">Copy password</button><p id="copy-status" role="status"></p><p>This password is shown only in this response. Share it securely. The account holder must change it on their next login.</p><a href="{{ $back }}">Done</a><script src="{{ asset('js/eduvelis-passwords.js') }}?v=4912" defer></script></main>
+<!-- eduvelis-toast:feed -->
+@include('components.eduvelis.toast-feed')
+</body></html>

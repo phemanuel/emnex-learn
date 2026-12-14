@@ -47,5 +47,5 @@
         <noscript><p>JavaScript is required to review the calculated quote before creating this client.</p></noscript>
     </section>
 </form>
-<script src="{{ asset('js/eduvelis-clients.js') }}" defer></script>
+<script src="{{ asset('js/eduvelis-clients.js') }}?v=4912" defer></script>
 @endsection

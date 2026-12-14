@@ -4,10 +4,17 @@
 <link rel="stylesheet" href="{{ asset('css/eduvelis-dialog.css') }}?v=4811">
 <script src="{{ asset('js/eduvelis-dialog.js') }}?v=4811"></script>
 <!-- eduvelis-interface-accessibility:end -->
+
+<!-- eduvelis-toast:assets -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
+<script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
 </head><body><main class="pw-card"><div class="pw-brand">Eduvelis <small>ACCOUNT SECURITY</small></div><h1>Change password</h1>
 @include('components.eduvelis.module-guide')
 <p>Choose a new password of at least 12 characters.</p><?php if($errors->any()){ ?><div class="pw-error" role="alert"><?php foreach($errors->all() as $error){ ?><p>{{ $error }}</p><?php } ?></div><?php } ?><form method="POST" action="{{ route('password.change.update') }}">
 @csrf
 <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><label>New password<input type="password" name="password" minlength="12" maxlength="72" autocomplete="new-password" required></label><label>Confirm password<input type="password" name="password_confirmation" autocomplete="new-password" required></label><button>Save password</button></form><?php if(!auth()->user()->must_change_password){ ?><a href="{{ route('workspace.index') }}">Back to workspace</a><?php } ?><form method="POST" action="{{ route('logout') }}">
 @csrf
-<button class="pw-secondary">Sign out</button></form></main></body></html>
+<button class="pw-secondary">Sign out</button></form></main>
+<!-- eduvelis-toast:feed -->
+@include('components.eduvelis.toast-feed')
+</body></html>

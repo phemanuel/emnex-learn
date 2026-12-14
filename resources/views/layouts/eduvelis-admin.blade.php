@@ -20,6 +20,10 @@
 <link rel="stylesheet" href="{{ asset('css/eduvelis-dialog.css') }}?v=4811">
 <script src="{{ asset('js/eduvelis-dialog.js') }}?v=4811"></script>
 <!-- eduvelis-interface-accessibility:end -->
+
+<!-- eduvelis-toast:assets -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
+<script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
 </head>
 <body>
 <?php
@@ -98,6 +102,9 @@
         <?php if($evCanOperate && $evSelected && \Illuminate\Support\Facades\Route::has('super-admin.operational.cbt.monitoring.index') && app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.exam_monitoring.monitor')) { ?>
 <div class="ev-nav-group"><span class="ev-nav-label">CBT · INVIGILATION</span><a class="ev-nav-link {{ request()->routeIs('super-admin.operational.cbt.monitoring.*')?'is-active':'' }}" href="{{ route('super-admin.operational.cbt.monitoring.index',['tenantSlug'=>$evSelected->slug]) }}"><x-eduvelis.icon name="exam"/><span class="ev-nav-text">Live Monitoring</span></a></div>
 <?php } ?>
+<?php if($evCanOperate && $evSelected && \Illuminate\Support\Facades\Route::has('super-admin.operational.cbt.centres.index') && app(\App\Services\Authorization\ModuleAccess::class)->allows('cbt.exam_centres.view')) { ?>
+<div class="ev-nav-group"><span class="ev-nav-label">CBT · CENTRES</span><a class="ev-nav-link {{ request()->routeIs('super-admin.operational.cbt.centres.*')?'is-active':'' }}" href="{{ route('super-admin.operational.cbt.centres.index',['tenantSlug'=>$evSelected->slug]) }}"><x-eduvelis.icon name="exam"/><span class="ev-nav-text">Examination centres</span></a></div>
+<?php } ?>
 <div class="ev-sidebar-bottom">
             <?php if ($evSwitch) { ?><a class="ev-nav-link" href="{{ route('workspace.index') }}" title="Switch workspace"><x-eduvelis.icon name="switch"/><span class="ev-nav-text">Switch workspace</span></a><?php } ?>
             <span class="ev-nav-label">{{ config('app.name') }} · Administration</span>
@@ -152,5 +159,8 @@
     </div>
 </div>
 @stack('scripts')
+
+<!-- eduvelis-toast:feed -->
+@include('components.eduvelis.toast-feed')
 </body>
 </html>

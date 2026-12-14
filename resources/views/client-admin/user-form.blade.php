@@ -8,7 +8,9 @@
 <?php if($target){ ?>
 @method('PUT')
 <p>{{ $user->name }} · {{ $user->email }}</p><label>Membership status<select name="status"><?php foreach(['active','inactive','suspended'] as $status){ ?><option value="{{ $status }}" {{ old('status',$target->status)===$status?'selected':'' }}>{{ ucfirst($status) }}</option><?php } ?></select></label>
-<?php }else{ ?><label>Name<input name="name" required maxlength="150" value="{{ old('name') }}"></label><label>Email<input name="email" type="email" required maxlength="255" value="{{ old('email') }}"></label><p class="cat-note">Use a new email address. The user sets their own password through Forgot password.</p><?php } ?>
+<?php }else{ ?><label>Name<input name="name" required maxlength="150" value="{{ old('name') }}"></label><label>Email<input name="email" type="email" required maxlength="255" value="{{ old('email') }}"></label><p class="cat-note">Use a new email address for this staff account.</p>
+@include('components.eduvelis.staff-password-setup')
+<?php } ?>
 <h2>Assign roles</h2><?php foreach($roles as $role){ ?><label class="cat-check"><input type="checkbox" name="roles[]" value="{{ $role->id }}" {{ in_array((string)$role->id,array_map('strval',(array)old('roles',$selected)),true)?'checked':'' }}> {{ $role->name }}</label><?php } ?>
 <?php if($roles->isEmpty()){ ?><p>Create a custom role first.</p><?php } ?><button class="cat-primary" {{ $roles->isEmpty()?'disabled':'' }}>Save membership</button></form>
 @endsection

@@ -101,5 +101,5 @@ $can=fn($action)=>app(\App\Services\Authorization\ModuleAccess::class)->allows('
 @csrf
 <input type="hidden" name="action" value="delete"><label>Type DELETE to permanently delete an empty draft<input name="confirm" required></label><button class="ex-danger" type="submit">Delete empty draft</button></form>
 <?php } ?></div>
-<script src="{{ asset('js/eduvelis-pool-availability.js') }}" defer></script>
+<script src="{{ asset('js/eduvelis-pool-availability.js') }}?v=4912" defer></script>
 @endsection

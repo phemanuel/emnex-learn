@@ -16,3 +16,4 @@ require __DIR__.'/eduvelis-candidate.php';
 require __DIR__.'/eduvelis-results.php';
 require __DIR__.'/eduvelis-branding.php';
 require __DIR__.'/eduvelis-monitoring.php';
+require __DIR__.'/eduvelis-centres.php';

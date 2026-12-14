@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Eduvelis toast regression fixture</title><link rel="stylesheet" href="../public/css/eduvelis-toast.css"><script src="../public/js/eduvelis-toast.js" defer></script></head><body style="height:3000px"><button id="focus">Existing control</button><div id="fullscreen-fixture"></div><div id="ev-toast-feed" hidden><div data-ev-toast-type="success"><p>Saved centre.</p></div><div data-ev-toast-type="error"><p>Hall already reserved.</p><p>Check capacity.</p></div></div><pre id="result">TESTS NOT EXECUTED</pre><script>
+window.addEventListener('DOMContentLoaded',function(){
+ const result=document.getElementById('result');let count=0;
+ function check(condition,message){if(!condition)throw Error(message);count++;}
+ function cards(){return [...document.querySelectorAll('#ev-toast-stack .ev-toast')];}
+ function find(text){return cards().find(x=>x.textContent.includes(text));}
+ function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+ (async()=>{try{
+  check(cards().length===2,'server feed creates success and error');
+  check(find('Hall already reserved.').textContent.includes('Check capacity.'),'multiple errors retained');
+  check(getComputedStyle(document.getElementById('ev-toast-stack')).position==='fixed','fixed viewport position');
+  window.scrollTo(0,1200);await sleep(50);
+  check(document.getElementById('ev-toast-stack').getBoundingClientRect().top<100,'visible after scrolling');
+  const control=document.getElementById('focus');control.focus({preventScroll:true});
+  EduvelisToast.warning('Connection unavailable',{key:'connection'});
+  check(document.activeElement===control,'notification does not steal focus');
+  check(window.scrollY>1000,'notification does not scroll page');
+  EduvelisToast.warning('Connection unavailable',{key:'connection'});
+  check(cards().filter(x=>x.textContent.includes('Connection unavailable')).length===1,'deduplicates repeated warning');
+  EduvelisToast.error('<img src=x onerror=alert(1)>',{key:'safe'});
+  check(find('<img src=x onerror=alert(1)>')&&!find('<img src=x onerror=alert(1)>').querySelector('img'),'plain text not executable markup');
+  check(getComputedStyle(find('Connection unavailable').querySelector('.ev-toast-message')).color==='rgb(0, 0, 0)','black readable text');
+  EduvelisToast.clear('safe');check(!find('<img src=x'),'clear resolved error');
+  find('Connection unavailable').querySelector('button').click();check(!find('Connection unavailable'),'manual dismiss');
+  EduvelisToast.warning('Connection unavailable',{key:'connection'});check(!find('Connection unavailable'),'dismissed ongoing polling warning stays dismissed');
+  EduvelisToast.clear('connection');EduvelisToast.warning('Connection unavailable',{key:'connection'});check(!!find('Connection unavailable'),'new failure after recovery notified');
+  const full=document.getElementById('fullscreen-fixture');Object.defineProperty(document,'fullscreenElement',{configurable:true,value:full});document.dispatchEvent(new Event('fullscreenchange'));
+  check(document.getElementById('ev-toast-stack').parentNode===full,'fullscreen container placement (simulated event)');
+  Object.defineProperty(document,'fullscreenElement',{configurable:true,value:null});document.dispatchEvent(new Event('fullscreenchange'));
+  check(document.getElementById('ev-toast-stack').parentNode===document.body,'restores normal placement');
+  check(!!document.querySelector('[aria-live="assertive"]')&&!!document.querySelector('[aria-live="polite"]'),'live regions present');
+  await sleep(6500);
+  check(!find('Saved centre.'),'success automatically expires');
+  check(!!find('Hall already reserved.')&&!!find('Connection unavailable'),'errors and warnings persist');
+  result.textContent='PASS: '+count+' browser checks';
+ }catch(e){result.textContent='FAIL: '+e.message;}})();
+});
+</script></body></html>

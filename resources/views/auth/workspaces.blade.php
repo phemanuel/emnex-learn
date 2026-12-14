@@ -13,6 +13,10 @@
 <link rel="stylesheet" href="{{ asset('css/eduvelis-dialog.css') }}?v=4811">
 <script src="{{ asset('js/eduvelis-dialog.js') }}?v=4811"></script>
 <!-- eduvelis-interface-accessibility:end -->
+
+<!-- eduvelis-toast:assets -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
+<script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
 </head>
 <body class="ws-body">
 <header class="ws-header"><div class="ws-header-inner"><div class="ws-brand"><span class="ws-brand-icon"><x-eduvelis.icon name="brand" /></span>{{ config('app.name') }}</div><div class="ws-account"><span class="ws-avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name,0,1)) }}</span><span class="ws-user">{{ auth()->user()->name }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="ws-signout" type="submit"><x-eduvelis.icon name="logout" /> Sign out</button></form></div></div></header>
@@ -27,4 +31,7 @@
 <div class="ws-grid">@foreach($workspaces as $workspace)<x-eduvelis.workspace-card :title="$workspace['title']" :description="$workspace['description']" :role="$workspace['role']" :icon="$workspace['icon']" :tone="$workspace['tone']" :action="$workspace['action']" :url="$workspace['url']" />@endforeach</div>
 @endif
 </main><footer class="ws-footer">© {{ now()->year }} {{ config('app.name') }} · Learn. Assess. Advance.</footer>
+
+<!-- eduvelis-toast:feed -->
+@include('components.eduvelis.toast-feed')
 </body></html>

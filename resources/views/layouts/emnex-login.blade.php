@@ -21,8 +21,15 @@
 <link rel="stylesheet" href="{{ asset('css/eduvelis-dialog.css') }}?v=4811">
 <script src="{{ asset('js/eduvelis-dialog.js') }}?v=4811"></script>
 <!-- eduvelis-interface-accessibility:end -->
+
+<!-- eduvelis-toast:assets -->
+<link rel="stylesheet" href="{{ asset('css/eduvelis-toast.css') }}?v=4912">
+<script src="{{ asset('js/eduvelis-toast.js') }}?v=4912" defer></script>
 </head>
 <body class="em-login">
     @yield('content')
+
+<!-- eduvelis-toast:feed -->
+@include('components.eduvelis.toast-feed')
 </body>
 </html>

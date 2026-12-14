@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
+const node=(extra={})=>Object.assign({hidden:false,checked:false,value:'',type:'password',events:{},addEventListener(name,fn){this.events[name]=fn;}},extra);
+const fields=[node(),node()],select=node({value:'generated'}),manual=node({querySelectorAll(){return fields;}}),show=node(),generated=node(),email=node();
+const map={'[data-password-method]':select,'[data-password-manual]':manual,'[data-password-show]':show,'[data-password-generated]':generated,'[data-password-email]':email};
+const root={querySelector(k){return map[k];}};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../public/js/eduvelis-staff-password.js'),'utf8'),{document:{querySelectorAll(){return [root];}}});
+assert(manual.hidden&&fields.every(f=>f.disabled&&!f.required)&&!generated.hidden&&email.hidden);
+select.value='manual';select.events.change();assert(!manual.hidden&&fields.every(f=>!f.disabled&&f.required)&&generated.hidden);
+fields.forEach(f=>f.value='test-only');show.checked=true;show.events.change();assert(fields.every(f=>f.type==='text'));
+select.value='email';select.events.change();assert(manual.hidden&&!email.hidden&&fields.every(f=>f.disabled&&!f.required&&f.value===''&&f.type==='password')&&!show.checked);
+select.value='generated';select.events.change();assert(!generated.hidden&&email.hidden&&manual.hidden);
+console.log('5 mocked password setup UI checks passed.');

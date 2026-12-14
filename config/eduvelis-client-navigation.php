@@ -15,4 +15,6 @@ return [
  ['group'=>'CBT','label'=>'Results & reports','icon'=>'exam','route'=>'admin.cbt.results.home','permission'=>'cbt.core.results_view','feature'=>'cbt.core'],
  ['group'=>'Organisation','label'=>'Document branding','icon'=>'settings','route'=>'admin.branding.edit','permission'=>'tenant.settings.edit','feature'=>null],
  ['group'=>'CBT','label'=>'Live Monitoring','icon'=>'exam','route'=>'admin.cbt.monitoring.index','permission'=>'cbt.exam_monitoring.monitor','feature'=>'cbt.exam_monitoring'],
+ ['group'=>'CBT','label'=>'Examination centres','icon'=>'exam','route'=>'admin.cbt.centres.index','permission'=>'cbt.exam_centres.view','feature'=>'cbt.exam_centres'],
+ ['group'=>'CBT','label'=>'My invigilation duties','icon'=>'exam','route'=>'admin.cbt.duties.index','permission'=>'cbt.exam_centres.duty_view','feature'=>'cbt.exam_centres'],
 ];

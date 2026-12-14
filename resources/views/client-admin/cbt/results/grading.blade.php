@@ -24,6 +24,6 @@
 <?php if($editable) { ?><div class="ex-card"><label>Reason for grading or correction (required)<textarea name="reason" required maxlength="1000" rows="2">{{ old('reason') }}</textarea></label><button class="er-action er-action-grade" type="submit">Save marks and recalculate result</button></div><?php } else { ?><div class="ex-card">No editable subjective responses in this attempt. Return to the report to select another candidate.</div><?php } ?></form>{{ $questions->links('pagination::simple-tailwind') }}
 <p class="er-muted">Save marks on this page before navigating. If another grader changes a response, reopen this page from the attempt result before retrying.</p>
 <script>document.getElementById('grade-form').addEventListener('submit',function(e){if(!EduvelisDialog.confirmSubmit(e,'Save these marks and recalculate the result? Corrections to existing marks may withdraw the result.',{title:'Save and recalculate marks',confirmLabel:'Save marks'}))return;const b=this.querySelector('button[type=submit]');if(b){b.disabled=true;b.textContent='Saving marks…';}});</script>
-<script src="{{ asset('js/eduvelis-ai-grading.js') }}?v=4811" defer></script>
+<script src="{{ asset('js/eduvelis-ai-grading.js') }}?v=4912" defer></script>
 <script defer src="{{ asset('js/eduvelis-report-refinements.js').'?v=489' }}"></script>
 @endsection
